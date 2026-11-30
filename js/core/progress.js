@@ -114,6 +114,39 @@ export function recentMistakes(n = 12) {
   return out;
 }
 
+/**
+ * まちがえた回数で問題を取り出す（復習の「○回まちがえた問題をとく」）。items は学習記録の items。
+ *   n … まちがえた回数、exact … true ならちょうど n 回、false なら n 回以上
+ *   from / to … 年の範囲（null ならしぼらない。年のわからない問題は、範囲をしぼったときは出さない）
+ *   regions … 地域IDの集まり（null ならしぼらない）
+ *   stars / starOf … 一問一答の★の集まりと、記録から★を返す関数（★は一問一答の問題だけにかかる）
+ * まちがえた回数（lapses）の多い順。同じなら最近まちがえた順
+ */
+export function missedItems(items, { n = 1, exact = false, from = null, to = null, regions = null, stars = null, starOf = null } = {}) {
+  return Object.values(items || {}).filter(it => {
+    const m = it.lapses || 0;
+    if (exact ? m !== n : m < n) return false;
+    if (from != null || to != null) {
+      if (it.y == null) return false;
+      if (from != null && it.y < from) return false;
+      if (to != null && it.y > to) return false;
+    }
+    if (regions?.size && !(it.regions || []).some(r => regions.has(r))) return false;
+    if (stars?.size && it.spec?.mode === 'ichimon') {
+      const st = starOf?.(it);
+      if (st != null && !stars.has(st)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (b.last || 0) - (a.last || 0));
+}
+
+/** まちがえた回数ごとの問題の数（[[1, 40], [2, 12], …]） */
+export function missCounts(items) {
+  const c = new Map();
+  for (const it of Object.values(items || {})) if (it.lapses) c.set(it.lapses, (c.get(it.lapses) || 0) + 1);
+  return [...c].sort((a, b) => a[0] - b[0]);
+}
+
 // ---- 書き出し・読み込み
 export function exportAll() {
   return JSON.stringify({ app: 'yokogushi', v: 1, exportedAt: new Date().toISOString(), progress: P, settings: loadSettings(), verify: load('verify', {}) });

@@ -472,6 +472,12 @@ details.more > summary { cursor: pointer; font-size: 13.5px; color: var(--ink-2)
 .stat span { font-size: 12px; color: var(--ink-3); }
 .due { background: var(--ink); color: var(--surface); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .due b { font-family: var(--f-display); font-size: 34px; line-height: 1; }
+/* 復習：まちがえた回数でとく */
+.miss-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.miss-row #rvMissN { width: 4.2em; font-size: 18px; font-weight: 700; text-align: center; padding: 4px 6px; }
+.miss-row .miss-label { font-weight: 700; font-size: 15px; }
+.miss-row #rvMissGo { margin-left: auto; }
+@media (max-width: 480px) { .miss-row #rvMissGo { margin-left: 0; width: 100%; } }
 .due small { font-size: 12.5px; opacity: .85; }
 .due .btn { background: var(--surface); color: var(--ink); border-color: var(--surface); font-weight: 700; }
 /* 列は世紀の数（--n）だけ。見出しは数字だけにし、左上に「世紀」と書く */
