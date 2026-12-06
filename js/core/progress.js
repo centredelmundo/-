@@ -1,12 +1,30 @@
 // 学習記録（解答の履歴・復習・★）。ブラウザに保存する。
 import { load, save, loadSettings, saveSettings } from './store.js';
-import { nextReview, LEARNED, streakDays } from './srs.js';
+import { nextReview, LEARNED, streakDays, nextRecall, retention, stageOf } from './srs.js';
 import { centuryOf } from './util.js';
 import { workBy, workTitle } from './works.js';
 
 const KEY = 'progress';
-const empty = () => ({ v: 1, items: {}, log: [], days: [], stars: {}, extra: [] });
-let P = { ...empty(), ...load(KEY, {}) };
+const empty = () => ({ v: 1, items: {}, log: [], days: [], stars: {}, extra: [], recall: {} });
+const stored = load(KEY, {}) || {};
+let P = { ...empty(), ...stored };
+
+// 一問一答の問題ごとの、最後に解いた記録（忘却曲線の復習に使う）。
+// recall[key] = { t: 最後に解いた時刻, ok: そのとき正解か, n: 続けて正解した回数, c: 解いた回数 }
+// 解答の履歴（log）は古いものから消えていくので、問題ごとにこれだけは残しておく
+const isIch = k => typeof k === 'string' && k.startsWith('ichimon:');
+/** 解答の履歴と復習の記録から recall を作る（この記録ができる前の学習記録のため） */
+export function buildRecall(p) {
+  const r = {};
+  for (const x of [...(p.log || [])].sort((a, b) => a.t - b.t)) if (isIch(x.k)) r[x.k] = nextRecall(r[x.k], x.ok, x.t);
+  // 履歴から消えた古い解答：復習の記録（箱の数 = 続けて正解した回数）から
+  for (const [k, it] of Object.entries(p.items || {})) {
+    if (!isIch(k) || r[k] || !it.last || !(it.lapses || it.box)) continue;
+    r[k] = { t: it.last, ok: (it.box || 0) > 0, n: it.box || 0, c: (it.lapses || 0) + (it.box || 0) };
+  }
+  return r;
+}
+if (!stored.recall) { P.recall = buildRecall(P); if (Object.keys(P.recall).length) save(KEY, P); }
 const listeners = new Set();
 
 const persist = () => { save(KEY, P); listeners.forEach(f => f()); };
@@ -36,6 +54,7 @@ export function record(q, ok, now = Date.now()) {
   const dk = dayKey(now);
   if (!P.days.includes(dk)) P.days.push(dk);
   if (P.days.length > 800) P.days.splice(0, P.days.length - 800);
+  if (isIch(q.key)) P.recall[q.key] = nextRecall(P.recall[q.key], ok, now);
   const prev = P.items[q.key];
   if (!ok || prev) P.items[q.key] = { ...prev, key: q.key, spec: q.spec, title: summary(q), y: q.y, regions: q.regions, ...nextReview(prev, ok, now) };
   persist();
@@ -45,7 +64,7 @@ export function record(q, ok, now = Date.now()) {
 let lastSnap = null;
 /** 解答を記録する（あとで判定を変えられる） */
 export function recordWithUndo(q, ok, now = Date.now()) {
-  lastSnap = { key: q.key, before: P.items[q.key] ? { ...P.items[q.key] } : null };
+  lastSnap = { key: q.key, before: P.items[q.key] ? { ...P.items[q.key] } : null, recall: P.recall[q.key] ? { ...P.recall[q.key] } : null };
   record(q, ok, now);
 }
 /** 判定を変えるための控え（クイズを中断・再開しても判定を変えられるように保存する） */
@@ -55,7 +74,10 @@ export const setUndo = s => { lastSnap = s || null; };
 export function changeJudgement(q, ok, now = Date.now()) {
   const i = P.log.map(x => x.k).lastIndexOf(q.key);
   if (i >= 0) P.log.splice(i, 1);
-  if (lastSnap?.key === q.key) { if (lastSnap.before) P.items[q.key] = lastSnap.before; else delete P.items[q.key]; }
+  if (lastSnap?.key === q.key) {
+    if (lastSnap.before) P.items[q.key] = lastSnap.before; else delete P.items[q.key];
+    if ('recall' in lastSnap) { if (lastSnap.recall) P.recall[q.key] = lastSnap.recall; else delete P.recall[q.key]; }
+  }
   record(q, ok, now);
 }
 
@@ -122,22 +144,47 @@ export function recentMistakes(n = 12) {
  *   stars / starOf … 一問一答の★の集まりと、記録から★を返す関数（★は一問一答の問題だけにかかる）
  * まちがえた回数（lapses）の多い順。同じなら最近まちがえた順
  */
-export function missedItems(items, { n = 1, exact = false, from = null, to = null, regions = null, stars = null, starOf = null } = {}) {
+export function missedItems(items, { n = 1, exact = false, ...f } = {}) {
   return Object.values(items || {}).filter(it => {
     const m = it.lapses || 0;
     if (exact ? m !== n : m < n) return false;
-    if (from != null || to != null) {
-      if (it.y == null) return false;
-      if (from != null && it.y < from) return false;
-      if (to != null && it.y > to) return false;
-    }
-    if (regions?.size && !(it.regions || []).some(r => regions.has(r))) return false;
-    if (stars?.size && it.spec?.mode === 'ichimon') {
-      const st = starOf?.(it);
-      if (st != null && !stars.has(st)) return false;
-    }
-    return true;
+    return matches(it, f);
   }).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (b.last || 0) - (a.last || 0));
+}
+
+/** 時代・地域・一問一答の★でしぼる（復習の「まちがえた問題」と「忘却曲線」で共通） */
+function matches(it, { from = null, to = null, regions = null, stars = null, starOf = null } = {}) {
+  if (from != null || to != null) {
+    if (it.y == null) return false;
+    if (from != null && it.y < from) return false;
+    if (to != null && it.y > to) return false;
+  }
+  if (regions?.size && !(it.regions || []).some(r => regions.has(r))) return false;
+  if (stars?.size && it.spec?.mode === 'ichimon') {
+    const st = starOf?.(it);
+    if (st != null && !stars.has(st)) return false;
+  }
+  return true;
+}
+
+/**
+ * 忘却曲線で一問一答の問題を取り出す（復習の「忘却曲線で復習」）。
+ * recall … 問題ごとの最後に解いた記録、itemOf … id から一問一答の問題を返す関数（データにない問題は出さない）
+ * 時代・地域・★のしぼり方は missedItems と同じ。
+ * 戻り値：[{ key, spec, y, regions, rec, r: 覚えていそうな割合, stage: 段階 }]（忘れていそうな順）
+ */
+export function recallItems(recall, itemOf, f = {}, now = Date.now()) {
+  const out = [];
+  for (const [key, rec] of Object.entries(recall || {})) {
+    if (!isIch(key) || !rec?.t) continue;
+    const id = key.slice(8), it = itemOf(id);
+    if (!it) continue;
+    const x = { key, spec: { mode: 'ichimon', id }, y: it.y, regions: it.regions, rec };
+    if (!matches(x, f)) continue;
+    const r = retention(rec, now);
+    out.push({ ...x, r, stage: stageOf(r) });
+  }
+  return out.sort((a, b) => a.r - b.r || a.rec.t - b.rec.t);
 }
 
 /** まちがえた回数ごとの問題の数（[[1, 40], [2, 12], …]） */
@@ -164,6 +211,9 @@ export function importAll(text) {
   for (const x of q.log || []) if (!seen.has(`${x.t}:${x.k}`)) P.log.push(x);
   P.log.sort((a, b) => a.t - b.t);
   if (P.log.length > 6000) P.log.splice(0, P.log.length - 6000);
+  // 問題ごとの最後に解いた記録：新しいほうを残し、読み込んだ履歴のうちそれより新しい解答を足す
+  for (const [k, x] of Object.entries(q.recall || {})) if (isIch(k) && x?.t && (!P.recall[k] || x.t > P.recall[k].t)) P.recall[k] = x;
+  for (const x of [...(q.log || [])].sort((a, b) => a.t - b.t)) if (isIch(x.k) && x.t > (P.recall[x.k]?.t ?? -Infinity)) P.recall[x.k] = nextRecall(P.recall[x.k], x.ok, x.t);
   P.days = [...new Set([...P.days, ...(q.days || [])])];
   P.stars = { ...(q.stars || {}), ...P.stars };
   P.extra = [...(q.extra || []), ...P.extra].slice(0, 200);
@@ -204,6 +254,13 @@ export function migrateIchimon(map) {
     P.stars[`ichimon:${id}`] = { ...x, spec: { ...(x.spec || {}), mode: 'ichimon', id } }; delete P.stars[k];
   }
   for (const l of P.log) { const id = to(l.k); if (id) l.k = `ichimon:${id}`; }
-  if (n || Object.keys(P.stars).length) persist();
+  let moved = 0;
+  for (const [k, x] of Object.entries(P.recall)) {
+    const id = to(k); if (!id) continue;
+    const key = `ichimon:${id}`, cur = P.recall[key];
+    P.recall[key] = !cur ? x : { ...(x.t > cur.t ? x : cur), c: (cur.c || 0) + (x.c || 0) };
+    delete P.recall[k]; moved++;
+  }
+  if (n || moved || Object.keys(P.stars).length) persist();
   return n;
 }

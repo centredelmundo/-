@@ -476,8 +476,45 @@ details.more > summary { cursor: pointer; font-size: 13.5px; color: var(--ink-2)
 .miss-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .miss-row #rvMissN { width: 4.2em; font-size: 18px; font-weight: 700; text-align: center; padding: 4px 6px; }
 .miss-row .miss-label { font-weight: 700; font-size: 15px; }
-.miss-row #rvMissGo { margin-left: auto; }
-@media (max-width: 480px) { .miss-row #rvMissGo { margin-left: 0; width: 100%; } }
+.miss-row #rvMissGo, .miss-row #rvFgGo { margin-left: auto; }
+@media (max-width: 480px) { .miss-row #rvMissGo, .miss-row #rvFgGo { margin-left: 0; width: 100%; } }
+/* 復習：忘却曲線で復習（段階1 まだ覚えていそう 〜 段階5 ほとんど忘れていそう） */
+.forget { --fs1: var(--ok); --fs2: color-mix(in srgb, var(--ok) 45%, var(--warn)); --fs3: var(--warn); --fs4: var(--heat-3); --fs5: var(--bad); }
+.fg-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.fg-stage { --c: var(--fs1); display: grid; gap: 2px; align-content: start; text-align: left; border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; background: var(--surface); color: var(--ink-2); padding: 7px 9px 8px; cursor: pointer; font: inherit; min-width: 0; }
+.fg-stage.fs2 { --c: var(--fs2); } .fg-stage.fs3 { --c: var(--fs3); } .fg-stage.fs4 { --c: var(--fs4); } .fg-stage.fs5 { --c: var(--fs5); }
+.fg-stage .fs-n { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.fg-stage .fs-name { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.fg-stage .fs-pct { font-size: 11.5px; color: var(--ink-3); }
+.fg-stage .fs-cnt { font-family: var(--f-display); font-size: 20px; color: var(--ink); line-height: 1.2; margin-top: 2px; }
+.fg-stage .fs-cnt.zero { color: var(--ink-3); }
+.fg-stage.on { border-color: var(--ink); border-top-color: var(--c); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface-2); }
+.fg-stage.on .fs-n::after { content: ' ✓ えらんだ'; color: var(--ink); }
+@media (max-width: 600px) {
+  .fg-stages { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .fg-stage { grid-template-columns: 3.4em minmax(0, 1fr) auto; align-items: center; column-gap: 8px; border-top-width: 1px; border-left: 5px solid var(--c); padding: 6px 10px; }
+  .fg-stage.on { border-top-color: var(--ink); border-left-color: var(--c); }
+  .fg-stage .fs-n { grid-row: 1 / 3; }
+  .fg-stage .fs-name { grid-column: 2; }
+  .fg-stage .fs-pct { grid-column: 2; }
+  .fg-stage .fs-cnt { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+  .fg-stage.on .fs-n::after { content: ' ✓'; }
+}
+.fg-curve { width: 100%; max-width: 460px; height: auto; display: block; }
+.fg-curve .bands rect { opacity: .16; }
+.fg-curve .bands .fs1 { fill: var(--fs1); } .fg-curve .bands .fs2 { fill: var(--fs2); } .fg-curve .bands .fs3 { fill: var(--fs3); } .fg-curve .bands .fs4 { fill: var(--fs4); } .fg-curve .bands .fs5 { fill: var(--fs5); }
+.fg-curve .curves polyline { fill: none; stroke: var(--ai); stroke-width: 1.6; }
+.fg-curve .curves text { font-size: 9.5px; fill: var(--ai); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.fg-curve .gd { stroke: var(--line); stroke-width: .6; stroke-dasharray: 2 2; }
+.fg-curve .tk { font-size: 9.5px; fill: var(--ink-3); }
+.forget details.fold[open] { grid-template-columns: minmax(0, 1fr); }
+.forget details.fold > summary .label { white-space: nowrap; }
+.fg-table-wrap { overflow-x: auto; min-width: 0; max-width: 100%; }
+.fg-table { border-collapse: collapse; font-size: 12px; width: 100%; min-width: 400px; }
+.fg-table th, .fg-table td { border-bottom: 1px solid var(--line-2); padding: 4px 6px; text-align: left; white-space: nowrap; }
+.fg-table thead th { border-bottom: 2px solid var(--line); font-weight: 700; }
+.fg-table thead th.fs1 { box-shadow: inset 0 3px var(--fs1); } .fg-table thead th.fs2 { box-shadow: inset 0 3px var(--fs2); } .fg-table thead th.fs3 { box-shadow: inset 0 3px var(--fs3); } .fg-table thead th.fs4 { box-shadow: inset 0 3px var(--fs4); } .fg-table thead th.fs5 { box-shadow: inset 0 3px var(--fs5); }
+.fg-table tbody th { font-weight: 600; color: var(--ink-2); }
 .due small { font-size: 12.5px; opacity: .85; }
 .due .btn { background: var(--surface); color: var(--ink); border-color: var(--surface); font-weight: 700; }
 /* 列は世紀の数（--n）だけ。見出しは数字だけにし、左上に「世紀」と書く */

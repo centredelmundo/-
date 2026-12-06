@@ -38,3 +38,43 @@ export function streakDays(days, now = Date.now()) {
   while (set.has(key(t))) { n++; t -= DAY; }
   return n;
 }
+
+// ---- 忘却曲線（一問一答の「忘れていそうな度合い」）
+// 覚えている割合 R = e^(−t/S)（t：最後に解いてからの日数）。エビングハウスの忘却曲線にならって、
+// 一度覚えた（まちがえて答えを見た）だけなら1日で約37%まで下がるとする（S = 1日）。
+// 続けて正解するほど忘れにくくなる（S がのびる）。S は、上の復習の間隔（1・3・7・14・30日後）が
+// ちょうど「忘れかけ」（60%を切るころ）に来るように決めてある。
+export const STABILITY_DAYS = [1, 2, 6, 14, 28, 60, 120];
+
+/** 記憶の安定度（日）。streak：続けて正解した回数（最後にまちがえたなら 0） */
+export function stability(streak) {
+  const n = Math.max(0, Math.floor(streak || 0)), last = STABILITY_DAYS.length - 1;
+  return n <= last ? STABILITY_DAYS[n] : Math.min(STABILITY_DAYS[last] * 2 ** (n - last), 3650);
+}
+
+/** 覚えていそうな割合（0〜1）。rec：{ t: 最後に解いた時刻, ok: そのとき正解か, n: 続けて正解した回数 } */
+export function retention(rec, now = Date.now()) {
+  const t = Math.max(0, now - rec.t) / DAY;
+  return Math.exp(-t / stability(rec.ok ? rec.n : 0));
+}
+
+/** 忘れていそうな度合いの段階（1 まだ覚えていそう 〜 5 ほとんど忘れていそう）。min：その段階の覚えていそうな割合の下限 */
+export const FORGET_STAGES = [
+  { n: 1, name: 'まだ覚えていそう', min: 0.8 },
+  { n: 2, name: '少しあやしい', min: 0.6 },
+  { n: 3, name: '忘れかけ', min: 0.4 },
+  { n: 4, name: 'かなり忘れていそう', min: 0.2 },
+  { n: 5, name: 'ほとんど忘れていそう', min: 0 }
+];
+
+export const stageOf = r => FORGET_STAGES.find(s => r >= s.min).n;
+export const forgetStage = (rec, now = Date.now()) => stageOf(retention(rec, now));
+
+/** 続けて正解した回数ごとに、各段階に入るまでの日数（[段階2に入る日, 段階3, 段階4, 段階5]） */
+export const stageStartDays = streak => FORGET_STAGES.slice(0, -1).map(s => stability(streak) * Math.log(1 / s.min));
+
+/** 解答の記録を足す（古い解答は無視）。続けて正解した回数と解いた回数を数える */
+export function nextRecall(rec, ok, t) {
+  if (rec && t < rec.t) return rec;
+  return { t, ok: !!ok, n: ok ? (rec?.ok ? rec.n : 0) + 1 : 0, c: (rec?.c || 0) + 1 };
+}
