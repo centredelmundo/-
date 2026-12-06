@@ -55,11 +55,13 @@ export function render(app, el) {
       <div class="sec-title"><span>学習記録の書き出し・読み込み</span></div>
       <p class="small">PCとスマホでは記録が別々です。片方で「書き出す」→ もう片方で「読み込む」と、記録を合わせられます。ブラウザのデータを消すと記録も消えるので、ときどき書き出して控えを取ってください。</p>
       <div class="q-actions">
+        <button class="btn primary" type="button" id="rvShare" hidden>共有して送る（AirDrop など）</button>
         <button class="btn" type="button" id="rvExport">ファイルに書き出す</button>
         <button class="btn" type="button" id="rvCopy">文字としてコピー</button>
         <label class="btn" for="rvFile">ファイルを読み込む</label><input type="file" id="rvFile" accept="application/json,.json" hidden>
         <button class="btn" type="button" id="rvPasteBtn">貼り付けて読み込む</button>
       </div>
+      <p class="small muted" id="rvShareHelp" hidden>「共有して送る」でAirDropを選ぶと、もう一方の端末に記録のファイルが届きます（「ファイル」アプリに保存）。届いた端末で「ファイルを読み込む」を押してそのファイルを選ぶと、記録が合わさります（上書きではなく、両方で解いた分が残ります）。両方の端末で解いているときは、逆向きにも送ると両方が同じ記録になります。</p>
       <div id="rvPaste" hidden class="stack"><textarea id="rvPasteText" placeholder="書き出した文字をここに貼り付け"></textarea><div><button class="btn primary" type="button" id="rvPasteGo">読み込む</button></div></div>
     </div>
   </div>`;
@@ -86,6 +88,16 @@ export function render(app, el) {
   });
   $('#rvClearCand', root)?.addEventListener('click', () => { clearCandidates(); render(app, el); });
   $('#rvExport', root).addEventListener('click', () => { download(`yokogushi-record-${today()}.json`, exportAll()); toast('学習記録を書き出しました'); });
+  // 共有メニュー（iPhone・iPad の AirDrop など）でファイルを送る。ファイルを共有できないブラウザではボタンを出さない
+  const recordFile = () => new File([exportAll()], `yokogushi-record-${today()}.json`, { type: 'application/json' });
+  let canShareFile = false;
+  try { canShareFile = !!navigator.canShare?.({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { canShareFile = false; }
+  $('#rvShare', root).hidden = !canShareFile;
+  $('#rvShareHelp', root).hidden = !canShareFile;
+  $('#rvShare', root).addEventListener('click', async () => {
+    try { await navigator.share({ files: [recordFile()], title: 'ヨコ串世界史の学習記録' }); toast('送りました。届いた端末で「ファイルを読み込む」を押してください'); }
+    catch (err) { if (err?.name !== 'AbortError') toast('共有できませんでした。「ファイルに書き出す」を使ってください'); }
+  });
   $('#rvCopy', root).addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(exportAll()); toast('コピーしました。もう一方の端末で「貼り付けて読み込む」を使ってください'); }
     catch { toast('コピーできませんでした。ファイルに書き出してください'); }
