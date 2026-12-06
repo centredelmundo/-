@@ -55,7 +55,7 @@ function saveSession() {
   save(SKEY, {
     v: 1, t: Date.now(), opts: S.opts,
     specs: S.questions.map(q => q.spec), i: S.i,
-    results: S.results.map(r => ({ spec: r.q.spec, ok: r.ok })),
+    results: S.results.map(r => ({ spec: r.q.spec, ok: r.ok, ...(r.known ? { known: true } : {}) })),
     cur: S.cur
   });
 }
@@ -71,7 +71,7 @@ function resume() {
   const i = built.slice(0, st.i).filter(Boolean).length; // データが変わって作れなくなった問題は飛ばす
   if (!qs.length || i >= qs.length) { remove(SKEY); return false; }
   S.questions = qs; S.i = i; S.opts = st.opts || {};
-  S.results = (st.results || []).map(r => ({ q: rebuild(r.spec), ok: !!r.ok })).filter(r => r.q);
+  S.results = (st.results || []).map(r => ({ q: rebuild(r.spec), ok: !!r.ok, known: !!r.known })).filter(r => r.q);
   S.cur = built[st.i] ? { ...freshCur(), ...(st.cur || {}) } : freshCur();
   show(true);
   toast(`前回の続きから再開します（${S.i + 1} / ${S.questions.length}問目）`);
@@ -273,13 +273,14 @@ function show(restore = false) {
     <div class="q-card" id="qzCard">
       <div class="q-meta"><span>${esc(q.title)}</span><span id="qzEra">${q.mode === 'year' ? '' : esc(eraText(q))}</span></div>
       ${body(q)}
-      <div class="q-actions" id="qzActs"><button class="btn primary" type="button" id="qzGrade">採点する</button><button class="btn" type="button" id="qzSkip">わからない</button></div>
+      <div class="q-actions" id="qzActs"><button class="btn primary" type="button" id="qzGrade">採点する</button><button class="btn" type="button" id="qzSkip">わからない</button><button class="btn" type="button" id="qzKnown" title="答えを書かずに、正解として記録します">分かるからスキップ</button></div>
       <div id="qzAfter"></div>
     </div>
   </div>`;
   $('#qzQuit', el).addEventListener('click', finish);
   $('#qzGrade', el).addEventListener('click', () => grade());
   $('#qzSkip', el).addEventListener('click', () => grade(true));
+  $('#qzKnown', el).addEventListener('click', () => grade(KNOWN));
   $('#qzCard', el).addEventListener('input', e => {
     if (S.graded || !/^qa\d+$/.test(e.target.id || '')) return;
     S.cur.inputs[e.target.id] = e.target.value;
@@ -436,15 +437,21 @@ function wireBody(q) {
   }
 }
 
-// ---- 採点（replay = 再開したときに、記録し直さずに結果だけ表示する）
+// ---- 採点
+// skip … true は「わからない」（何も答えなかったことにする）、KNOWN は「分かるからスキップ」（正しい答えを書いたのと同じ判定にする）。
+// replay = 再開したときに、記録し直さずに結果だけ表示する
+const KNOWN = 'known';
+const EXACT = { how: 'exact' }; // 「分かるからスキップ」のときの、正しい答えを書いたのと同じ照合結果
 function grade(skip = false, replay = false) {
   if (S.graded) return;
   const { app, el } = S, db = app.db, q = S.questions[S.i], strict = app.settings.strict;
+  const known = skip === KNOWN, blank = !!skip && !known;
   const val = i => (skip ? '' : ($(`#qa${i}`, el)?.value || ''));
   let ok = false;
   const setRes = (i, cls, html) => { const r = $(`#qr${i}`, el); if (r) { r.className = `res ${cls}`; r.innerHTML = html; } };
   if (q.mode === 'cross') {
     const verdicts = q.groups.map((g, i) => {
+      if (known) { setRes(i, 'ok', `<div><span class="v">○ 正解</span></div><span class="also">この時期の${esc(g.name)}：${examples(db, g.regions, q.y, q.w).join('、') || '（データなし）'}</span>`); return true; }
       const res = gradeCross(db, val(i), g.regions, q.y, q.w, strict);
       const lines = res.map(({ input, best, cls }) => {
         if (!best) return { lv: 0, html: `<span class="v">× 該当なし</span>「${esc(input)}」はデータに見つかりません。<button class="btn small" type="button" data-self="${i}" data-text="${esc(input)}">正解にする</button>` };
@@ -462,7 +469,7 @@ function grade(skip = false, replay = false) {
     const verdicts = q.polities.map((p, i) => {
       const ids = [p.id, ...p.children.map(c => c.id)];
       const right = db.rulers.filter(r => ids.includes(r.polity) && r.from <= q.y + 1 && r.to >= q.y - 1);
-      const [res] = gradeRuler(db, val(i), ids, q.y, strict);
+      const [res] = known ? [{ cls: 3, best: { m: EXACT } }] : gradeRuler(db, val(i), ids, q.y, strict);
       const ans = right.map(r => `${tt(r)}（${fmtSpan(r.from, r.to)}）`).join('、');
       if (res?.cls === 3) { setRes(i, 'ok', `<div><span class="v">${res.best.m.how === 'fuzzy' ? '○ ほぼ正解' : '○ 正解'}</span>${ans}</div>`); return true; }
       const why = res?.best ? `「${tt(res.best.it.ref, res.best.it.name)}」は${spanText(res.best.it)}（${esc(res.best.it.regions.map(r => db.regionById(r)?.name || r).join('・'))}）` : (res ? `「${esc(res.input)}」はデータに見つかりません` : '未回答');
@@ -472,13 +479,13 @@ function grade(skip = false, replay = false) {
     ok = verdicts.every(Boolean);
     if (q.one) $('#qr0', el)?.insertAdjacentHTML('beforeend', rulerLine(db, q));
   } else if (q.mode === 'year') {
-    const e = q.event, r = gradeYear(val(0), e);
+    const e = q.event, r = known ? { ok: true, valid: true } : gradeYear(val(0), e);
     ok = !!r.ok;
     if (!r.valid) setRes(0, 'ng', `<div><span class="v">×</span>正解は <b class="yr">${yearText(e.year)}</b>${e.memo ? `（メモ：${esc(e.memo)}）` : ''}</div>`);
     else if (r.ok) setRes(0, 'ok', `<div><span class="v">○ 正解</span><b class="yr">${yearText(e.year)}</b>${badges(e, { culture: false })}</div>`);
     else setRes(0, r.close ? 'half' : 'ng', `<div><span class="v">${r.close ? '△ 惜しい' : '×'}</span>${r.diff > 0 ? `${r.diff}年おそい` : `${-r.diff}年はやい`}。正解は <b class="yr">${yearText(e.year)}</b>${badges(e, { culture: false })}</div>`);
   } else if (q.mode === 'term') {
-    const e = q.event, r = gradeTerm(db, val(0), e, strict);
+    const e = q.event, r = known ? { ok: true, ...EXACT } : gradeTerm(db, val(0), e, strict);
     ok = r.ok;
     if (r.ok) setRes(0, 'ok', `<div><span class="v">${r.how === 'fuzzy' ? '○ ほぼ正解' : '○ 正解'}</span>${tt(e)}${badges(e, { culture: false })}</div>`);
     else {
@@ -486,7 +493,7 @@ function grade(skip = false, replay = false) {
       setRes(0, 'ng', `<div><span class="v">×</span>正解は「<b>${tt(e)}</b>」${e.answers.length ? `（${e.answers.map(esc).join('、')}）` : ''}</div>${other}${r.input ? `<button class="btn small" type="button" data-self="0" data-text="${esc(r.input)}">正解にする</button>` : ''}`);
     }
   } else if (q.mode === 'work') {
-    const e = q.event, r = gradeWork(db, val(0), e, q.ask, strict);
+    const e = q.event, r = known ? { ok: true, ...EXACT } : gradeWork(db, val(0), e, q.ask, strict);
     ok = r.ok;
     const ans = q.ask === 'title' ? workTitle(e) : workBy(e);
     const src = `<div class="small">${tt(e)}（${yearText(e.year)}）${badges(e, { culture: false })}</div>`;
@@ -504,12 +511,13 @@ function grade(skip = false, replay = false) {
     if (more.length) $('#qr0', el)?.insertAdjacentHTML('beforeend', `<div class="small muted">${esc(workBy(e))}のほかの作品：${more.map(x => `${tt(x, workTitle(x))}（${yearText(x.year)}）`).join('、')}</div>`);
   } else if (q.mode === 'order') {
     const right = q.events.map((e, i) => ({ e, i })).sort((a, b) => a.e.year - b.e.year || (a.e.month || 0) - (b.e.month || 0)).map(x => x.i);
-    ok = !skip && S.order.length === 4 && S.order.every((v, k) => q.events[v].year === q.events[right[k]].year);
+    if (known) { S.order = [...right]; S.drawOrder?.(); }
+    ok = !blank && S.order.length === 4 && S.order.every((v, k) => q.events[v].year === q.events[right[k]].year);
     setRes(0, ok ? 'ok' : 'ng', `<div><span class="v">${ok ? '○ 正解' : '×'}</span>古い順：</div>${right.map((i, k) => `<div>${k + 1}. <span class="yr">${fmtYear(q.events[i].year)}</span> ${tt(q.events[i])}</div>`).join('')}`);
   } else if (q.mode === 'ichimon') {
     // すべての空欄（赤字の空欄も）が合っていたら正解。順不同の組は入れかわってもよい
     const it = q.item, redIdx = new Set(ichParts(it.text).filter(p => p.red).map(p => p.i));
-    const res = gradeItem(it.answers, it.answers.map((_, i) => val(i)), it.free, strict);
+    const res = known ? it.answers.map(a => ({ m: EXACT, a })) : gradeItem(it.answers, it.answers.map((_, i) => val(i)), it.free, strict);
     const verdicts = res.map(({ m, a }, i) => {
       const b = $(`.blank[data-b="${i}"]`, el);
       if (redIdx.has(i)) {
@@ -531,7 +539,8 @@ function grade(skip = false, replay = false) {
     ok = verdicts.every(Boolean);
   } else if (q.mode === 'choice') {
     const ansIdx = q.options.indexOf(q.answer);
-    ok = !skip && S.choice === ansIdx;
+    if (known) S.choice = ansIdx;
+    ok = !blank && S.choice === ansIdx;
     $$('#qzChoices button', el).forEach((b, i) => {
       const o = q.options[i];
       b.classList.toggle('right', i === ansIdx); b.classList.toggle('wrong', i === S.choice && i !== ansIdx);
@@ -546,7 +555,7 @@ function grade(skip = false, replay = false) {
     S.ok = S.cur.ok ?? ok;
   } else {
     S.ok = ok;
-    S.results.push({ q, ok });
+    S.results.push({ q, ok, known });
     recordWithUndo(q, ok);
     S.cur.snap = getUndo();
   }
@@ -607,10 +616,11 @@ function after(q, ok) {
   fillImages(true);
   const [ra, rb] = app.db.range;
   const inRange = q.y != null && q.y >= ra && q.y <= rb;
+  const knownNote = S.cur.skip === KNOWN ? '<p class="small muted known-note">「分かるからスキップ」なので、正しい答えを書いたときと同じく正解として記録しました（まちがえそうなら「まちがいにする」で変えられます）。</p>' : '';
   const src = q.mode === 'ichimon' ? `<p class="small muted">${ichSource(q.item)}${q.item.yq ? '' : ' ・ 年代は前後の問題からの推定'}</p>` : '';
-  $('#qzAfter', el).innerHTML = q.mode === 'ichimon'
+  $('#qzAfter', el).innerHTML = knownNote + (q.mode === 'ichimon'
     ? `${ichNotes(q.item)}<p class="tt-hint">答えの語をタップすると、概要が見られます（アプリのデータにない語は、世界史の窓で調べられます）。</p>${src}${inRange ? yokoPanel(app, q.y, 5, q.regions || []) : ''}`
-    : `${q.mode === 'work' ? img(q.event) : ''}<p class="tt-hint">点線の下線がある用語をタップすると、1〜2文の概要が見られます。</p>${q.one ? countryPanel(app.db, q) : ''}${yokoPanel(app, q.y, 5, q.regions || [])}`;
+    : `${q.mode === 'work' ? img(q.event) : ''}<p class="tt-hint">点線の下線がある用語をタップすると、1〜2文の概要が見られます。</p>${q.one ? countryPanel(app.db, q) : ''}${yokoPanel(app, q.y, 5, q.regions || [])}`);
   if (q.mode === 'work') fillImages(true);
   $('#qzNext', el).addEventListener('click', next);
   $('#qzFlip', el).addEventListener('click', () => flip(q));
@@ -662,7 +672,7 @@ function finish() {
       <div><div class="score-big">${right}<small style="font-size:.4em"> / ${done.length}</small></div><div class="small muted">まちがえた問題は復習リストに入りました</div></div>
       <div class="q-actions">${S.opts?.again ? '<button class="btn primary" type="button" id="qzAgain">同じ条件でもう一度</button>' : ''}<a class="btn" href="#review">復習へ</a><button class="btn" type="button" id="qzSetup">設定を変える</button></div>
     </div>
-    <ul class="result-list">${done.map(r => `<li><span class="${r.ok ? 'mark-ok' : 'mark-ng'}">${r.ok ? '○' : '×'}</span><span>${esc(titleOf(r.q))}</span></li>`).join('') || '<li><span></span><span class="muted">解答した問題はありません</span></li>'}</ul>
+    <ul class="result-list">${done.map(r => `<li><span class="${r.ok ? 'mark-ok' : 'mark-ng'}">${r.ok ? '○' : '×'}</span><span>${esc(titleOf(r.q))}${r.known ? ' <small class="muted">（分かるからスキップ）</small>' : ''}</span></li>`).join('') || '<li><span></span><span class="muted">解答した問題はありません</span></li>'}</ul>
   </div>`;
   $('#qzSetup', el).addEventListener('click', () => setup());
   $('#qzAgain', el)?.addEventListener('click', () => {

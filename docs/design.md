@@ -28,6 +28,7 @@
 > 追記（第15版）: クイズの「1度解いた問題は出さない」（settings.quiz.skipDone）。学習記録の log と items の key を quizgen.js の doneId で「同じ問題」の名前にそろえ（doneSet）、makeSession の opt.done で除く。
 > 追記（第16版）: 復習の「○回まちがえた問題をとく」（review.js の missPanel）。学習記録の items の lapses（まちがえた回数）で選ぶ（progress.js の missedItems）。時代・地域・一問一答の★でしぼり、条件は settings.missQuiz に覚える。
 > 追記（第17版）: 復習の「忘却曲線で復習（一問一答）」（review.js の forgetPanel）。学習記録に一問一答の問題ごとの最後に解いた記録 recall（{ t: 時刻, ok: 正解か, n: 続けて正解した回数, c: 解いた回数 }）を持つ（解答の履歴 log は6000件で古いものから消えるため）。前の学習記録からは log と items（箱の数 = 続けて正解した回数）で作る（progress.js の buildRecall）。覚えていそうな割合は R = e^(−日数/S)、S は最後にまちがえたなら1日、続けて正解するたびに 2・6・14・28・60・120日…（srs.js の stability・retention）。R で5段階（80%・60%・40%・20%で区切る）に分け、えらんだ段階の問題を忘れていそうな順かランダムで出す（progress.js の recallItems）。復習の間隔（1・3・7・14・30日後）は段階3に入るころに当たる。時代・地域・★のしぼりこみは「○回まちがえた問題」と共通。条件は settings.forgetQuiz に覚える。版の読みかえ（migrateIchimon）・学習記録の読み込み（importAll）・判定の変更（changeJudgement）でも recall を引き継ぐ。
+> 追記（第18版）: クイズのすべての形式に「分かるからスキップ」（quiz.js の grade(KNOWN)）。答えを書かずに、正しい答えを書いたときと同じ判定（○）で記録する（学習記録・復習の箱・忘却曲線の recall も正解として進む）。判定はほかの問題と同じく「まちがいにする」で変えられ、中断・再開しても印が残る。結果の一覧には「（分かるからスキップ）」と出す。「わからない」はこれまでどおり×。
 > この文書は最初の設計案のまま残している。
 
 ## 画面
