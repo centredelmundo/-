@@ -179,6 +179,30 @@ async function boot() {
   const mq = matchMedia('(max-width: 859px)');
   mq.addEventListener?.('change', () => { if (app.current === 'timeline' || app.current === 'map') route(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  refitViewport();
+}
+
+/**
+ * iPad・iPhone のホーム画面に追加したアプリ（standalone）では、スクリーンショットや回転、アプリの切り替えのあと、
+ * 画面の横幅が縦向きの幅のまま戻らず、右側が黒く空くことがある（WebKit の不具合）。
+ * 画面の大きさが変わったり、アプリに戻ってきたりしたら、viewport の指定を入れ直して横幅を測り直させる。
+ */
+function refitViewport() {
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (!standalone || !meta) return;
+  const base = meta.getAttribute('content');
+  let timer = 0;
+  const refit = () => {
+    meta.setAttribute('content', `${base}, maximum-scale=1`);
+    requestAnimationFrame(() => requestAnimationFrame(() => meta.setAttribute('content', base)));
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(refit, 250); };
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', later);
+  window.addEventListener('pageshow', later);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) later(); });
+  screen.orientation?.addEventListener?.('change', later);
 }
 
 boot();
