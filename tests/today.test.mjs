@@ -1,0 +1,64 @@
+// 復習の「今日といた問題」：今日の解答をまとめる・問題の説明・並べ替え（例文は作ったもの）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { record, todayAnswers, resetProgress } from '../js/core/progress.js';
+import { describe, groupsOf, sortRows, levelOf } from '../js/core/today.js';
+
+const NOW = new Date(2026, 11, 10, 15, 0).getTime();
+const H = 3600e3;
+const ich = (id, y, regions) => ({ key: `ichimon:${id}`, mode: 'ichimon', spec: { mode: 'ichimon', id }, y, regions, item: { answers: ['テスト'] } });
+const ev = (mode, id, y, regions) => ({ key: `${mode}:${id}`, mode, spec: { mode, id }, y, regions, event: { title: id, year: y } });
+
+test('今日といた問題：0時からの解答を問題ごとにまとめる', () => {
+  resetProgress();
+  record(ich('a', -500, ['greece']), false, NOW - 30 * H); // きのう
+  record(ich('a', -500, ['greece']), false, NOW - 5 * H);
+  record(ich('a', -500, ['greece']), true, NOW - 4 * H);
+  record(ev('year', 'e1', 1200, ['china']), true, NOW - 3 * H);
+  record(ich('b', 100, ['rome']), false, NOW - 2 * H);
+  record(ich('c', 300, ['rome']), true, NOW - 40 * H); // きのうだけ
+  const rows = todayAnswers(NOW);
+  assert.deepEqual(rows.map(r => r.key), ['ichimon:a', 'year:e1', 'ichimon:b'], '解いた順・同じ問題は1つ');
+  const a = rows[0];
+  assert.equal(a.n, 2); assert.equal(a.right, 1); assert.equal(a.ok, true, '今日最後の結果');
+  assert.equal(a.misses, 2, 'きのうのまちがいも数える');
+  assert.equal(rows[2].misses, 1); assert.equal(rows[1].misses, 0);
+  assert.equal(todayAnswers(new Date(2026, 11, 11, 0, 1).getTime()).length, 0, '日が変われば0');
+});
+
+test('難易度は★から', () => {
+  assert.deepEqual([3, 2, 1, 0, null, undefined].map(levelOf), [1, 2, 3, 3, null, null]);
+});
+
+test('問題の説明：データから名前・★・地域を出す', () => {
+  const events = [{ id: 'e1', title: 'テストの乱', year: 1200, importance: 3, regions: ['china'] }, { id: 'e2', title: 'テスト条約', year: 1300, importance: 1, regions: ['europe'] }];
+  const db = {
+    events, groupById: id => ({ g1: { name: '中国' } })[id], regionById: () => null, polityById: new Map(),
+    ichimon: { byId: new Map([['a', { answers: ['テスト王国'], stars: 2, y: -500, regions: ['greece'] }]]) }
+  };
+  const d = (key, extra = {}) => describe(db, { key, regions: [], ...extra });
+  assert.deepEqual([d('year:e1').title, d('year:e1').level, d('year:e1').y], ['「テストの乱」は何年？', 1, 1200]);
+  assert.equal(d('ichimon:a').title, '一問一答：テスト王国'); assert.equal(d('ichimon:a').level, 2);
+  assert.equal(d('order:e1,e2').level, 3, '並べ替えはいちばん★の少ない出来事');
+  assert.equal(d('cross:1200:5:g1').level, null); assert.equal(d('cross:1200:5:g1').title, '1200年ごろの中国');
+  assert.equal(d('ichimon:zz', { y: 5 }).title, 'ichimon:zz', 'データにない問題も出す');
+  const groups = [{ name: 'A', regions: ['china'] }, { name: 'B', regions: ['greece', 'europe'] }];
+  assert.deepEqual(groupsOf(groups, ['europe', 'china']), { names: ['A', 'B'], order: 0 });
+  assert.deepEqual(groupsOf(groups, ['mars']), { names: [], order: null });
+});
+
+test('並べ替え：地域・年代・難易度・まちがえた回数', () => {
+  const rows = [
+    { key: 'p', t: 1, y: 300, groupOrder: 2, level: 1, misses: 0 },
+    { key: 'q', t: 2, y: -100, groupOrder: 0, level: 3, misses: 4 },
+    { key: 'r', t: 3, y: null, groupOrder: null, level: null, misses: 1 },
+    { key: 's', t: 4, y: 1500, groupOrder: 1, level: 2, misses: 2 }
+  ];
+  const keys = (by, desc) => sortRows(rows, by, desc).map(r => r.key).join('');
+  assert.equal(keys('time'), 'pqrs'); assert.equal(keys('time', true), 'srqp');
+  assert.equal(keys('year'), 'qpsr', '年のわからない問題は最後'); assert.equal(keys('year', true), 'spqr');
+  assert.equal(keys('region'), 'qspr'); assert.equal(keys('region', true), 'psqr');
+  assert.equal(keys('level'), 'qspr', 'むずかしい順'); assert.equal(keys('level', true), 'psqr');
+  assert.equal(keys('miss'), 'qsrp'); assert.equal(keys('miss', true), 'prsq');
+  assert.equal(rows[0].key, 'p', 'もとの配列は変えない');
+});

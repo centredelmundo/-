@@ -124,6 +124,24 @@ export function heatmap(groups, centuries) {
   return groups.map(g => ({ group: g, cells: centuries.map(c => ({ c, ...(cell[`${g.id}:${c}`] || { n: 0, ok: 0 }) })) }));
 }
 
+/**
+ * 今日（この端末の時計で0時から）といた問題。同じ問題を何度といても1つにまとめる（解いた順）。
+ * 戻り値：[{ key, mode, y, regions, n: 今日といた回数, right: 今日正解した回数, ok: 今日最後の結果, t: 今日最初にといた時刻, last, misses: これまでにまちがえた回数 }]
+ */
+export function todayAnswers(now = Date.now()) {
+  const d = new Date(now), start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const rows = new Map(), misses = new Map();
+  for (const x of P.log) {
+    if (!x.ok) misses.set(x.k, (misses.get(x.k) || 0) + 1);
+    if (x.t < start || x.t > now) continue;
+    const r = rows.get(x.k) || { key: x.k, mode: x.m || x.k.split(':')[0], y: x.y, regions: x.r || [], n: 0, right: 0, t: x.t };
+    r.n++; if (x.ok) r.right++; r.ok = !!x.ok; r.last = x.t;
+    rows.set(x.k, r);
+  }
+  // 解答の履歴は古いものから消えるので、まちがえた回数は復習の記録（lapses）とくらべて多いほう
+  return [...rows.values()].map(r => ({ ...r, misses: Math.max(misses.get(r.key) || 0, P.items[r.key]?.lapses || 0) })).sort((a, b) => a.t - b.t);
+}
+
 export function recentMistakes(n = 12) {
   const out = [], seen = new Set();
   for (let i = P.log.length - 1; i >= 0 && out.length < n; i--) {

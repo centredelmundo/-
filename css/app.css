@@ -470,6 +470,24 @@ details.more > summary { cursor: pointer; font-size: 13.5px; color: var(--ink-2)
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; }
 .stat b { font-family: var(--f-display); font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 12px; color: var(--ink-3); }
+.stat-row:has(.stat-today) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+button.stat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.stat-today { border-color: var(--ai); }
+.stat-today b { color: var(--ai); }
+.stat-today:hover, .stat-today.on { background: color-mix(in srgb, var(--ai) 8%, var(--surface)); }
+.stat-today.on { box-shadow: inset 0 0 0 1px var(--ai); }
+.today-sort { gap: 8px; flex-wrap: wrap; align-items: center; }
+.today-sort .seg { flex-wrap: wrap; }
+.today-list li { grid-template-columns: 3.4em minmax(0, 1fr) auto; align-items: start; }
+.today-list .td-main { display: grid; gap: 2px; min-width: 0; }
+.today-list .td-title { overflow-wrap: anywhere; }
+.today-list .td-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--ink-3); }
+.today-list .td-res.ok { color: var(--ok); font-weight: 700; }
+.today-list .td-res.ng { color: var(--bad); font-weight: 700; }
+.today-list .td-res small { font-weight: 400; color: var(--ink-3); }
+.today-list .td-lv.lv1 { color: var(--ok); }
+.today-list .td-lv.lv3 { color: var(--bad); }
+.today-list .x.none { color: var(--ink-3); }
 .due { background: var(--ink); color: var(--surface); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .due b { font-family: var(--f-display); font-size: 34px; line-height: 1; }
 /* 復習：まちがえた回数でとく */
@@ -538,7 +556,7 @@ details.more > summary { cursor: pointer; font-size: 13.5px; color: var(--ink-2)
 .list .y { font-family: var(--f-display); font-weight: 800; color: var(--ink-2); }
 .list .x { color: var(--bad); font-size: 12px; white-space: nowrap; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 859px) { .two-col { grid-template-columns: minmax(0, 1fr); } .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 859px) { .two-col { grid-template-columns: minmax(0, 1fr); } .stat-row, .stat-row:has(.stat-today) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat-today { grid-column: 1 / -1; } }
 
 /* ---- データ確認 */
 .dc-bar { height: 9px; border-radius: 5px; background: var(--line-2); overflow: hidden; }

@@ -1,13 +1,15 @@
 // 復習の画面：期限の来た問題、苦手マップ、学習記録の書き出し
 import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, shuffle } from '../core/util.js';
 import { load, save } from '../core/store.js';
-import { getProgress, stats, heatmap, recentMistakes, forget, unstar, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems } from '../core/progress.js';
+import { getProgress, stats, heatmap, recentMistakes, forget, unstar, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
+import { describe, groupsOf, sortRows, LEVELS } from '../core/today.js';
 import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability } from '../core/srs.js';
 import { build, makeSession } from '../core/quizgen.js';
 import { startWith } from './quiz.js';
 
 export function render(app, el) {
   const db = app.db, P = getProgress(), st = stats();
+  const todayRows = todayAnswers().map(r => { const x = describe(db, r, P.items[r.key]?.title), g = groupsOf(db.groups, x.regions); return { ...x, groupNames: g.names, groupOrder: g.order }; });
   const due = dueItems(P.items);
   const [a, b] = db.range;
   const cents = []; for (let c = centuryOf(a); c <= centuryOf(b); c++) cents.push(c);
@@ -27,11 +29,13 @@ export function render(app, el) {
     ${missPanel(app, cents)}
     ${forgetPanel(app, cents)}
     <div class="stat-row">
+      <button type="button" class="stat stat-today${todayOpen ? ' on' : ''}" id="rvTodayBtn" aria-expanded="${todayOpen}" aria-controls="rvToday"><b>${todayRows.length}</b><span>今日といた問題${todayRows.length ? '（タップで一覧）' : ''}</span></button>
       <div class="stat"><b>${st.streak}</b><span>日連続</span></div>
       <div class="stat"><b>${st.accuracy == null ? '—' : st.accuracy + '%'}</b><span>正答率（30日・${st.recentCount}問）</span></div>
       <div class="stat"><b>${st.reviewing}</b><span>復習中の問題</span></div>
       <div class="stat"><b>${st.learned}</b><span>覚えた問題</span></div>
     </div>
+    ${todayPanel(app, todayRows)}
     <div class="two-col">
       <div class="panel stack">
         <div class="sec-title"><span>苦手マップ（地域×世紀の正答率）</span></div>
@@ -68,6 +72,7 @@ export function render(app, el) {
   const root = el.firstElementChild;
   wireMiss(app, root);
   wireForget(app, root);
+  wireToday(app, root, todayRows);
   $('#rvStart', root).addEventListener('click', () => {
     const qs = dueItems(getProgress().items).slice(0, 30).map(it => build(db, it.spec)).filter(Boolean);
     if (!qs.length) { toast('復習できる問題がありません（データが変わった可能性があります）'); return; }
@@ -353,3 +358,53 @@ function wireForget(app, root) {
 
 export function destroy() {}
 export { forget, LEARNED };
+
+// ---- 今日といた問題（統計の「今日といた問題」を押すと一覧。地域・年代・難易度・まちがえた回数で並べ替え）
+let todayOpen = false;
+const TODAY_SORTS = [['time', '解いた順'], ['region', '地域'], ['year', '年代'], ['level', '難易度'], ['miss', 'まちがえた回数']];
+const todaySort = app => ({ by: 'time', desc: false, ...(app.settings.todaySort || {}) });
+
+function todayPanel(app, rows) {
+  const so = todaySort(app);
+  return `<div class="panel stack today" id="rvToday"${todayOpen ? '' : ' hidden'}>
+    <div class="sec-title"><span>今日といた問題（${rows.length}問${rows.length ? `・正解 ${rows.filter(r => r.ok).length}問` : ''}）</span><button class="btn small ghost" type="button" id="rvTodayClose">閉じる</button></div>
+    ${rows.length ? `<div class="row today-sort"><span class="small muted">並べ替え</span><div class="seg" id="rvTodaySort">${TODAY_SORTS.map(([k, n]) => `<button type="button" data-v="${k}" class="${so.by === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <button class="btn small" type="button" id="rvTodayDir" aria-label="並びを逆にする"></button></div>
+    <ul class="list today-list" id="rvTodayList"></ul>
+    <p class="small muted">難易度は問題の★（アプリの重要度・一問一答は本の★）から：★★★＝基本、★★＝標準、★以下＝発展（ヨコ記述・君主のヨコは★がないので「難易度—」）。まちがえた回数は、今日までにその問題をまちがえた回数です。○×は今日最後にといたときの結果。</p>`
+    : '<p class="small muted">今日はまだ問題をといていません。クイズや復習でといた問題がここに並びます。</p>'}
+  </div>`;
+}
+
+const DIR_TEXT = { time: ['古い順', '新しい順'], region: ['地域の順', '逆の順'], year: ['古い順', '新しい順'], level: ['むずかしい順', 'やさしい順'], miss: ['多い順', '少ない順'] };
+
+function wireToday(app, root, rows) {
+  const panel = $('#rvToday', root), btn = $('#rvTodayBtn', root);
+  const toggle = open => {
+    todayOpen = open; panel.hidden = !open;
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (open) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  btn.addEventListener('click', () => toggle(!todayOpen));
+  $('#rvTodayClose', root).addEventListener('click', () => { toggle(false); btn.focus(); });
+  const list = $('#rvTodayList', root);
+  if (!list) return;
+  const draw = () => {
+    const so = todaySort(app);
+    $('#rvTodayDir', root).textContent = `${DIR_TEXT[so.by][so.desc ? 1 : 0]} ⇅`;
+    list.innerHTML = sortRows(rows, so.by, so.desc).map(r => {
+      const lv = LEVELS.find(l => l.n === r.level);
+      return `<li><span class="y">${r.y != null ? fmtYear(r.y) : '—'}</span>
+        <span class="td-main"><span class="td-title">${esc(r.title)}</span>
+          <span class="td-meta"><span class="td-res ${r.ok ? 'ok' : 'ng'}">${r.ok ? '○' : '×'}${r.n > 1 ? ` <small>今日${r.n}回（○${r.right}）</small>` : ''}</span><span>${esc(r.modeName)}</span><span>${esc(r.groupNames.join('・') || '地域なし')}</span><span class="td-lv${lv ? ` lv${lv.n}` : ''}">${lv ? `${lv.name}${r.stars != null ? `（${r.stars ? '★'.repeat(r.stars) : '★なし'}）` : ''}` : '難易度—'}</span></span></span>
+        <span class="x${r.misses ? '' : ' none'}">${r.misses ? `×${r.misses}回` : 'まちがいなし'}</span></li>`;
+    }).join('');
+  };
+  $('#rvTodaySort', root).addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    $$('#rvTodaySort button', root).forEach(x => x.classList.toggle('on', x === b));
+    app.settings.todaySort = { by: b.dataset.v, desc: false }; app.saveSettings(); draw();
+  });
+  $('#rvTodayDir', root).addEventListener('click', () => { const so = todaySort(app); app.settings.todaySort = { ...so, desc: !so.desc }; app.saveSettings(); draw(); });
+  draw();
+}
