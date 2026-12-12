@@ -32,7 +32,8 @@ export function ichWord(it, a, cls = 'ich-ans') {
 
 /**
  * 一問一答の答えの語の概要を出す（すべての語で出す）。
- * ・概要：アプリのデータに同じ名前の出来事・人物・王朝/国家があればその概要、なければアプリに入れた用語集（data/glossary.json）の概要。
+ * ・概要：アプリに入れた用語集（data/glossary.json。試験でいっしょに問われる語を入れた概要）があればそれ、
+ *   なければアプリのデータに同じ名前の出来事・人物・王朝/国家があればその概要。
  *   どちらにもない語は、一問一答の文を出す（概要の中の、一問一答でいっしょに問われる語は太字にして、タップするとその語の概要）
  * ・いっしょに問われる語：同じ問題の空欄・補足の赤字・その語が文に出てくる問題の空欄から（多い順）
  * ・一問一答では：その語が答えになっているほかの問題（★の多い順）と、文に出てくる問題
@@ -85,18 +86,20 @@ export function linkWords(text, info) {
 /**
  * 用語集の概要を box に入れる。用語集にない語は、その語が答えになっている一問一答の文（なければいま解いた問題の文）を出す
  */
-async function fillGloss(box, words, info, it) {
-  if (!box) return;
+async function fillGloss(box, words, info, it, { keep = false } = {}) {
+  if (!box) return false;
   const g = await loadGlossary();
-  if (!box.isConnected) return;
+  if (!box.isConnected) return false;
   const x = lookupGlossary(g, words);
   if (x) {
     box.innerHTML = `<p class="term-desc">${linkWords(x.d, info)}</p><p class="small muted wd-src">概要：世界史の窓などを参考に AI がまとめたもの${info.related.length ? '（太字は一問一答でいっしょに問われる語。タップでその語へ）' : ''}</p>`;
-    return;
+    return true;
   }
+  if (keep) return false;
   const src = info.asAnswer[0]?.it || it || info.inText[0];
   box.innerHTML = `${src ? `<p class="term-desc wd-fallback">${ichSentence(src, words)}</p>` : ''}
     <p class="small muted wd-src">この語の概要はまだアプリに入っていないので、一問一答の文を出しています。設定の「一問一答」→「概要がまだない語の一覧を作る」で一覧をクロに送ると、概要を足せます。</p>`;
+  return false;
 }
 
 /** 一問一答の文（答えを入れて太字に。words の語には印、ほかの答えはタップでその語の概要） */
@@ -155,10 +158,10 @@ export function openTerm(app, key, { info = null, words = [] } = {}) {
     <h2>${esc(itemName(x))}${badges(x)}</h2>
     <div class="yr term-when">${esc(when)}</div>
     ${x.image ? '<figure class="qimg" data-fill-img></figure>' : ''}
-    ${x.desc ? `<p class="term-desc">${info ? linkWords(x.desc, info) : esc(x.desc)}</p>` : info ? '<div class="wd-sum" data-gloss><p class="term-desc"><span class="muted">…</span></p></div>' : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
+    ${info ? `<div class="wd-sum" data-gloss>${x.desc ? `<p class="term-desc">${linkWords(x.desc, info)}</p>` : '<p class="term-desc"><span class="muted">…</span></p>'}</div>` : x.desc ? `<p class="term-desc">${esc(x.desc)}</p>` : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
     <dl class="kv small">
       ${x.uncertain ? '<dt>年号</dt><dd><span class="badge b-warn">要確認</span> 説が分かれる・数え方がちがう年があります（メモ参照）</dd>' : ''}
-      ${x.desc ? `<dt>概要</dt><dd>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>` : ''}
+      ${x.desc ? `<dt data-desc-st>概要</dt><dd data-desc-st>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>` : ''}
       ${x.memo ? `<dt>メモ</dt><dd>${esc(x.memo)}</dd>` : ''}
     </dl>
     ${info ? ichSection(info, [itemName(x), ...words]) : ''}
@@ -172,7 +175,9 @@ export function openTerm(app, key, { info = null, words = [] } = {}) {
     if (fig) fillImage(fig, x, { reveal: true });
     if (info) {
       wireIchSection(app, sheet);
-      fillGloss(sheet.querySelector('[data-gloss]'), [itemName(x), ...words], info, null);
+      // 用語集の概要に置きかえたら、アプリのデータの概要の「確認済み／未確認」は外す
+      fillGloss(sheet.querySelector('[data-gloss]'), [itemName(x), ...words], info, null, { keep: !!x.desc })
+        .then(g => { if (g) sheet.querySelectorAll('[data-desc-st]').forEach(e => e.remove()); });
     }
   });
 }
