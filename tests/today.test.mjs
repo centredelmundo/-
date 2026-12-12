@@ -43,8 +43,8 @@ test('問題の説明：データから名前・★・地域を出す', () => {
   assert.equal(d('cross:1200:5:g1').level, null); assert.equal(d('cross:1200:5:g1').title, '1200年ごろの中国');
   assert.equal(d('ichimon:zz', { y: 5 }).title, 'ichimon:zz', 'データにない問題も出す');
   const groups = [{ name: 'A', regions: ['china'] }, { name: 'B', regions: ['greece', 'europe'] }];
-  assert.deepEqual(groupsOf(groups, ['europe', 'china']), { names: ['A', 'B'], order: 0 });
-  assert.deepEqual(groupsOf(groups, ['mars']), { names: [], order: null });
+  assert.deepEqual(groupsOf(groups, ['europe', 'china']), { names: ['A', 'B'], idx: [0, 1], order: 0 });
+  assert.deepEqual(groupsOf(groups, ['mars']), { names: [], idx: [], order: null });
 });
 
 test('並べ替え：地域・年代・難易度・まちがえた回数', () => {
@@ -61,4 +61,29 @@ test('並べ替え：地域・年代・難易度・まちがえた回数', () =>
   assert.equal(keys('level'), 'qspr', 'むずかしい順'); assert.equal(keys('level', true), 'psqr');
   assert.equal(keys('miss'), 'qsrp'); assert.equal(keys('miss', true), 'prsq');
   assert.equal(rows[0].key, 'p', 'もとの配列は変えない');
+});
+
+test('しぼりこみ：地域・年代・難易度・まちがえた回数', async () => {
+  const { facetOptions, filterRows } = await import('../js/core/today.js');
+  const groups = [{ name: '中国' }, { name: 'ヨーロッパ' }, { name: '西アジア' }];
+  const rows = [
+    { key: 'p', y: -350, groupIdx: [0], level: 1, misses: 0 },
+    { key: 'q', y: -310, groupIdx: [1, 2], level: 3, misses: 1 },
+    { key: 'r', y: null, groupIdx: [], level: null, misses: 5 },
+    { key: 's', y: 1500, groupIdx: [1], level: 2, misses: 2 }
+  ];
+  const fo = Object.fromEntries(facetOptions(rows, groups).map(f => [f.field, f.opts.map(o => `${o.name}:${o.n}`).join(' ')]));
+  assert.equal(fo.region, '中国:1 ヨーロッパ:2 西アジア:1 地域なし:1', '今日の問題にある地域だけ・複数の地域は両方に数える');
+  assert.equal(fo.cent, '前4世紀:2 15世紀:1 年なし:1');
+  assert.equal(fo.level, '基本:1 標準:1 発展:1 ★なし（—）:1');
+  assert.equal(fo.miss, 'まちがいなし:1 1回:1 2回:1 3回以上:1');
+  const keys = f => filterRows(rows, f).map(r => r.key).join('');
+  assert.equal(keys({}), 'pqrs', 'しぼらなければすべて');
+  assert.equal(keys({ region: [1] }), 'qs');
+  assert.equal(keys({ region: [0, 2] }), 'pq', '同じ欄は「どれか」');
+  assert.equal(keys({ region: [1], cent: [-4] }), 'q', 'ちがう欄は「すべて」');
+  assert.equal(keys({ cent: ['none'] }), 'r');
+  assert.equal(keys({ level: [3, 'none'] }), 'qr');
+  assert.equal(keys({ miss: [3] }), 'r', '3回以上');
+  assert.equal(keys({ miss: [0], level: [2] }), '', '合う問題がなければ空');
 });

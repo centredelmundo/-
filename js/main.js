@@ -158,7 +158,11 @@ async function boot() {
     if (card && !card.classList.contains('graded')) return;
     e.preventDefault();
     if (t.dataset.term) openTerm(app, t.dataset.term);
-    else openWord(app, t.dataset.word, app.db.ichimon?.byId.get(t.dataset.ich) || null);
+    else {
+      const it = app.db.ichimon?.byId.get(t.dataset.ich) || null;
+      // クイズのカードや問題のシートの中でタップしたときは、その問題は「出てくる問題」から外す（いま見ているので）
+      openWord(app, t.dataset.word, it, { inQuestion: !!t.closest('.q-card, .ich-full') });
+    }
   });
   wireGlobalSearch();
   route();

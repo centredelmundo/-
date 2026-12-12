@@ -2,14 +2,14 @@
 import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, shuffle } from '../core/util.js';
 import { load, save } from '../core/store.js';
 import { getProgress, stats, heatmap, recentMistakes, forget, unstar, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
-import { describe, groupsOf, sortRows, LEVELS } from '../core/today.js';
+import { describe, groupsOf, sortRows, LEVELS, facetOptions, filterRows } from '../core/today.js';
 import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability } from '../core/srs.js';
 import { build, makeSession } from '../core/quizgen.js';
 import { startWith } from './quiz.js';
 
 export function render(app, el) {
   const db = app.db, P = getProgress(), st = stats();
-  const todayRows = todayAnswers().map(r => { const x = describe(db, r, P.items[r.key]?.title), g = groupsOf(db.groups, x.regions); return { ...x, groupNames: g.names, groupOrder: g.order }; });
+  const todayRows = todayAnswers().map(r => { const x = describe(db, r, P.items[r.key]?.title), g = groupsOf(db.groups, x.regions); return { ...x, groupNames: g.names, groupIdx: g.idx, groupOrder: g.order }; });
   const due = dueItems(P.items);
   const [a, b] = db.range;
   const cents = []; for (let c = centuryOf(a); c <= centuryOf(b); c++) cents.push(c);
@@ -359,24 +359,24 @@ function wireForget(app, root) {
 export function destroy() {}
 export { forget, LEARNED };
 
-// ---- 今日といた問題（統計の「今日といた問題」を押すと一覧。地域・年代・難易度・まちがえた回数で並べ替え）
+// ---- 今日といた問題（統計の「今日といた問題」を押すと一覧。地域・年代・難易度・まちがえた回数で、出す問題をしぼりこむ）
 let todayOpen = false;
-const TODAY_SORTS = [['time', '解いた順'], ['region', '地域'], ['year', '年代'], ['level', '難易度'], ['miss', 'まちがえた回数']];
+let todayFilter = {}; // { region: [...], cent: [...], level: [...], miss: [...] }（この画面を開いているあいだ覚えておく）
+const TODAY_ORDERS = [['time', false, '解いた順'], ['time', true, '解いた順（新しい順）'], ['region', false, '地域の順'], ['year', false, '年代の古い順'], ['year', true, '年代の新しい順'], ['level', false, 'むずかしい順'], ['level', true, 'やさしい順'], ['miss', false, 'まちがえた回数の多い順'], ['miss', true, 'まちがえた回数の少ない順']];
 const todaySort = app => ({ by: 'time', desc: false, ...(app.settings.todaySort || {}) });
 
 function todayPanel(app, rows) {
   const so = todaySort(app);
   return `<div class="panel stack today" id="rvToday"${todayOpen ? '' : ' hidden'}>
     <div class="sec-title"><span>今日といた問題（${rows.length}問${rows.length ? `・正解 ${rows.filter(r => r.ok).length}問` : ''}）</span><button class="btn small ghost" type="button" id="rvTodayClose">閉じる</button></div>
-    ${rows.length ? `<div class="row today-sort"><span class="small muted">並べ替え</span><div class="seg" id="rvTodaySort">${TODAY_SORTS.map(([k, n]) => `<button type="button" data-v="${k}" class="${so.by === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <button class="btn small" type="button" id="rvTodayDir" aria-label="並びを逆にする"></button></div>
+    ${rows.length ? `<div class="today-filters" id="rvTodayFilters"></div>
+    <div class="row today-bar"><span class="small" id="rvTodayCount" aria-live="polite"></span><button class="btn small ghost" type="button" id="rvTodayReset" hidden>しぼりこみを外す</button>
+      <label class="today-order small"><span class="muted">並び</span><select id="rvTodayOrder">${TODAY_ORDERS.map(([by, desc, n], k) => `<option value="${k}"${so.by === by && !!so.desc === desc ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <ul class="list today-list" id="rvTodayList"></ul>
-    <p class="small muted">難易度は問題の★（アプリの重要度・一問一答は本の★）から：★★★＝基本、★★＝標準、★以下＝発展（ヨコ記述・君主のヨコは★がないので「難易度—」）。まちがえた回数は、今日までにその問題をまちがえた回数です。○×は今日最後にといたときの結果。</p>`
+    <p class="small muted">しぼりこみは、同じ欄で2つ以上えらぶと「どれか」に合う問題、ちがう欄どうしは「すべて」に合う問題を出します。難易度は問題の★（アプリの重要度・一問一答は本の★）から：★★★＝基本、★★＝標準、★以下＝発展（ヨコ記述・君主のヨコは★がないので「★なし（—）」）。まちがえた回数は、今日までにその問題をまちがえた回数です。○×は今日最後にといたときの結果。</p>`
     : '<p class="small muted">今日はまだ問題をといていません。クイズや復習でといた問題がここに並びます。</p>'}
   </div>`;
 }
-
-const DIR_TEXT = { time: ['古い順', '新しい順'], region: ['地域の順', '逆の順'], year: ['古い順', '新しい順'], level: ['むずかしい順', 'やさしい順'], miss: ['多い順', '少ない順'] };
 
 function wireToday(app, root, rows) {
   const panel = $('#rvToday', root), btn = $('#rvTodayBtn', root);
@@ -389,22 +389,42 @@ function wireToday(app, root, rows) {
   $('#rvTodayClose', root).addEventListener('click', () => { toggle(false); btn.focus(); });
   const list = $('#rvTodayList', root);
   if (!list) return;
+  const facets = facetOptions(rows, app.db.groups);
+  // 今日の問題にない値（日が変わった・別の日にえらんだ）は外す
+  for (const f of facets) todayFilter[f.field] = (todayFilter[f.field] || []).filter(v => f.opts.some(o => o.v === v));
+  const val = v => String(v);
+  const drawFilters = () => {
+    $('#rvTodayFilters', root).innerHTML = facets.map(f => `<div class="tf-row"><span class="label">${f.label}</span><div class="chips" data-field="${f.field}">${f.opts.map(o => {
+      const on = todayFilter[f.field].includes(o.v);
+      return `<button type="button" class="chip${on ? ' on' : ''}" data-v="${esc(val(o.v))}" aria-pressed="${on}">${esc(o.name)}<small>${o.n}</small></button>`;
+    }).join('')}</div></div>`).join('');
+  };
   const draw = () => {
-    const so = todaySort(app);
-    $('#rvTodayDir', root).textContent = `${DIR_TEXT[so.by][so.desc ? 1 : 0]} ⇅`;
-    list.innerHTML = sortRows(rows, so.by, so.desc).map(r => {
+    const so = todaySort(app), shown = sortRows(filterRows(rows, todayFilter), so.by, so.desc);
+    const active = facets.some(f => todayFilter[f.field].length);
+    $('#rvTodayCount', root).innerHTML = active ? `<b>${shown.length}問</b>を表示（今日の${rows.length}問のうち）` : `${rows.length}問すべてを表示`;
+    $('#rvTodayReset', root).hidden = !active;
+    list.innerHTML = shown.map(r => {
       const lv = LEVELS.find(l => l.n === r.level);
       return `<li><span class="y">${r.y != null ? fmtYear(r.y) : '—'}</span>
         <span class="td-main"><span class="td-title">${esc(r.title)}</span>
           <span class="td-meta"><span class="td-res ${r.ok ? 'ok' : 'ng'}">${r.ok ? '○' : '×'}${r.n > 1 ? ` <small>今日${r.n}回（○${r.right}）</small>` : ''}</span><span>${esc(r.modeName)}</span><span>${esc(r.groupNames.join('・') || '地域なし')}</span><span class="td-lv${lv ? ` lv${lv.n}` : ''}">${lv ? `${lv.name}${r.stars != null ? `（${r.stars ? '★'.repeat(r.stars) : '★なし'}）` : ''}` : '難易度—'}</span></span></span>
         <span class="x${r.misses ? '' : ' none'}">${r.misses ? `×${r.misses}回` : 'まちがいなし'}</span></li>`;
-    }).join('');
+    }).join('') || '<li><span></span><span class="muted small">この条件に合う問題はありません。しぼりこみを外すか、ほかの値もえらんでください。</span><span></span></li>';
   };
-  $('#rvTodaySort', root).addEventListener('click', e => {
-    const b = e.target.closest('button[data-v]'); if (!b) return;
-    $$('#rvTodaySort button', root).forEach(x => x.classList.toggle('on', x === b));
-    app.settings.todaySort = { by: b.dataset.v, desc: false }; app.saveSettings(); draw();
+  $('#rvTodayFilters', root).addEventListener('click', e => {
+    const c = e.target.closest('.chip[data-v]'); if (!c) return;
+    const field = c.parentElement.dataset.field, opt = facets.find(f => f.field === field).opts.find(o => val(o.v) === c.dataset.v);
+    const cur = todayFilter[field];
+    todayFilter[field] = cur.includes(opt.v) ? cur.filter(v => v !== opt.v) : [...cur, opt.v];
+    c.classList.toggle('on'); c.setAttribute('aria-pressed', String(c.classList.contains('on')));
+    draw();
   });
-  $('#rvTodayDir', root).addEventListener('click', () => { const so = todaySort(app); app.settings.todaySort = { ...so, desc: !so.desc }; app.saveSettings(); draw(); });
+  $('#rvTodayReset', root).addEventListener('click', () => { todayFilter = {}; for (const f of facets) todayFilter[f.field] = []; drawFilters(); draw(); });
+  $('#rvTodayOrder', root).addEventListener('change', e => {
+    const [by, desc] = TODAY_ORDERS[Number(e.target.value)] || TODAY_ORDERS[0];
+    app.settings.todaySort = { by, desc }; app.saveSettings(); draw();
+  });
+  drawFilters();
   draw();
 }

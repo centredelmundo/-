@@ -1,9 +1,10 @@
 // 用語の概要シートと、作品・建築の写真（クイズ・年表・データ確認で共通）
 import { esc, fmtYear, fmtSpan, yearText } from '../core/util.js';
-import { imageInfo } from '../core/wiki.js';
-import { answerRecord, answerLabel, isDateAnswer, wordForms } from '../core/ichimon.js';
+import { imageInfo, wikiSummary } from '../core/wiki.js';
+import { answerRecord, answerLabel, isDateAnswer, wordForms, wordInfo, parts as ichParts } from '../core/ichimon.js';
+import { base } from '../core/normalize.js';
 import { searchPlaces, periodText, PLACE_KIND } from '../core/places.js';
-import { openSheet, closeSheet, badges, ICON } from './common.js';
+import { openSheet, closeSheet, badges, ICON, openIchimon } from './common.js';
 
 export const KIND_LABEL = { event: '出来事', ruler: '人物', polity: '王朝・国家' };
 // 人物の title は「皇帝」などの称号なので、名前には使わない（出来事だけ title が名前）
@@ -29,42 +30,98 @@ export function ichWord(it, a, cls = 'ich-ans') {
 }
 
 /**
- * 一問一答の答えの語の概要を出す。
- * アプリのデータに同じ名前の出来事・人物・王朝/国家があればその概要、勢力図の地名ならその場所（勢力図へ）、
- * どちらもなければ「世界史の窓で調べる」だけのシート
+ * 一問一答の答えの語の概要を出す（すべての語で出す）。
+ * ・概要：アプリのデータに同じ名前の出来事・人物・王朝/国家があればその概要、なければウィキペディアの記事の冒頭を短くしたもの
+ *   （概要の中の、一問一答でいっしょに問われる語は太字にして、タップするとその語の概要）
+ * ・いっしょに問われる語：同じ問題の空欄・補足の赤字・その語が文に出てくる問題の空欄から（多い順）
+ * ・一問一答では：その語が答えになっているほかの問題（★の多い順）と、文に出てくる問題
+ * 勢力図の地名なら、勢力図で場所を見るボタンも出す
  */
-export function openWord(app, word, it = null) {
+export function openWord(app, word, it = null, { inQuestion = false } = {}) {
   const db = app.db, ctx = it ? { y: it.y, regions: it.regions } : {};
   // 「【エドワード1】世」なら、まず「エドワード1世」で探す
   const forms = wordForms(it, word);
-  const rec = forms.map(w => answerRecord(db, w, ctx)).find(Boolean);
-  if (rec) { openTerm(app, rec.key); return; }
   const label = answerLabel(forms[0]);
+  const info = wordInfo(db.ichimon, [...forms, label], { current: inQuestion ? it : null });
+  const rec = forms.map(w => answerRecord(db, w, ctx)).find(Boolean);
+  if (rec) { openTerm(app, rec.key, { info, words: [label, ...forms] }); return; }
   const hit = forms.map(w => searchPlaces(db, answerLabel(w), it?.y ?? app.year, 3).find(h => h.how === 0)).find(Boolean);
-  if (hit) {
-    const period = periodText(hit.periods, db.range[0]);
-    openSheet(`
-      <div class="muted small">${PLACE_KIND[hit.place.kind]}（勢力図の地名）</div>
-      <h2>${esc(hit.name)}</h2>
-      ${period ? `<div class="yr term-when">${esc(period)}</div>` : ''}
-      <p class="term-desc"><span class="muted">地名の概要はまだありませんが、勢力図でその場所を見られます。</span></p>
-      <div class="q-actions">
-        <button class="btn primary" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>
-        <a class="btn" href="${ywLink(hit.name)}" target="_blank" rel="noopener">世界史の窓で調べる</a>
-      </div>`, sheet => {
-      sheet.querySelector('[data-act="map"]').addEventListener('click', () => { closeSheet(); app.showOnMap(hit.place.id, hit.year); });
-    });
-    return;
-  }
+  const period = hit ? periodText(hit.periods, db.range[0]) : '';
   openSheet(`
-    <div class="muted small">一問一答の答え</div>
-    <h2>${esc(label)}</h2>
-    <p class="term-desc"><span class="muted">この語の概要は、アプリのデータにはまだありません。</span></p>
-    <div class="q-actions"><a class="btn" href="${ywLink(label)}" target="_blank" rel="noopener">世界史の窓で調べる</a></div>`);
+    <div class="muted small">${hit ? `${PLACE_KIND[hit.place.kind]}（勢力図の地名）` : '一問一答の答え'}${info.count ? ` ・ 一問一答の${info.count}問に出てくる` : ''}</div>
+    <h2>${esc(hit ? hit.name : label)}</h2>
+    ${period ? `<div class="yr term-when">${esc(period)}</div>` : ''}
+    <div class="wd-sum" data-wiki><p class="term-desc"><span class="muted">概要を読み込み中…</span></p></div>
+    ${ichSection(info, [label, ...forms])}
+    <div class="q-actions">
+      ${hit ? `<button class="btn primary" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>` : ''}
+      <a class="btn" href="${ywLink(label)}" target="_blank" rel="noopener">世界史の窓で調べる</a>
+    </div>`, sheet => {
+    sheet.querySelector('[data-act="map"]')?.addEventListener('click', () => { closeSheet(); app.showOnMap(hit.place.id, hit.year); });
+    wireIchSection(app, sheet);
+    fillWiki(sheet.querySelector('[data-wiki]'), [label, ...forms, ...(hit ? [hit.name] : [])], info);
+  });
+}
+
+/** 文の中の「一問一答でいっしょに問われる語」を、タップできる太字にする（長い語から・それぞれはじめの1か所） */
+export function linkWords(text, info) {
+  const s = String(text ?? ''), marks = [];
+  const words = info?.related || [];
+  const cands = words.flatMap(r => [...new Set([r.word, r.word.replace(/[=＝]/g, '・')])].map(w => ({ w, r }))).sort((a, b) => b.w.length - a.w.length);
+  const used = new Set();
+  for (const { w, r } of cands) {
+    if (w.length < 2 || used.has(r.word)) continue;
+    const k = s.indexOf(w);
+    if (k < 0 || marks.some(m => k < m.end && k + w.length > m.start)) continue;
+    marks.push({ start: k, end: k + w.length, r }); used.add(r.word);
+  }
+  marks.sort((a, b) => a.start - b.start);
+  let out = '', p = 0;
+  for (const m of marks) { out += esc(s.slice(p, m.start)) + `<b class="wd-hit tt" data-word="${esc(m.r.word)}" data-ich="${esc(m.r.it.id)}">${esc(s.slice(m.start, m.end))}</b>`; p = m.end; }
+  return out + esc(s.slice(p));
+}
+
+/** ウィキペディアの記事の冒頭を短くした概要を box に入れる（見つからない・通信できないときは、そう書く） */
+async function fillWiki(box, words, info) {
+  if (!box) return;
+  const r = await wikiSummary(words);
+  if (!box.isConnected) return;
+  box.innerHTML = r
+    ? `<p class="term-desc">${linkWords(r.text, info)}</p><p class="small muted wd-src">概要：ウィキペディア「<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>」の冒頭を短くしたもの（CC BY-SA 4.0）${info.related.length ? '。太字は一問一答でいっしょに問われる語' : ''}</p>`
+    : `<p class="term-desc"><span class="muted">概要を読み込めませんでした（通信できないか、ウィキペディアに同じ名前の記事が見つかりません）。${info.count ? '下の「一問一答では」で、この語が出てくる問題を見られます。' : ''}</span></p>`;
+}
+
+/** 一問一答でのまとめ（いっしょに問われる語・この語が出てくる問題） */
+function ichSection(info, words) {
+  if (!info?.count && !info?.related.length) return '';
+  const self = new Set(words.map(w => base(answerLabel(w))));
+  const sentence = it => ichParts(it.text).map(p => {
+    if (p.s != null) return esc(p.s);
+    if (self.has(base(answerLabel(p.a))) || self.has(base(answerLabel(it.full?.[p.i])))) return `<mark class="wd-self">${esc(p.a)}</mark>`;
+    return ichWord(it, p.a, p.red ? 'ich-ans ich-red' : 'ich-ans');
+  }).join('');
+  const meta = it => [it.ch ? `第${it.ch}章` : '', it.stars != null ? (it.stars ? '★'.repeat(it.stars) : '★なし') : ''].filter(Boolean).join('・');
+  const li = it => `<li><span class="wd-q">${sentence(it)}</span><span class="wd-meta">${esc(meta(it))}<button class="btn small ghost" type="button" data-ich-open="${esc(it.id)}">問題を見る</button></span></li>`;
+  const pts = [...info.asAnswer.map(x => x.it), ...info.inText];
+  const first = pts.slice(0, 3), rest = pts.slice(3);
+  return `${info.related.length ? `<div class="wd-block"><div class="label">一問一答でいっしょに問われる語</div>
+      <div class="wd-rel">${info.related.map(r => `<b class="chip tt" data-word="${esc(r.word)}" data-ich="${esc(r.it.id)}">${esc(r.word)}</b>`).join('')}</div></div>` : ''}
+    ${pts.length ? `<div class="wd-block"><div class="label">一問一答では（${info.asAnswer.length ? `答えになる問題 ${info.asAnswer.length}問` : ''}${info.asAnswer.length && info.inText.length ? '・' : ''}${info.inText.length ? `文に出てくる問題 ${info.inText.length}問` : ''}${info.count > pts.length ? '・いま解いた問題のほか' : ''}）</div>
+      <ul class="wd-pts">${first.map(li).join('')}</ul>
+      ${rest.length ? `<details class="wd-more"><summary>ほか${rest.length}問を見る</summary><ul class="wd-pts">${rest.slice(0, 40).map(li).join('')}</ul>${rest.length > 40 ? `<p class="small muted">ほか${rest.length - 40}問（右上の検索で探せます）</p>` : ''}</details>` : ''}</div>` : ''}`;
+}
+
+function wireIchSection(app, sheet) {
+  sheet.addEventListener('click', e => {
+    const b = e.target.closest('[data-ich-open]');
+    if (!b) return;
+    const it = app.db.ichimon?.byId.get(b.dataset.ichOpen);
+    if (it) openIchimon(app, it);
+  });
 }
 
 /** 用語の概要シート */
-export function openTerm(app, key) {
+export function openTerm(app, key, { info = null, words = [] } = {}) {
   const db = app.db, x = db.byKey?.get(key);
   if (!x) return;
   let meta = '', when = '';
@@ -85,12 +142,13 @@ export function openTerm(app, key) {
     <h2>${esc(itemName(x))}${badges(x)}</h2>
     <div class="yr term-when">${esc(when)}</div>
     ${x.image ? '<figure class="qimg" data-fill-img></figure>' : ''}
-    <p class="term-desc">${x.desc ? esc(x.desc) : '<span class="muted">（概要はまだありません）</span>'}</p>
+    ${x.desc ? `<p class="term-desc">${info ? linkWords(x.desc, info) : esc(x.desc)}</p>` : info ? '<div class="wd-sum" data-wiki><p class="term-desc"><span class="muted">概要を読み込み中…</span></p></div>' : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
     <dl class="kv small">
       ${x.uncertain ? '<dt>年号</dt><dd><span class="badge b-warn">要確認</span> 説が分かれる・数え方がちがう年があります（メモ参照）</dd>' : ''}
-      <dt>概要</dt><dd>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>
+      ${x.desc ? `<dt>概要</dt><dd>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>` : ''}
       ${x.memo ? `<dt>メモ</dt><dd>${esc(x.memo)}</dd>` : ''}
     </dl>
+    ${info ? ichSection(info, [itemName(x), ...words]) : ''}
     <div class="q-actions">
       <a class="btn" href="${ywLink(itemName(x))}" target="_blank" rel="noopener">世界史の窓で調べる</a>
       ${src ? `<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">参照ページ</a>` : ''}
@@ -99,6 +157,10 @@ export function openTerm(app, key) {
   openSheet(html, sheet => {
     const fig = sheet.querySelector('[data-fill-img]');
     if (fig) fillImage(fig, x, { reveal: true });
+    if (info) {
+      wireIchSection(app, sheet);
+      fillWiki(sheet.querySelector('[data-wiki]'), [itemName(x), ...words], info);
+    }
   });
 }
 

@@ -372,3 +372,60 @@ export function snippet(it, query, len = 40) {
   const from = i < 0 ? 0 : Math.max(0, Math.min(i - 12, s.length - len));
   return `${from > 0 ? '…' : ''}${s.slice(from, from + len)}${from + len < s.length ? '…' : ''}`;
 }
+
+// ---- 答えの語の「一問一答でのまとめ」：その語が答えになっている問題・文に出てくる問題と、いっしょに問われる語
+const wordIdx = new WeakMap();
+const labelOf = a => answerLabel(String(a ?? '').replace(/［|］/g, ''));
+/** 答えの語（と、空欄のあとに続く字を付けた語）→ [{ it, i }] */
+function wordIndex(data) {
+  if (!wordIdx.has(data)) {
+    const m = new Map();
+    const add = (k, x) => { if (!k) return; const l = m.get(k) || []; if (!l.some(y => y.it === x.it && y.i === x.i)) l.push(x); m.set(k, l); };
+    for (const it of data.items) it.answers.forEach((a, i) => { add(base(labelOf(a)), { it, i }); add(base(labelOf(it.full?.[i])), { it, i }); });
+    wordIdx.set(data, m);
+  }
+  return wordIdx.get(data);
+}
+
+/**
+ * 語 words（同じ語の書き方の候補。先頭がいちばん長い形）について、読み込んだ一問一答から集める。
+ * 戻り値：{ asAnswer: [{ it, i }]（その語が答えの問題）, inText: [it]（文に出てくるだけの問題）,
+ *          related: [{ word, it, n }]（いっしょに問われる語。多い順）, count: 問題の数 }。current（いま解いた問題）はポイントから外す
+ */
+export function wordInfo(data, words, { current = null, maxRelated = 14 } = {}) {
+  const out = { asAnswer: [], inText: [], related: [], count: 0 };
+  if (!data) return out;
+  const keys = [...new Set((Array.isArray(words) ? words : [words]).map(w => base(labelOf(w))).filter(Boolean))];
+  if (!keys.length) return out;
+  const idx = wordIndex(data), self = new Set(keys);
+  const asAnswer = [], seenIt = new Set();
+  for (const k of keys) for (const x of idx.get(k) || []) if (!seenIt.has(x.it)) { seenIt.add(x.it); asAnswer.push(x); }
+  // 文に出てくるだけの問題（1字の語は、ほかの語の一部にまぎれるので探さない）
+  const k0 = keys.find(k => k.length >= 2);
+  const inText = k0 ? data.items.filter(it => !seenIt.has(it) && baseText(it).includes(k0)) : [];
+  // いっしょに問われる語：同じ問題の空欄（四角は3、赤字は2）、補足の赤字（1）、文に出てくる問題の四角の空欄（1）
+  const score = new Map();
+  const bump = (it, i, w) => {
+    const word = labelOf(it.full?.[i] && it.full[i] !== it.answers[i] ? it.full[i] : it.answers[i]);
+    const b = base(word);
+    if (!b || self.has(b) || self.has(base(labelOf(it.answers[i]))) || isDateAnswer(it.answers[i])) return;
+    const r = score.get(b) || { word, it, n: 0, first: score.size };
+    r.n += w; score.set(b, r);
+  };
+  for (const { it, i: self_i } of asAnswer) {
+    it.answers.forEach((a, i) => { if (i !== self_i) bump(it, i, it.box.includes(a) ? 3 : 2); });
+    for (const n of it.notes || []) for (const m of String(n).matchAll(/〈(.+?)〉/g)) {
+      const w = labelOf(m[1]), b = base(w);
+      if (b && !self.has(b) && !isDateAnswer(w)) { const r = score.get(b) || { word: w, it, n: 0, first: score.size }; r.n += 1; score.set(b, r); }
+    }
+  }
+  for (const it of inText) it.answers.forEach((a, i) => { if (it.box.includes(a)) bump(it, i, 1); });
+  out.related = [...score.values()].sort((a, b) => b.n - a.n || a.first - b.first).slice(0, maxRelated).map(({ word, it, n }) => ({ word, it, n }));
+  // ポイントに出す順：★の多い（よく出る）問題、短い文から
+  const rank = it => [-(it.stars ?? 1), it.text.length];
+  const cmp = (a, b) => { const [x1, x2] = rank(a), [y1, y2] = rank(b); return x1 - y1 || x2 - y2; };
+  out.asAnswer = asAnswer.filter(x => x.it !== current).sort((a, b) => cmp(a.it, b.it));
+  out.inText = inText.filter(it => it !== current).sort(cmp);
+  out.count = asAnswer.length + inText.length;
+  return out;
+}

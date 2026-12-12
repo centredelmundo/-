@@ -99,7 +99,7 @@ export function openIchimon(app, it) {
   const inRange = it.y != null && it.y >= a && it.y <= b;
   const sentence = ichParts(it.text).map(p => (p.s != null ? esc(p.s) : ichWord(it, p.a, p.red ? 'ich-ans ich-red' : 'ich-ans'))).join('');
   const pic = imageOf(db, it);
-  const notes = (it.notes || []).map(n => `<li>${esc(n).replace(/〈(.+?)〉/g, '<b class="ich-red">$1</b>')}</li>`).join('');
+  const notes = (it.notes || []).map(n => `<li>${noteHtml(it, n)}</li>`).join('');
   const book = [it.stars != null ? (it.stars ? '★'.repeat(it.stars) : '★なし') : '', it.src ? `出題：${esc(it.src)}` : '', it.page ? `本のp.${it.page}` : ''].filter(Boolean).join(' ・ ');
   const html = `
     <div class="muted small">${esc(regs)} ・ 一問一答</div>
@@ -318,3 +318,6 @@ export function wireSheet(container) {
 
 export const plural = (n, unit) => `${n}${unit}`;
 export { $$ };
+
+/** 一問一答の補足（◆・☞・▲）。中の〈赤字〉は太字にして、タップするとその語の概要 */
+export const noteHtml = (it, n) => String(n ?? '').split(/〈(.+?)〉/).map((t, k) => (k % 2 ? ichWord(it, t, 'ich-red') : esc(t))).join('');

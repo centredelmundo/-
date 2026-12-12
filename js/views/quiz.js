@@ -6,7 +6,7 @@ import { parts as ichParts, gradeItem, NUM, clock, isDateAnswer, imageOf } from 
 import { gradeCross, gradeRuler, gradeTerm, gradeYear, CLS_TEXT } from '../core/grade.js';
 import { recordWithUndo, changeJudgement, star, isStarred, addCandidate, getUndo, setUndo, getProgress } from '../core/progress.js';
 import { load, save, remove } from '../core/store.js';
-import { yokoPanel, badges, ICON } from './common.js';
+import { yokoPanel, badges, ICON, noteHtml } from './common.js';
 import { tt, fillImage, itemName, ichWord } from './terms.js';
 import { countryEvents } from '../core/countryevents.js';
 import { gradeWork, hintText, workTitle, workBy, isBuilding, otherWorks } from '../core/works.js';
@@ -619,7 +619,7 @@ function after(q, ok) {
   const knownNote = S.cur.skip === KNOWN ? '<p class="small muted known-note">「分かるからスキップ」なので、正しい答えを書いたときと同じく正解として記録しました（まちがえそうなら「まちがいにする」で変えられます）。</p>' : '';
   const src = q.mode === 'ichimon' ? `<p class="small muted">${ichSource(q.item)}${q.item.yq ? '' : ' ・ 年代は前後の問題からの推定'}</p>` : '';
   $('#qzAfter', el).innerHTML = knownNote + (q.mode === 'ichimon'
-    ? `${ichNotes(q.item)}<p class="tt-hint">答えの語をタップすると、概要が見られます（アプリのデータにない語は、世界史の窓で調べられます）。</p>${src}${inRange ? yokoPanel(app, q.y, 5, q.regions || []) : ''}`
+    ? `${ichNotes(q.item)}<p class="tt-hint">答えの語・赤字（補足の赤字も）をタップすると、概要と、一問一答でいっしょに問われる語・その語が出てくるほかの問題が見られます。</p>${src}${inRange ? yokoPanel(app, q.y, 5, q.regions || []) : ''}`
     : `${q.mode === 'work' ? img(q.event) : ''}<p class="tt-hint">点線の下線がある用語をタップすると、1〜2文の概要が見られます。</p>${q.one ? countryPanel(app.db, q) : ''}${yokoPanel(app, q.y, 5, q.regions || [])}`);
   if (q.mode === 'work') fillImages(true);
   $('#qzNext', el).addEventListener('click', next);
@@ -639,7 +639,7 @@ function ichNotes(it) {
   const notes = it.notes || [];
   const guess = it.guess ? '<p class="small muted">この問題の文には、本の写真から読み取りにくく、前後から推定した所があります。</p>' : '';
   if (!notes.length) return guess;
-  const fmt = n => esc(n).replace(/〈(.+?)〉/g, '<b class="ich-red">$1</b>');
+  const fmt = n => noteHtml(it, n);
   return `<ul class="ich-notes">${notes.map(n => `<li>${fmt(n)}</li>`).join('')}</ul>${guess}`;
 }
 /** 一問一答の出どころ（音声版はファイルと時刻、本の版は大学名・ページ） */

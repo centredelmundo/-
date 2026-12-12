@@ -5,6 +5,8 @@
 //   "ja:アルハンブラ宮殿"   … 日本語版ウィキペディアの記事の代表画像
 //   "en:The Gleaners"         … 英語版ウィキペディアの記事の代表画像
 //   "File:Example.jpg"        … Wikimedia Commons のファイルを直接指定
+import { lev } from './normalize.js';
+
 const API = {
   ja: 'https://ja.wikipedia.org/w/api.php',
   en: 'https://en.wikipedia.org/w/api.php',
@@ -90,4 +92,78 @@ async function lookup(spec, fetchImpl, width) {
     licenseUrl: md.LicenseUrl?.value || '',
     title: strip(md.ObjectName?.value) || file.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ')
   };
+}
+
+// ---- 語の概要（日本語版ウィキペディアの記事の冒頭）。アプリのデータに概要がない語に使う
+const sumCache = new Map();
+const KNUM = { '〇': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+const kanjiNum = m => (m.includes('十') ? (m.split('十')[0] ? KNUM[m.split('十')[0]] : 1) * 10 + (m.split('十')[1] ? KNUM[m.split('十')[1]] : 0) : Number([...m].map(c => KNUM[c]).join('')));
+// 記事名とくらべるための形：空白・中黒・＝を外し、漢数字（九十五）を数字に、「カ条・ヵ条・ヶ条・箇条」を「か条」に
+const nb = s => String(s ?? '').normalize('NFKC').replace(/[\s・=＝]/g, '').replace(/[一二三四五六七八九十〇]+/g, kanjiNum).replace(/[カヵヶ箇](?=条|所|国|月)/g, 'か').toLowerCase();
+
+/**
+ * 記事の冒頭の文を、短い概要にする：読み・原語・生没年などのかっこを外し、はじめの2文（長ければ1文）まで
+ */
+export function shortenExtract(text, max = 120) {
+  let s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  // かっこの中（読み・原語・生没年など）を外す。入れ子のかっこもあるので、内側から何度か外す
+  for (let k = 0; k < 4; k++) s = s.replace(/[（(][^（）()]*[）)]/g, '');
+  s = s.replace(/\s+([、。])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  const sents = s.match(/[^。]+。?/g) || [];
+  let out = '';
+  for (const [k, t] of sents.entries()) {
+    if (k >= 2 || (out && (out + t).length > max)) break;
+    out += t;
+    if (out.length >= max * 0.6) break;
+  }
+  if (out.length > max + 40) out = `${out.slice(0, max)}…`;
+  return out.trim();
+}
+
+/**
+ * 語の概要を探す。words は書き方の候補（「マルクス=アウレリウス」なら「・」に置きかえた形も試す）。
+ * 見つかれば { title, text, url }、記事がない・あいまいさ回避のページだけ・通信できないときは null
+ */
+export function wikiSummary(words, { fetch: fetchImpl = globalThis.fetch?.bind(globalThis) } = {}) {
+  const list = [...new Set((Array.isArray(words) ? words : [words]).flatMap(w => {
+    const s = String(w ?? '').replace(/^[『「]|[』」]$/g, '').trim();
+    return s ? [s, s.replace(/[=＝]/g, '・')] : [];
+  }))].slice(0, 6);
+  const key = list.join('|');
+  if (!list.length || !fetchImpl) return Promise.resolve(null);
+  if (!sumCache.has(key)) sumCache.set(key, findSummary(list, fetchImpl).catch(() => { sumCache.delete(key); return null; }));
+  return sumCache.get(key);
+}
+
+async function extracts(titles, fetchImpl, extra = {}) {
+  const d = await api('ja', { action: 'query', prop: 'extracts|pageprops', ppprop: 'disambiguation', exintro: '1', explaintext: '1', redirects: '1', ...extra, ...(titles ? { titles: titles.join('|') } : {}) }, fetchImpl);
+  const q = d?.query || {}, pages = q.pages || [];
+  // 候補の名前 → 記事（表記の正規化・転送をたどる）
+  const to = new Map();
+  for (const n of q.normalized || []) to.set(n.from, n.to);
+  for (const r of q.redirects || []) to.set(r.from, r.to);
+  const follow = t => { let x = t; for (let k = 0; k < 4 && to.has(x); k++) x = to.get(x); return x; };
+  // 「〜は、ドイツ人にみられる姓」のような名字・人名の一覧のページも、あいまいさ回避と同じに扱う
+  const vague = t => /(にみられる姓|に多い姓|の姓。|の姓である|姓の一つ|人名。|の名前。|いくつかの意味|複数の意味)/.test(String(t).slice(0, 80));
+  const ok = p => p && !p.missing && !p.invalid && !p.pageprops?.disambiguation && String(p.extract || '').trim().length > 10 && !vague(p.extract);
+  return { pages, pick: t => pages.find(p => p.title === follow(t)), ok };
+}
+
+async function findSummary(list, fetchImpl) {
+  const r = await extracts(list, fetchImpl);
+  let page = list.map(r.pick).find(r.ok);
+  if (!page) {
+    // 記事名がちがうとき：検索して、同じ名前の記事か、「マルティン・ルター」のように名前の最後がその語の記事、
+    // 「ルター (人物)」のようにかっこで区別した記事だけを使う（別の語の記事をまちがえて出さないため）
+    const s = await extracts(null, fetchImpl, { generator: 'search', gsrsearch: list[0], gsrlimit: '5', gsrnamespace: '0' });
+    // 表記が少しだけちがう記事（「コンスタンティヌス帝」→「コンスタンティヌス1世」）も、ちがう字が4分の1までなら使う
+    const fits = t => list.some(w => {
+      const b = nb(w), x = String(t).normalize('NFKC'), y = nb(x.replace(/\s*[（(][^（）()]*[）)]$/, ''));
+      return y === b || (/[・=＝]/.test(x) && nb(x.split(/[・=＝]/).pop()) === b) || (b.length >= 4 && lev(y, b) <= Math.floor(b.length / 4));
+    });
+    page = s.pages.filter(s.ok).sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).find(p => fits(p.title));
+  }
+  if (!page) return null;
+  const text = shortenExtract(page.extract);
+  return text ? { title: page.title, text, url: `https://ja.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}` } : null;
 }

@@ -48,7 +48,7 @@ export function describe(db, row, itemTitle) {
 /** 問題の地域を、地域のまとまり（db.groups の順）の名前にする。並べ替えには最初のまとまりの順番を使う */
 export function groupsOf(groups, regions) {
   const hit = groups.map((g, i) => ({ g, i })).filter(({ g }) => g.regions.some(r => regions.includes(r)));
-  return { names: hit.map(({ g }) => g.name), order: hit.length ? hit[0].i : null };
+  return { names: hit.map(({ g }) => g.name), idx: hit.map(({ i }) => i), order: hit.length ? hit[0].i : null };
 }
 
 /**
@@ -70,4 +70,43 @@ export function sortRows(rows, by = 'time', desc = false) {
     if (nx !== nz) return nx ? 1 : -1;
     return (x === z ? 0 : (x < z ? -1 : 1) * s) || (a.y ?? 1e9) - (b.y ?? 1e9) || a.t - b.t;
   });
+}
+
+// ---- しぼりこみ（地域・年代・難易度・まちがえた回数）。同じ欄の中は「どれか」、欄どうしは「すべて」に合う問題だけ
+const MISS_BINS = [{ v: 0, name: 'まちがいなし' }, { v: 1, name: '1回' }, { v: 2, name: '2回' }, { v: 3, name: '3回以上' }];
+const missBin = n => Math.min(3, Math.max(0, n | 0));
+const centuryOfYear = y => (y > 0 ? Math.floor((y - 1) / 100) + 1 : -(Math.floor((-y - 1) / 100) + 1));
+const centuryName = c => (c > 0 ? `${c}世紀` : `前${-c}世紀`);
+
+/** 1つの問題が、しぼりこみの各欄でどの値に当たるか（地域は複数のことがある。年・難易度がわからないときは 'none'） */
+export function facetsOf(r) {
+  return {
+    region: r.groupIdx?.length ? r.groupIdx : ['none'],
+    cent: [r.y == null ? 'none' : centuryOfYear(r.y)],
+    level: [r.level ?? 'none'],
+    miss: [missBin(r.misses)]
+  };
+}
+
+/** しぼりこみの欄と、えらべる値（今日といた問題にあるものだけ。数つき） */
+export function facetOptions(rows, groups = []) {
+  const count = (field, sortKey, name) => {
+    const m = new Map();
+    for (const r of rows) for (const v of facetsOf(r)[field]) m.set(v, (m.get(v) || 0) + 1);
+    return [...m].map(([v, n]) => ({ v, n, name: name(v) })).sort((a, b) => sortKey(a.v) - sortKey(b.v));
+  };
+  const last = v => (v === 'none' ? Infinity : v);
+  return [
+    { field: 'region', label: '地域', opts: count('region', last, v => (v === 'none' ? '地域なし' : groups[v]?.name ?? String(v))) },
+    { field: 'cent', label: '年代', opts: count('cent', last, v => (v === 'none' ? '年なし' : centuryName(v))) },
+    { field: 'level', label: '難易度', opts: count('level', last, v => (v === 'none' ? '★なし（—）' : LEVELS.find(l => l.n === v).name)) },
+    { field: 'miss', label: 'まちがえた回数', opts: count('miss', last, v => MISS_BINS[v].name) }
+  ];
+}
+
+/** f = { region: [値…], cent: […], level: […], miss: […] }（空の欄はしぼらない） */
+export function filterRows(rows, f = {}) {
+  const on = Object.entries(f).filter(([, vs]) => vs?.length);
+  if (!on.length) return rows;
+  return rows.filter(r => { const fc = facetsOf(r); return on.every(([k, vs]) => fc[k]?.some(v => vs.includes(v))); });
 }
