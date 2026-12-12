@@ -1,9 +1,8 @@
-// 一問一答の答えの語の概要：いっしょに問われる語・この語が出てくる問題、ウィキペディアの冒頭を短くする処理。
+// 一問一答の答えの語の概要：いっしょに問われる語・この語が出てくる問題、答えの語の一覧、用語集。
 // 問題文はテスト用に作ったもの（本の文ではない）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepare, wordInfo } from '../js/core/ichimon.js';
-import { shortenExtract, wikiSummary } from '../js/core/wiki.js';
 
 const data = prepare({
   format: 'yokogushi-ichimon', version: 2, title: 'テスト用', chapters: [{ n: 1, title: 'テスト' }],
@@ -47,37 +46,72 @@ test('空欄のあとに続く字を付けた語でも見つかる・データ�
   assert.equal(wordInfo(data, ['どこにもない語']).count, 0);
 });
 
-test('ウィキペディアの冒頭を短くする：かっこを外し、はじめの1〜2文', () => {
-  const t = 'テスト帝国（テストていこく、英語: Test Empire、前550年 - 前330年）は、古代に栄えた帝国。テスト人（テストじん）が建てた。各地に道路をしいた。さらに長い説明が続く。';
-  assert.equal(shortenExtract(t), 'テスト帝国は、古代に栄えた帝国。テスト人が建てた。');
-  const long = `${'あ'.repeat(100)}。${'い'.repeat(60)}。`;
-  assert.equal(shortenExtract(long), `${'あ'.repeat(100)}。`, '長いときは1文');
+test('答えの語の一覧：はじめて出る章・問題の数・いっしょに問われる語', async () => {
+  const { answerWords } = await import('../js/core/ichimon.js');
+  const ws = answerWords(data);
+  const by = w => ws.find(x => x.word === w);
+  assert.deepEqual(by('ウマイヤ朝'), { word: 'ウマイヤ朝', full: '', ch: 1, n: 2, with: ['ダマスクス', 'トゥール=ポワティエ間の戦い', 'カリフ'] });
+  assert.equal(by('エドワード1').full, 'エドワード1世', '続く字を付けた形');
+  assert.deepEqual(by('模範議会').with, ['エドワード1世']);
+  assert.equal(by('バグダード').n, 2);
+  assert.ok(!ws.some(w => w.word === '1368年'), '年だけの答えは入れない');
+  assert.equal(new Set(ws.map(w => w.word)).size, ws.length, '同じ語は1つ');
 });
 
-test('ウィキペディア：記事を選ぶ（転送・あいまいさ回避・名字のページ・検索）', async () => {
-  const pages = {
-    'テスト朝': { title: 'テスト朝', extract: 'テスト朝（テストちょう）は、テストを都とした王朝。' },
-    'テスト': { title: 'テスト', extract: 'テストは、いくつかの意味がある。', pageprops: { disambiguation: '' } },
-    'ルタ': { title: 'ルタ', extract: 'ルタは、ドイツ人にみられる姓。' },
-    'マルティン・ルタ': { title: 'マルティン・ルタ', extract: 'マルティン・ルタは、宗教改革をはじめた人物。' }
-  };
-  const calls = [];
-  const fake = async url => {
-    const p = new URL(url).searchParams; calls.push(p);
-    if (p.get('generator') === 'search') {
-      const hits = Object.values(pages).filter(x => x.title.includes(p.get('gsrsearch')) && x.title !== p.get('gsrsearch')).map((x, index) => ({ ...x, index }));
-      return { ok: true, json: async () => ({ query: { pages: hits } }) };
+test('用語集：見出し・別の書き方・かっこの別名・続く字を付けた形で引ける', async () => {
+  const { prepareGlossary, lookupGlossary, wordCandidates } = await import('../js/core/glossary.js');
+  const g = prepareGlossary({ format: 'yokogushi-glossary', version: 1, terms: [
+    { w: 'ダマスクス', a: ['ダマスカス'], d: 'シリアの都市。ウマイヤ朝の都。' },
+    { w: 'エルサレム', a: ['イェルサレム'], d: '聖地。' },
+    { w: 'エドワード1世', d: 'イングランド王。模範議会を開いた。' },
+    { w: '', d: 'x' }, { w: 'y' }
+  ] });
+  assert.equal(g.terms.length, 3, '見出しか概要のないものは入れない');
+  assert.equal(lookupGlossary(g, ['ダマスカス'])?.w, 'ダマスクス');
+  assert.equal(lookupGlossary(g, ['イエルサレム（エルサレム）'])?.w, 'エルサレム', 'かっこの別名・小さい字のちがい');
+  assert.equal(lookupGlossary(g, ['エドワード1', 'エドワード1世'])?.w, 'エドワード1世');
+  assert.equal(lookupGlossary(g, ['エドワード一世'])?.w, 'エドワード1世', '漢数字');
+  assert.equal(lookupGlossary(g, ['ない語']), null);
+  assert.equal(lookupGlossary(null, ['ダマスクス']), null);
+  assert.equal(prepareGlossary({ format: 'other', terms: [] }), null);
+  assert.deepEqual(wordCandidates(['［ア］テネ（アテナイ）']), ['アテネ（アテナイ）', 'アテネ', 'アテナイ']);
+});
+
+test('概要がまだない語の一覧と、クロに送る文（問題文は入れない・分けて出せる）', async () => {
+  const { prepareGlossary, uncoveredWords, exportWordsText } = await import('../js/core/glossary.js');
+  const { openDB } = await import('../tools/validate.mjs');
+  const { db } = openDB();
+  const g = prepareGlossary({ format: 'yokogushi-glossary', version: 1, terms: [{ w: 'ダマスクス', d: '都市。' }] });
+  const miss = uncoveredWords(db, data, g).map(w => w.word);
+  assert.ok(!miss.includes('ダマスクス'), '用語集にある語は入れない');
+  assert.ok(!miss.includes('ウマイヤ朝') && !miss.includes('模範議会'), 'アプリのデータに概要がある語は入れない');
+  assert.ok(miss.includes('トゥール=ポワティエ間の戦い') || miss.includes('カリフ'), 'どこにもない語は入れる');
+  assert.ok(uncoveredWords(db, data, g, { all: true }).some(w => w.word === 'ウマイヤ朝'), 'all ならアプリのデータにある語も');
+  const ws = uncoveredWords(db, data, null, { all: true });
+  const [t] = exportWordsText(ws, data, { date: '2026-12-12' });
+  assert.ok(t.startsWith(`ヨコ串世界史：概要がまだない一問一答の語（2026-12-12・全${ws.length}語・1/1）`));
+  assert.ok(t.includes('ウマイヤ朝｜第1章｜2問｜ダマスクス・トゥール=ポワティエ間の戦い・カリフ'));
+  assert.ok(t.includes('エドワード1〔エドワード1世〕｜第1章｜1問｜模範議会'));
+  assert.ok(!t.includes('都とし') && !t.includes('フランク王国に敗れた'), '問題文は入れない');
+  const parts = exportWordsText(ws, data, { size: 120 });
+  assert.ok(parts.length > 1 && parts.every((p, k) => p.includes(`・${k + 1}/${parts.length}）`)), '長いときは分ける');
+  assert.equal(parts.flatMap(p => p.split('\n').filter(l => l.includes('｜') && !l.startsWith('語〔'))).length, ws.length, '分けても語はもれない');
+});
+
+test('アプリに入れた用語集 data/glossary.json：形が正しく、見出し・別の書き方がほかの語と重ならない', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { prepareGlossary } = await import('../js/core/glossary.js');
+  const { base } = await import('../js/core/normalize.js');
+  const raw = JSON.parse(await readFile(new URL('../data/glossary.json', import.meta.url), 'utf8'));
+  const g = prepareGlossary(raw);
+  assert.ok(g, '用語集の形（format・terms）');
+  assert.equal(g.terms.length, raw.terms.length, 'すべての語に見出しと概要がある');
+  const seen = new Map();
+  for (const t of g.terms) {
+    assert.ok(t.d.length <= 400, `${t.w}：概要は簡潔に（400字まで）`);
+    for (const k of new Set([t.w, ...t.a].map(base))) {
+      assert.ok(!seen.has(k), `${t.w}：「${k}」が ${seen.get(k)} と重なっている`);
+      seen.set(k, t.w);
     }
-    const titles = p.get('titles').split('|'), redirects = [];
-    const out = titles.map(t => { if (t === 'テスト王朝') { redirects.push({ from: t, to: 'テスト朝' }); return pages['テスト朝']; } return pages[t] || { title: t, missing: true }; });
-    return { ok: true, json: async () => ({ query: { redirects, pages: out } }) };
-  };
-  assert.deepEqual(await wikiSummary(['テスト王朝'], { fetch: fake }), { title: 'テスト朝', text: 'テスト朝は、テストを都とした王朝。', url: 'https://ja.wikipedia.org/wiki/%E3%83%86%E3%82%B9%E3%83%88%E6%9C%9D' }, '転送をたどる');
-  assert.equal(await wikiSummary(['テスト'], { fetch: fake }), null, 'あいまいさ回避のページは使わない');
-  assert.equal((await wikiSummary(['ルタ'], { fetch: fake }))?.title, 'マルティン・ルタ', '名字のページなら検索して、名前をふくむ記事');
-  assert.equal(await wikiSummary(['ない語'], { fetch: fake }), null);
-  const n = calls.length;
-  await wikiSummary(['テスト王朝'], { fetch: fake });
-  assert.equal(calls.length, n, '同じ語は2回目から通信しない');
-  assert.equal(await wikiSummary(['x'], { fetch: async () => { throw new Error('offline'); } }), null, '通信できなければ null');
+  }
 });

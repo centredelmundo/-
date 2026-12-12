@@ -642,3 +642,6 @@ button.stat { font: inherit; color: inherit; text-align: left; cursor: pointer; 
 .wd-hit { font-weight: 700; }
 .wd-src a { color: inherit; }
 .q-card.graded .ich-notes .ich-red.tt { cursor: pointer; }
+.ich-gloss { border-top: 1px solid var(--line-2); padding-top: 12px; }
+.ich-gloss textarea { width: 100%; font-size: 12px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.wd-fallback { border-left: 3px solid var(--line); padding-left: 10px; }

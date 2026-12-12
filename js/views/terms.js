@@ -1,6 +1,7 @@
 // 用語の概要シートと、作品・建築の写真（クイズ・年表・データ確認で共通）
 import { esc, fmtYear, fmtSpan, yearText } from '../core/util.js';
-import { imageInfo, wikiSummary } from '../core/wiki.js';
+import { imageInfo } from '../core/wiki.js';
+import { loadGlossary, lookupGlossary } from '../core/glossary.js';
 import { answerRecord, answerLabel, isDateAnswer, wordForms, wordInfo, parts as ichParts } from '../core/ichimon.js';
 import { base } from '../core/normalize.js';
 import { searchPlaces, periodText, PLACE_KIND } from '../core/places.js';
@@ -31,8 +32,8 @@ export function ichWord(it, a, cls = 'ich-ans') {
 
 /**
  * 一問一答の答えの語の概要を出す（すべての語で出す）。
- * ・概要：アプリのデータに同じ名前の出来事・人物・王朝/国家があればその概要、なければウィキペディアの記事の冒頭を短くしたもの
- *   （概要の中の、一問一答でいっしょに問われる語は太字にして、タップするとその語の概要）
+ * ・概要：アプリのデータに同じ名前の出来事・人物・王朝/国家があればその概要、なければアプリに入れた用語集（data/glossary.json）の概要。
+ *   どちらにもない語は、一問一答の文を出す（概要の中の、一問一答でいっしょに問われる語は太字にして、タップするとその語の概要）
  * ・いっしょに問われる語：同じ問題の空欄・補足の赤字・その語が文に出てくる問題の空欄から（多い順）
  * ・一問一答では：その語が答えになっているほかの問題（★の多い順）と、文に出てくる問題
  * 勢力図の地名なら、勢力図で場所を見るボタンも出す
@@ -51,7 +52,7 @@ export function openWord(app, word, it = null, { inQuestion = false } = {}) {
     <div class="muted small">${hit ? `${PLACE_KIND[hit.place.kind]}（勢力図の地名）` : '一問一答の答え'}${info.count ? ` ・ 一問一答の${info.count}問に出てくる` : ''}</div>
     <h2>${esc(hit ? hit.name : label)}</h2>
     ${period ? `<div class="yr term-when">${esc(period)}</div>` : ''}
-    <div class="wd-sum" data-wiki><p class="term-desc"><span class="muted">概要を読み込み中…</span></p></div>
+    <div class="wd-sum" data-gloss><p class="term-desc"><span class="muted">…</span></p></div>
     ${ichSection(info, [label, ...forms])}
     <div class="q-actions">
       ${hit ? `<button class="btn primary" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>` : ''}
@@ -59,7 +60,7 @@ export function openWord(app, word, it = null, { inQuestion = false } = {}) {
     </div>`, sheet => {
     sheet.querySelector('[data-act="map"]')?.addEventListener('click', () => { closeSheet(); app.showOnMap(hit.place.id, hit.year); });
     wireIchSection(app, sheet);
-    fillWiki(sheet.querySelector('[data-wiki]'), [label, ...forms, ...(hit ? [hit.name] : [])], info);
+    fillGloss(sheet.querySelector('[data-gloss]'), [label, ...forms, word, ...(hit ? [hit.name] : [])], info, it);
   });
 }
 
@@ -81,25 +82,37 @@ export function linkWords(text, info) {
   return out + esc(s.slice(p));
 }
 
-/** ウィキペディアの記事の冒頭を短くした概要を box に入れる（見つからない・通信できないときは、そう書く） */
-async function fillWiki(box, words, info) {
+/**
+ * 用語集の概要を box に入れる。用語集にない語は、その語が答えになっている一問一答の文（なければいま解いた問題の文）を出す
+ */
+async function fillGloss(box, words, info, it) {
   if (!box) return;
-  const r = await wikiSummary(words);
+  const g = await loadGlossary();
   if (!box.isConnected) return;
-  box.innerHTML = r
-    ? `<p class="term-desc">${linkWords(r.text, info)}</p><p class="small muted wd-src">概要：ウィキペディア「<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>」の冒頭を短くしたもの（CC BY-SA 4.0）${info.related.length ? '。太字は一問一答でいっしょに問われる語' : ''}</p>`
-    : `<p class="term-desc"><span class="muted">概要を読み込めませんでした（通信できないか、ウィキペディアに同じ名前の記事が見つかりません）。${info.count ? '下の「一問一答では」で、この語が出てくる問題を見られます。' : ''}</span></p>`;
+  const x = lookupGlossary(g, words);
+  if (x) {
+    box.innerHTML = `<p class="term-desc">${linkWords(x.d, info)}</p><p class="small muted wd-src">概要：世界史の窓などを参考に AI がまとめたもの${info.related.length ? '（太字は一問一答でいっしょに問われる語。タップでその語へ）' : ''}</p>`;
+    return;
+  }
+  const src = info.asAnswer[0]?.it || it || info.inText[0];
+  box.innerHTML = `${src ? `<p class="term-desc wd-fallback">${ichSentence(src, words)}</p>` : ''}
+    <p class="small muted wd-src">この語の概要はまだアプリに入っていないので、一問一答の文を出しています。設定の「一問一答」→「概要がまだない語の一覧を作る」で一覧をクロに送ると、概要を足せます。</p>`;
+}
+
+/** 一問一答の文（答えを入れて太字に。words の語には印、ほかの答えはタップでその語の概要） */
+function ichSentence(it, words) {
+  const self = new Set(words.map(w => base(answerLabel(w))));
+  return ichParts(it.text).map(p => {
+    if (p.s != null) return esc(p.s);
+    if (self.has(base(answerLabel(p.a))) || self.has(base(answerLabel(it.full?.[p.i])))) return `<mark class="wd-self">${esc(p.a)}</mark>`;
+    return ichWord(it, p.a, p.red ? 'ich-ans ich-red' : 'ich-ans');
+  }).join('');
 }
 
 /** 一問一答でのまとめ（いっしょに問われる語・この語が出てくる問題） */
 function ichSection(info, words) {
   if (!info?.count && !info?.related.length) return '';
-  const self = new Set(words.map(w => base(answerLabel(w))));
-  const sentence = it => ichParts(it.text).map(p => {
-    if (p.s != null) return esc(p.s);
-    if (self.has(base(answerLabel(p.a))) || self.has(base(answerLabel(it.full?.[p.i])))) return `<mark class="wd-self">${esc(p.a)}</mark>`;
-    return ichWord(it, p.a, p.red ? 'ich-ans ich-red' : 'ich-ans');
-  }).join('');
+  const sentence = it => ichSentence(it, words);
   const meta = it => [it.ch ? `第${it.ch}章` : '', it.stars != null ? (it.stars ? '★'.repeat(it.stars) : '★なし') : ''].filter(Boolean).join('・');
   const li = it => `<li><span class="wd-q">${sentence(it)}</span><span class="wd-meta">${esc(meta(it))}<button class="btn small ghost" type="button" data-ich-open="${esc(it.id)}">問題を見る</button></span></li>`;
   const pts = [...info.asAnswer.map(x => x.it), ...info.inText];
@@ -142,7 +155,7 @@ export function openTerm(app, key, { info = null, words = [] } = {}) {
     <h2>${esc(itemName(x))}${badges(x)}</h2>
     <div class="yr term-when">${esc(when)}</div>
     ${x.image ? '<figure class="qimg" data-fill-img></figure>' : ''}
-    ${x.desc ? `<p class="term-desc">${info ? linkWords(x.desc, info) : esc(x.desc)}</p>` : info ? '<div class="wd-sum" data-wiki><p class="term-desc"><span class="muted">概要を読み込み中…</span></p></div>' : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
+    ${x.desc ? `<p class="term-desc">${info ? linkWords(x.desc, info) : esc(x.desc)}</p>` : info ? '<div class="wd-sum" data-gloss><p class="term-desc"><span class="muted">…</span></p></div>' : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
     <dl class="kv small">
       ${x.uncertain ? '<dt>年号</dt><dd><span class="badge b-warn">要確認</span> 説が分かれる・数え方がちがう年があります（メモ参照）</dd>' : ''}
       ${x.desc ? `<dt>概要</dt><dd>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>` : ''}
@@ -159,7 +172,7 @@ export function openTerm(app, key, { info = null, words = [] } = {}) {
     if (fig) fillImage(fig, x, { reveal: true });
     if (info) {
       wireIchSection(app, sheet);
-      fillWiki(sheet.querySelector('[data-wiki]'), [itemName(x), ...words], info);
+      fillGloss(sheet.querySelector('[data-gloss]'), [itemName(x), ...words], info, null);
     }
   });
 }

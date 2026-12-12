@@ -1,8 +1,9 @@
 // 設定：表示する地域と並び順、採点の厳しさ、表示、学習記録
-import { $, $$, esc, toast } from '../core/util.js';
+import { $, $$, esc, toast, today, download } from '../core/util.js';
 import { resetProgress, migrateIchimon } from '../core/progress.js';
 import { save, remove } from '../core/store.js';
-import { parseFile, oldIdMap } from '../core/ichimon.js';
+import { parseFile, oldIdMap, answerWords, answerRecord } from '../core/ichimon.js';
+import { loadGlossary, lookupGlossary, uncoveredWords, exportWordsText } from '../core/glossary.js';
 
 export function render(app, el) {
   const db = app.db, s = app.settings;
@@ -42,7 +43,19 @@ export function render(app, el) {
         <label class="btn" for="stIchFile">${db.ichimon ? 'ファイルを読み込み直す' : 'ファイルを読み込む'}</label><input type="file" id="stIchFile" accept="application/json,.json" hidden>
         ${db.ichimon ? '<button class="btn danger" type="button" id="stIchDel">一問一答のデータを消す</button>' : ''}
       </div>
-      ${db.ichimon ? `<label class="check"><input type="checkbox" id="stIchTl" ${s.ichTimeline !== false ? 'checked' : ''}>年号のある問題をヨコ年表に出来事として出す（表示する重要度が「★以上」のとき）</label>` : ''}
+      ${db.ichimon ? `<label class="check"><input type="checkbox" id="stIchTl" ${s.ichTimeline !== false ? 'checked' : ''}>年号のある問題をヨコ年表に出来事として出す（表示する重要度が「★以上」のとき）</label>
+      <div class="stack ich-gloss" id="stGloss">
+        <div class="sec-title"><span>答えの語の概要</span></div>
+        <p class="small" id="stGlossSum">答えの語の概要を調べています…</p>
+        <p class="small muted">採点のあと答えの語をタップすると出る概要は、アプリのデータか、アプリに入れた用語集（試験でいっしょに問われる語を入れて、世界史の窓などを参考にまとめたもの）から出します。まだ概要がない語は、下のボタンで一覧を作ってクロに送ると、概要を書いてアプリに足せます（一覧には問題文は入れず、語・はじめて出る章・問題の数・いっしょに問われる語だけを入れます）。</p>
+        <label class="check"><input type="checkbox" id="stGlossAll">アプリのデータに概要がある語もふくめる（その語も、試験向けの概要に書き直してほしいとき）</label>
+        <div class="q-actions"><button class="btn" type="button" id="stGlossMake">概要がまだない語の一覧を作る</button></div>
+        <div id="stGlossOut" class="stack" hidden>
+          <p class="small" id="stGlossNote"></p>
+          <div class="q-actions" id="stGlossBtns"></div>
+          <textarea id="stGlossText" readonly rows="6" aria-label="クロに送る語の一覧"></textarea>
+        </div>
+      </div>` : ''}
     </div>
     <div class="panel stack">
       <div class="sec-title"><span>学習記録</span></div>
@@ -87,6 +100,7 @@ export function render(app, el) {
     render(app, el);
   });
   $('#stIchTl', root)?.addEventListener('change', e => { s.ichTimeline = e.target.checked; persist(); });
+  if (db.ichimon) wireGloss(app, root);
   $('#stIchDel', root)?.addEventListener('click', e => {
     const b = e.currentTarget;
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと消します'; return; }
@@ -103,3 +117,43 @@ export function render(app, el) {
 }
 
 export function destroy() {}
+
+// ---- 答えの語の概要：どれだけ概要があるか・まだない語の一覧（クロに送る用）
+async function wireGloss(app, root) {
+  const db = app.db, data = db.ichimon;
+  const g = await loadGlossary();
+  if (!root.isConnected || !$('#stGloss', root)) return;
+  const words = answerWords(data);
+  const inGloss = words.filter(w => lookupGlossary(g, [w.word, w.full].filter(Boolean))).length;
+  const inApp = words.filter(w => !lookupGlossary(g, [w.word, w.full].filter(Boolean)) && [w.word, w.full].filter(Boolean).some(x => answerRecord(db, x))).length;
+  const none = words.length - inGloss - inApp;
+  $('#stGlossSum', root).innerHTML = `答えの語 <b>${words.length}語</b>：用語集の概要 ${inGloss}語・アプリのデータの概要 ${inApp}語・<b>まだない ${none}語</b>${g ? '' : '（用語集を読み込めませんでした。通信できるときにもう一度開いてください）'}`;
+  $('#stGlossMake', root).addEventListener('click', () => {
+    const list = uncoveredWords(db, data, g, { all: $('#stGlossAll', root).checked });
+    const out = $('#stGlossOut', root);
+    out.hidden = false;
+    if (!list.length) { $('#stGlossNote', root).textContent = 'すべての語に概要があります。'; $('#stGlossBtns', root).innerHTML = ''; $('#stGlossText', root).value = ''; return; }
+    const parts = exportWordsText(list, data, { date: today() });
+    const all = parts.join('\n\n');
+    $('#stGlossText', root).value = all;
+    $('#stGlossNote', root).innerHTML = `${list.length}語の一覧を作りました。${parts.length > 1 ? `長いので<b>${parts.length}つに分けました</b>。1つずつコピーして、` : 'コピーして、'}クロとのチャットに貼り付けてください（ファイルを送れるときは「ファイルで送る」でも大丈夫です）。`;
+    let canShare = false;
+    try { canShare = !!navigator.canShare?.({ files: [new File(['x'], 'x.txt', { type: 'text/plain' })] }); } catch { canShare = false; }
+    $('#stGlossBtns', root).innerHTML = parts.map((_, k) => `<button class="btn${k ? '' : ' primary'}" type="button" data-part="${k}">${parts.length > 1 ? `${k + 1}/${parts.length}をコピー` : 'コピー'}</button>`).join('')
+      + (canShare ? '<button class="btn" type="button" data-share>ファイルで送る</button>' : '')
+      + '<button class="btn" type="button" data-save>ファイルに保存</button>';
+    $('#stGlossBtns', root).onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const file = `yokogushi-words-${today()}.txt`;
+      if (b.dataset.part != null) {
+        try { await navigator.clipboard.writeText(parts[Number(b.dataset.part)]); b.textContent = `${parts.length > 1 ? `${Number(b.dataset.part) + 1}/${parts.length}を` : ''}コピーしました`; toast('コピーしました。クロとのチャットに貼り付けてください'); }
+        catch { toast('コピーできませんでした。下の欄を長押しして「すべてを選択」→「コピー」してください', 4200); }
+      } else if (b.dataset.share != null) {
+        try { await navigator.share({ files: [new File([all], file, { type: 'text/plain' })], title: 'ヨコ串世界史：概要がまだない語' }); }
+        catch (err) { if (err?.name !== 'AbortError') toast('共有できませんでした。コピーを使ってください'); }
+      } else if (b.dataset.save != null) {
+        download(file, all, 'text/plain');
+      }
+    };
+  });
+}

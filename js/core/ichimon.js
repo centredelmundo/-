@@ -429,3 +429,30 @@ export function wordInfo(data, words, { current = null, maxRelated = 14 } = {}) 
   out.count = asAnswer.length + inText.length;
   return out;
 }
+
+/**
+ * 読み込んだ一問一答の答えの語の一覧（年だけの答えは入れない）。
+ * 戻り値：[{ word: 答えの見出し, full: 空欄のあとに続く字を付けた語（ちがうときだけ）, ch: はじめて出る章, n: 問題の数,
+ *           with: [いっしょに問われる語（同じ問題の空欄。多い順）] }]（はじめて出る順）
+ */
+export function answerWords(data) {
+  if (!data) return [];
+  const words = new Map();
+  for (const it of data.items) {
+    const ws = it.answers.map((a, i) => ({ a, i, label: labelOf(a), full: labelOf(it.full?.[i]) })).filter(x => x.label && !isDateAnswer(x.a));
+    for (const x of ws) {
+      const k = base(x.label);
+      const w = words.get(k) || { word: x.label, full: x.full && x.full !== x.label ? x.full : '', ch: it.ch, n: 0, co: new Map() };
+      w.n++;
+      for (const y of ws) {
+        if (y === x) continue;
+        const ky = base(y.label);
+        if (ky === k) continue;
+        const c = w.co.get(ky) || { word: y.full && y.full !== y.label ? y.full : y.label, n: 0 };
+        c.n += it.box.includes(y.a) ? 2 : 1; w.co.set(ky, c);
+      }
+      words.set(k, w);
+    }
+  }
+  return [...words.values()].map(({ co, ...w }) => ({ ...w, with: [...co.values()].sort((a, b) => b.n - a.n).map(c => c.word) }));
+}
