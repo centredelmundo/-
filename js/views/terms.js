@@ -92,7 +92,7 @@ async function fillGloss(box, words, info, it, { keep = false } = {}) {
   if (!box.isConnected) return false;
   const x = lookupGlossary(g, words);
   if (x) {
-    box.innerHTML = `<p class="term-desc">${linkWords(x.d, info)}</p><p class="small muted wd-src">概要：世界史の窓などを参考に AI がまとめたもの${info.related.length ? '（太字は一問一答でいっしょに問われる語。タップでその語へ）' : ''}</p>`;
+    box.innerHTML = `<p class="term-desc">${linkWords(x.d, info)}</p><p class="small muted wd-src">概要：AI が試験向けにまとめたもの（くわしくは「世界史の窓で調べる」で確かめられます）${info.related.length ? '（太字は一問一答でいっしょに問われる語。タップでその語へ）' : ''}</p>`;
     return true;
   }
   if (keep) return false;

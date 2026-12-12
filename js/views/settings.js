@@ -47,7 +47,7 @@ export function render(app, el) {
       <div class="stack ich-gloss" id="stGloss">
         <div class="sec-title"><span>答えの語の概要</span></div>
         <p class="small" id="stGlossSum">答えの語の概要を調べています…</p>
-        <p class="small muted">採点のあと答えの語をタップすると出る概要は、アプリのデータか、アプリに入れた用語集（試験でいっしょに問われる語を入れて、世界史の窓などを参考にまとめたもの）から出します。まだ概要がない語は、下のボタンで一覧を作ってクロに送ると、概要を書いてアプリに足せます（一覧には問題文は入れず、語・はじめて出る章・問題の数・いっしょに問われる語だけを入れます）。</p>
+        <p class="small muted">採点のあと答えの語をタップすると出る概要は、アプリのデータか、アプリに入れた用語集（試験でいっしょに問われる語を入れて、AI がまとめたもの）から出します。まだ概要がない語は、下のボタンで一覧を作ってクロに送ると、概要を書いてアプリに足せます（一覧には問題文は入れず、語・はじめて出る章・問題の数・いっしょに問われる語だけを入れます）。</p>
         <label class="check"><input type="checkbox" id="stGlossAll">アプリのデータに概要がある語もふくめる（その語も、試験向けの概要に書き直してほしいとき）</label>
         <div class="q-actions"><button class="btn" type="button" id="stGlossMake">概要がまだない語の一覧を作る</button></div>
         <div id="stGlossOut" class="stack" hidden>

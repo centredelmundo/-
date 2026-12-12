@@ -1,6 +1,6 @@
 // 一問一答の答えの語の概要（アプリに入れた用語集 data/glossary.json）。DOMを使わない（テストできる）。
 // 用語集の形：{ format: 'yokogushi-glossary', version: 1, terms: [{ w: 見出し, a: [別の書き方], d: 概要 }] }
-// 概要は、世界史の窓などを参考に、試験でいっしょに問われる語を入れて AI が自分の言葉でまとめたもの（世界史の窓の文章は写していない）。
+// 概要は、試験でいっしょに問われる語を入れて AI が自分の言葉でまとめたもの（高校世界史の標準的な内容をもとに書いた。世界史の窓の文章は写していない）。
 import { base } from './normalize.js';
 import { answerWords, answerRecord, answerLabel } from './ichimon.js';
 
