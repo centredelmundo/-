@@ -172,11 +172,15 @@ data/                   年代データ（JSON）… 編集のしかたは data/
 data/map/zones.json     勢力図の地形（tools/build-map.mjs で作る）
 data/map/places.json    勢力図の地名（都市・地方・海。時代ごとの名前）
 data/map/rivers.json    勢力図の川（tools/build-rivers.mjs で作る）
+data/glossary.json      一問一答の答えの語の概要（用語集）
 tools/validate.mjs      データの点検
+tools/glossary-audit.mjs 用語集の点検（見出しの重なり・似すぎた概要）
+tools/e2e/              ブラウザで各画面を動かす確認（npm run e2e。作った一問一答だけを使う）
 tools/build-map.mjs     地図データの作成（ふつうは使わない）
 tools/build-rivers.mjs  川のデータの作成（ふつうは使わない）
 tests/                  テスト
 docs/design.md          設計
+CLAUDE.md               作業の引き継ぎメモ（守ること・確認のしかた・用語集の足し方）
 sw.js, manifest.webmanifest, icons/   ホーム画面への追加・オフライン用
 ```
 
