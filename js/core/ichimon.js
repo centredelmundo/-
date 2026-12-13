@@ -327,8 +327,19 @@ export function answerRecord(db, answer, ctx = {}) {
 
 /** 問題の答えの語を探すときの候補（空欄のあとに続く字を付けた語、答えそのもの） */
 export function wordForms(it, a) {
+  return formsOf(a, fullOf(it, a));
+}
+
+/** 問題 it での答え a の、空欄のあとに続く字を付けた形（なければ null） */
+export function fullOf(it, a) {
   const i = it?.answers?.indexOf(a) ?? -1;
-  const f = i >= 0 ? it.full?.[i] : null;
+  return i >= 0 ? it.full?.[i] ?? null : null;
+}
+
+/**
+ * 答えの語 a と、空欄のあとに続く字を付けた語 f から、探す形の候補（長いものから。最後が a）
+ */
+export function formsOf(a, f) {
   if (!f || f === a) return [a];
   // 続く字は長いものから順に短くして試す（【エドワード1】世時代 → エドワード1世時代・エドワード1世時・エドワード1世）
   const label = String(a).replace(/（[^（）]+）$/, '').replace(/［|］/g, '');
@@ -336,6 +347,26 @@ export function wordForms(it, a) {
   const tail = f.slice(label.length), out = [];
   for (let k = tail.length; k >= 1; k--) out.push(label + tail.slice(0, k));
   return [...out, a];
+}
+
+// 語のうしろに付いても別の語にならない字（【カーター】大統領・【グプタ朝】時代・【日露戦争】後 など）
+// 組み合わせてもよい（【アウグストゥス】帝時代・【ブッシュ】大統領政権下）。「王国」「帝国」「朝」「派」は別の語になることが多いので入れない
+const MINOR_TAIL = /^(?:大統領|首相|議長|主席|第一書記|書記長|将軍|総督|女王|国王|皇帝|王|帝|政権|内閣|率|率い|指揮|主導|指導|治世|時代|期|末期|初期|前期|中期|後期|以後|以降|以前|以来|後|中|前|下|直後|直前|開始|滅亡|断絶|最後|側|出身|勢力|一族|一派|軍|系|風|人|商人|領|各地|南部|北部|中部|東部|西部|南岸|北岸|流域|中流域|沿|沿岸|郊外|付近|周辺|駐在|内)+$/;
+
+/** 答えの語 a に続く字が、別の語をつくらない付け足しか（答えの語が2字以上のときだけ。「武」＋「王」は別の語） */
+export function minorTail(a, f) {
+  const label = String(a ?? '').replace(/（[^（）]+）$/, '').replace(/［|］/g, '');
+  return !!f && label.length >= 2 && f.startsWith(label) && MINOR_TAIL.test(f.slice(label.length));
+}
+
+/**
+ * その語そのものの形（続く字がある語は、答えの語だけの形を入れない）。
+ * 「【ローマ】条約」は「ローマ条約」の語で、「ローマ」は別の語なので、概要や問題はこの形で探す。
+ * 続く字が「大統領」「時代」のような付け足しなら、答えの語だけの形もその語のうち（【カーター】大統領 → カーター）
+ */
+export function ownForms(a, f) {
+  const fs = formsOf(a, f);
+  return fs.length > 1 && !minorTail(a, f) ? fs.slice(0, -1) : fs;
 }
 
 /** 答えの語の見出し（「（エルサレム）」のような別名や『』を外す） */
@@ -376,12 +407,17 @@ export function snippet(it, query, len = 40) {
 // ---- 答えの語の「一問一答でのまとめ」：その語が答えになっている問題・文に出てくる問題と、いっしょに問われる語
 const wordIdx = new WeakMap();
 const labelOf = a => answerLabel(String(a ?? '').replace(/［|］/g, ''));
-/** 答えの語（と、空欄のあとに続く字を付けた語）→ [{ it, i }] */
+/** 答えの語（空欄のあとに字が続くときは、続く字を付けた語）→ [{ it, i }] */
 function wordIndex(data) {
   if (!wordIdx.has(data)) {
     const m = new Map();
     const add = (k, x) => { if (!k) return; const l = m.get(k) || []; if (!l.some(y => y.it === x.it && y.i === x.i)) l.push(x); m.set(k, l); };
-    for (const it of data.items) it.answers.forEach((a, i) => { add(base(labelOf(a)), { it, i }); add(base(labelOf(it.full?.[i])), { it, i }); });
+    // 空欄のあとに字が続く答え（【ローマ】条約）は、続く字を付けた形（ローマ条約）だけで引く（「ローマ」は別の語）。
+    // 続く字が付け足しだけなら（【カーター】大統領）、答えの語（カーター）でも引く
+    for (const it of data.items) it.answers.forEach((a, i) => {
+      const w = labelOf(a), f = labelOf(it.full?.[i]);
+      if (f && f !== w) { add(base(f), { it, i }); if (minorTail(w, f)) add(base(w), { it, i }); } else add(base(w), { it, i });
+    });
     wordIdx.set(data, m);
   }
   return wordIdx.get(data);
@@ -440,13 +476,15 @@ export function answerWords(data) {
   const words = new Map();
   for (const it of data.items) {
     const ws = it.answers.map((a, i) => ({ a, i, label: labelOf(a), full: labelOf(it.full?.[i]) })).filter(x => x.label && !isDateAnswer(x.a));
+    // 同じ答えでも、空欄のあとに続く字がちがえば別の語（「ローマ」と「ローマ条約」）。付け足しだけなら同じ語（「カーター」と「カーター大統領」）
+    const keyOf = x => base(x.full && x.full !== x.label && !minorTail(x.label, x.full) ? x.full : x.label);
     for (const x of ws) {
-      const k = base(x.label);
+      const k = keyOf(x);
       const w = words.get(k) || { word: x.label, full: x.full && x.full !== x.label ? x.full : '', ch: it.ch, n: 0, co: new Map() };
       w.n++;
       for (const y of ws) {
         if (y === x) continue;
-        const ky = base(y.label);
+        const ky = keyOf(y);
         if (ky === k) continue;
         const c = w.co.get(ky) || { word: y.full && y.full !== y.label ? y.full : y.label, n: 0 };
         c.n += it.box.includes(y.a) ? 2 : 1; w.co.set(ky, c);

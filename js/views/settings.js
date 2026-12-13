@@ -2,7 +2,7 @@
 import { $, $$, esc, toast, today, download } from '../core/util.js';
 import { resetProgress, migrateIchimon } from '../core/progress.js';
 import { save, remove } from '../core/store.js';
-import { parseFile, oldIdMap, answerWords, answerRecord } from '../core/ichimon.js';
+import { parseFile, oldIdMap, answerWords, answerRecord, ownForms } from '../core/ichimon.js';
 import { loadGlossary, lookupGlossary, uncoveredWords, exportWordsText } from '../core/glossary.js';
 
 export function render(app, el) {
@@ -124,8 +124,9 @@ async function wireGloss(app, root) {
   const g = await loadGlossary();
   if (!root.isConnected || !$('#stGloss', root)) return;
   const words = answerWords(data);
-  const inGloss = words.filter(w => lookupGlossary(g, [w.word, w.full].filter(Boolean))).length;
-  const inApp = words.filter(w => !lookupGlossary(g, [w.word, w.full].filter(Boolean)) && [w.word, w.full].filter(Boolean).some(x => answerRecord(db, x))).length;
+  // 続く字がある語（【ローマ】条約）は、続く字を付けた形（ローマ条約）で数える
+  const inGloss = words.filter(w => lookupGlossary(g, ownForms(w.word, w.full))).length;
+  const inApp = words.filter(w => !lookupGlossary(g, ownForms(w.word, w.full)) && ownForms(w.word, w.full).some(x => answerRecord(db, x))).length;
   const none = words.length - inGloss - inApp;
   $('#stGlossSum', root).innerHTML = `答えの語 <b>${words.length}語</b>：用語集の概要 ${inGloss}語・アプリのデータの概要 ${inApp}語・<b>まだない ${none}語</b>${g ? '' : '（用語集を読み込めませんでした。通信できるときにもう一度開いてください）'}`;
   $('#stGlossMake', root).addEventListener('click', () => {

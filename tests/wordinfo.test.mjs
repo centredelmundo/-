@@ -55,7 +55,62 @@ test('答えの語の一覧：はじめて出る章・問題の数・いっし�
   assert.deepEqual(by('模範議会').with, ['エドワード1世']);
   assert.equal(by('バグダード').n, 2);
   assert.ok(!ws.some(w => w.word === '1368年'), '年だけの答えは入れない');
-  assert.equal(new Set(ws.map(w => w.word)).size, ws.length, '同じ語は1つ');
+  assert.equal(new Set(ws.map(w => `${w.word}〔${w.full}〕`)).size, ws.length, '同じ語は1つ');
+});
+
+// 架空の語：「ミナト」と「【ミナト】条約」は別の語、「【ソラノ】大統領」は「ソラノ」と同じ語
+const data2 = prepare({
+  format: 'yokogushi-ichimon', version: 2, title: 'テスト用', chapters: [{ n: 1, title: 'テスト' }],
+  items: [
+    { id: 'm1', ch: 1, sec: '1', q: '【ミナト】は港町として栄えた。', y: 1500, yq: 3, r: ['we'], st: 1 },
+    { id: 'm2', ch: 1, sec: '1', q: '【ミナト】条約で【カザミ】が独立した。', y: 1600, yq: 3, r: ['we'], st: 2 },
+    { id: 'm3', ch: 1, sec: '1', q: '【ソラノ】大統領は【ミナト】条約に調印した。', y: 1610, yq: 3, r: ['we'], st: 2 },
+    { id: 'm4', ch: 1, sec: '1', q: '【ソラノ】は【カザミ】を訪れた。', y: 1620, yq: 3, r: ['we'], st: 1 }
+  ]
+});
+
+test('続く字の形：別の語になる字（条約）と付け足しの字（大統領・時代）', async () => {
+  const { formsOf, ownForms, minorTail } = await import('../js/core/ichimon.js');
+  assert.deepEqual(formsOf('ミナト', 'ミナト条約'), ['ミナト条約', 'ミナト条', 'ミナト'], '長い形から・最後は答えの語');
+  assert.deepEqual(formsOf('ミナト', ''), ['ミナト']);
+  assert.deepEqual(ownForms('ミナト', 'ミナト条約'), ['ミナト条約', 'ミナト条'], '「ミナト」だけの形は別の語なので入れない');
+  assert.ok(minorTail('ソラノ', 'ソラノ大統領'));
+  assert.ok(minorTail('ソラノ', 'ソラノ帝時代'), '付け足しの組み合わせ');
+  assert.ok(minorTail('ソラノ戦争', 'ソラノ戦争後'));
+  assert.ok(!minorTail('ソラノ', 'ソラノ王国'), '王国・条約などは別の語');
+  assert.ok(!minorTail('ミナト', 'ミナト条約'));
+  assert.ok(!minorTail('武', '武王'), '1字の語には付け足しを考えない');
+  assert.ok(!minorTail('ソラノ', ''));
+  assert.ok(ownForms('ソラノ', 'ソラノ大統領').includes('ソラノ'), '付け足しなら答えの語だけの形もその語');
+});
+
+test('「ミナト」と「ミナト条約」は一覧でも問題でも別の語・「ソラノ大統領」は「ソラノ」とまとめる', async () => {
+  const { answerWords } = await import('../js/core/ichimon.js');
+  const ws = answerWords(data2);
+  const row = (w, f) => ws.find(x => x.word === w && x.full === f);
+  assert.equal(row('ミナト', '')?.n, 1, '答えだけの「ミナト」');
+  assert.equal(row('ミナト', 'ミナト条約')?.n, 2, '「ミナト条約」は別の行');
+  assert.deepEqual(row('ミナト', 'ミナト条約').with, ['カザミ', 'ソラノ大統領']);
+  assert.equal(ws.filter(x => x.word === 'ソラノ').length, 1, '「ソラノ」と「ソラノ大統領」は1行');
+  assert.equal(ws.find(x => x.word === 'ソラノ').n, 2);
+  assert.deepEqual(wordInfo(data2, ['ミナト']).asAnswer.map(x => x.it.id), ['m1'], '「ミナト」に「ミナト条約」の問題をまぜない');
+  assert.deepEqual(wordInfo(data2, ['ミナト条約']).asAnswer.map(x => x.it.id).sort(), ['m2', 'm3']);
+  assert.deepEqual(wordInfo(data2, ['ソラノ']).asAnswer.map(x => x.it.id).sort(), ['m3', 'm4'], '付け足しの形の問題も入れる');
+});
+
+test('概要がまだない語：続く字で別の語になるときは、答えの語だけの概要では足りない', async () => {
+  const { prepareGlossary, uncoveredWords } = await import('../js/core/glossary.js');
+  const { openDB } = await import('../tools/validate.mjs');
+  const { db } = openDB();
+  const g = prepareGlossary({ format: 'yokogushi-glossary', version: 1, terms: [
+    { w: 'ミナト', d: '架空の港町。' }, { w: 'ソラノ', d: '架空の人。' }, { w: 'カザミ', d: '架空の国。' }
+  ] });
+  const miss = uncoveredWords(db, data2, g).map(w => `${w.word}〔${w.full}〕`);
+  assert.deepEqual(miss, ['ミナト〔ミナト条約〕'], '「ミナト条約」は「ミナト」の概要では足りない・「ソラノ大統領」は「ソラノ」で足りる');
+  const g2 = prepareGlossary({ format: 'yokogushi-glossary', version: 1, terms: [
+    { w: 'ミナト', d: '架空の港町。' }, { w: 'ミナト条約', d: '架空の条約。' }, { w: 'ソラノ', d: '架空の人。' }, { w: 'カザミ', d: '架空の国。' }
+  ] });
+  assert.deepEqual(uncoveredWords(db, data2, g2), []);
 });
 
 test('用語集：見出し・別の書き方・かっこの別名・続く字を付けた形で引ける', async () => {

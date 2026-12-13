@@ -2,7 +2,7 @@
 // 用語集の形：{ format: 'yokogushi-glossary', version: 1, terms: [{ w: 見出し, a: [別の書き方], d: 概要 }] }
 // 概要は、試験でいっしょに問われる語を入れて AI が自分の言葉でまとめたもの（高校世界史の標準的な内容をもとに書いた。世界史の窓の文章は写していない）。
 import { base } from './normalize.js';
-import { answerWords, answerRecord, answerLabel } from './ichimon.js';
+import { answerWords, answerRecord, answerLabel, ownForms } from './ichimon.js';
 
 export const GLOSSARY_FORMAT = 'yokogushi-glossary';
 const strs = v => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
@@ -52,11 +52,12 @@ export function loadGlossary(fetchImpl = globalThis.fetch?.bind(globalThis), url
 
 /**
  * 概要がまだない答えの語（アプリのデータにも用語集にもない語）。all = true ならアプリのデータにある語もふくめる
+ * 続く字がある語（【ローマ】条約）は、続く字を付けた形（ローマ条約）の概要があるかで決める（「ローマ」の概要では足りない）
  * 戻り値は answerWords と同じ形
  */
 export function uncoveredWords(db, data, g, { all = false } = {}) {
   return answerWords(data).filter(w => {
-    const ws = [w.word, ...(w.full ? [w.full] : [])];
+    const ws = ownForms(w.word, w.full);
     if (lookupGlossary(g, ws)) return false;
     return all || !ws.some(x => answerRecord(db, x));
   });

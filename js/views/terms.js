@@ -2,7 +2,7 @@
 import { esc, fmtYear, fmtSpan, yearText } from '../core/util.js';
 import { imageInfo } from '../core/wiki.js';
 import { loadGlossary, lookupGlossary } from '../core/glossary.js';
-import { answerRecord, answerLabel, isDateAnswer, wordForms, wordInfo, parts as ichParts } from '../core/ichimon.js';
+import { answerRecord, answerLabel, isDateAnswer, wordForms, ownForms, fullOf, wordInfo, parts as ichParts } from '../core/ichimon.js';
 import { base } from '../core/normalize.js';
 import { searchPlaces, periodText, PLACE_KIND } from '../core/places.js';
 import { openSheet, closeSheet, badges, ICON, openIchimon } from './common.js';
@@ -39,29 +39,43 @@ export function ichWord(it, a, cls = 'ich-ans') {
  * ・一問一答では：その語が答えになっているほかの問題（★の多い順）と、文に出てくる問題
  * 勢力図の地名なら、勢力図で場所を見るボタンも出す
  */
-export function openWord(app, word, it = null, { inQuestion = false } = {}) {
+export async function openWord(app, word, it = null, { inQuestion = false } = {}) {
   const db = app.db, ctx = it ? { y: it.y, regions: it.regions } : {};
-  // 「【エドワード1】世」なら、まず「エドワード1世」で探す
+  // 用語集はどの形を使うかを決めるのに使う。通信が遅いときは待ちすぎない（1.5秒。読めていなければ、あとで概要の欄だけ入れる）
+  const g = await Promise.race([loadGlossary(), new Promise(r => setTimeout(() => r(null), 1500))]);
+  // 空欄のあとに字が続く語は、続く字を付けた形から探す（【エドワード1】世 → エドワード1世、【ローマ】条約 → ローマ条約）。
+  // 長い形から順に、アプリのデータ・用語集・勢力図の地名のどれかにある形を使う。答えの語だけの形（ローマ）は最後の手段
   const forms = wordForms(it, word);
   const label = answerLabel(forms[0]);
-  const info = wordInfo(db.ichimon, [...forms, label], { current: inQuestion ? it : null });
-  const rec = forms.map(w => answerRecord(db, w, ctx)).find(Boolean);
-  if (rec) { openTerm(app, rec.key, { info, words: [label, ...forms] }); return; }
-  const hit = forms.map(w => searchPlaces(db, answerLabel(w), it?.y ?? app.year, 3).find(h => h.how === 0)).find(Boolean);
+  const placeOf = w => searchPlaces(db, answerLabel(w), it?.y ?? app.year, 3).find(h => h.how === 0);
+  const at = forms.findIndex(w => answerRecord(db, w, ctx) || lookupGlossary(g, [w]) || placeOf(w));
+  const use = at >= 0 && g ? forms.slice(at) : forms;
+  const own = ownForms(word, fullOf(it, word));
+  // 続く字を付けた形の概要がなく、答えの語だけの形で見つかったときは、そう書いておく（「大統領」「時代」のような付け足しは書かない）
+  const note = g && at >= 0 && !own.includes(forms[at])
+    ? `「${label}」の概要はまだアプリに入っていないので、「${answerLabel(word)}」の概要を出しています。` : '';
+  // いっしょに問われる語・問題は、この語そのものの形で集める（「ローマ条約」に「ローマ」の問題をまぜない）
+  const info = wordInfo(db.ichimon, [...own, label], { current: inQuestion ? it : null });
+  // アプリのデータ・勢力図の地名は、選んだ形で探す（用語集を読めていないときは、この語そのものの形だけで）
+  const cands = g ? [use[0]] : own;
+  const rec = cands.map(w => answerRecord(db, w, ctx)).find(Boolean);
+  if (rec) { openTerm(app, rec.key, { info, words: [answerLabel(use[0]), ...use], self: [label, ...own], note }); return; }
+  const hit = cands.map(placeOf).find(Boolean);
   const period = hit ? periodText(hit.periods, db.range[0]) : '';
   openSheet(`
     <div class="muted small">${hit ? `${PLACE_KIND[hit.place.kind]}（勢力図の地名）` : '一問一答の答え'}${info.count ? ` ・ 一問一答の${info.count}問に出てくる` : ''}</div>
     <h2>${esc(hit ? hit.name : label)}</h2>
     ${period ? `<div class="yr term-when">${esc(period)}</div>` : ''}
+    ${note ? `<p class="small muted wd-note">${esc(note)}</p>` : ''}
     <div class="wd-sum" data-gloss><p class="term-desc"><span class="muted">…</span></p></div>
-    ${ichSection(info, [label, ...forms])}
+    ${ichSection(info, [label, ...own])}
     <div class="q-actions">
       ${hit ? `<button class="btn primary" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>` : ''}
       <a class="btn" href="${ywLink(label)}" target="_blank" rel="noopener">世界史の窓で調べる</a>
     </div>`, sheet => {
     sheet.querySelector('[data-act="map"]')?.addEventListener('click', () => { closeSheet(); app.showOnMap(hit.place.id, hit.year); });
     wireIchSection(app, sheet);
-    fillGloss(sheet.querySelector('[data-gloss]'), [label, ...forms, word, ...(hit ? [hit.name] : [])], info, it);
+    fillGloss(sheet.querySelector('[data-gloss]'), [answerLabel(use[0]), ...use, ...(hit ? [hit.name] : [])], info, it);
   });
 }
 
@@ -88,7 +102,8 @@ export function linkWords(text, info) {
  */
 async function fillGloss(box, words, info, it, { keep = false } = {}) {
   if (!box) return false;
-  const g = await loadGlossary();
+  // 用語集はどの形を使うかを決めるのに使う。通信が遅いときは待ちすぎない（1.5秒。読めていなければ、あとで概要の欄だけ入れる）
+  const g = await Promise.race([loadGlossary(), new Promise(r => setTimeout(() => r(null), 1500))]);
   if (!box.isConnected) return false;
   const x = lookupGlossary(g, words);
   if (x) {
@@ -137,7 +152,7 @@ function wireIchSection(app, sheet) {
 }
 
 /** 用語の概要シート */
-export function openTerm(app, key, { info = null, words = [] } = {}) {
+export function openTerm(app, key, { info = null, words = [], self = null, note = '' } = {}) {
   const db = app.db, x = db.byKey?.get(key);
   if (!x) return;
   let meta = '', when = '';
@@ -157,6 +172,7 @@ export function openTerm(app, key, { info = null, words = [] } = {}) {
     <div class="muted small">${KIND_LABEL[x.kind]}${meta ? ` ・ ${esc(meta)}` : ''}</div>
     <h2>${esc(itemName(x))}${badges(x)}</h2>
     <div class="yr term-when">${esc(when)}</div>
+    ${note ? `<p class="small muted wd-note">${esc(note)}</p>` : ''}
     ${x.image ? '<figure class="qimg" data-fill-img></figure>' : ''}
     ${info ? `<div class="wd-sum" data-gloss>${x.desc ? `<p class="term-desc">${linkWords(x.desc, info)}</p>` : '<p class="term-desc"><span class="muted">…</span></p>'}</div>` : x.desc ? `<p class="term-desc">${esc(x.desc)}</p>` : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
     <dl class="kv small">
@@ -164,7 +180,7 @@ export function openTerm(app, key, { info = null, words = [] } = {}) {
       ${x.desc ? `<dt data-desc-st>概要</dt><dd data-desc-st>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>` : ''}
       ${x.memo ? `<dt>メモ</dt><dd>${esc(x.memo)}</dd>` : ''}
     </dl>
-    ${info ? ichSection(info, [itemName(x), ...words]) : ''}
+    ${info ? ichSection(info, self || [itemName(x), ...words]) : ''}
     <div class="q-actions">
       <a class="btn" href="${ywLink(itemName(x))}" target="_blank" rel="noopener">世界史の窓で調べる</a>
       ${src ? `<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">参照ページ</a>` : ''}
