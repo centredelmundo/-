@@ -93,6 +93,19 @@ test('勢力図：500〜1500年にも塗られる地域があり、終わった�
   }
 });
 
+test('勢力図：雲南は南詔（738〜902年）・大理（937〜1253年）のあとモンゴル・元へ', () => {
+  const at = y => db.ownersAt(y).get('cn-yn')?.p;
+  assert.equal(at(700), undefined);
+  assert.equal(at(738), 'nanzhao');
+  assert.equal(at(850), 'nanzhao');
+  assert.equal(at(920), undefined, '南詔のあと大理までは政権の争いが続いた');
+  assert.equal(at(937), 'dali');
+  assert.equal(at(1100), 'dali');
+  assert.equal(at(1252), 'dali');
+  assert.equal(at(1253), 'mongol-emp');
+  assert.equal(at(1300), 'yuan');
+});
+
 test('概要：すべての出来事・王朝・人物に概要と「確認済み」の印がある', () => {
   for (const x of [...db.events, ...db.polities, ...db.rulers]) {
     assert.ok(typeof x.desc === 'string' && x.desc.length > 0, `${x.key} に概要がない`);
