@@ -26,12 +26,12 @@ for (const [name, vp] of [['desk', { width: 1280, height: 900 }], ['phone', { wi
     const D = 864e5, now = Date.now(), log = [], items = {};
     const L = (id, ok, ago) => log.push({ t: now - ago, k: `ichimon:t-${id}`, ok, y: 0, r: ['cn'], m: 'ichimon' });
     ['001', '002', '003', '004'].forEach(id => L(id, true, 10 * D));          // 1回正解・10日前 → 段階5
-    ['005', '006', '007'].forEach(id => { L(id, false, D); items[`ichimon:t-${id}`] = { key: `ichimon:t-${id}`, spec: { mode: 'ichimon', id: `t-${id}` }, title: 'x', y: 0, regions: ['cn'], box: 0, due: now, lapses: 1, last: now - D }; }); // まちがえた・1日前 → 段階4
+    ['005', '006', '007'].forEach(id => { L(id, false, D); items[`ichimon:t-${id}`] = { key: `ichimon:t-${id}`, spec: { mode: 'ichimon', id: `t-${id}` }, title: 'x', y: -500 + (Number(id) - 1) * 30, regions: ['cn'], box: 0, due: now, lapses: 1, last: now - D }; }); // まちがえた・1日前 → 段階4（年は問題の年：前4世紀）
     ['008', '009'].forEach(id => { L(id, true, 20 * D); L(id, true, 3 * D); }); // 2回続けて正解・3日前 → 段階2
     L('010', true, 30 * D); L('010', true, 10 * D); L('010', true, 3600e3);       // 3回・1時間前 → 段階1
     L('011', true, 1.5 * D);                                                        // 1回・1.5日前 → 段階3
     log.push({ t: now - D, k: 'year:e1', ok: false, m: 'year' });                    // ほかの形式は数えない
-    items['ichimon:t-012'] = { key: 'ichimon:t-012', spec: { mode: 'ichimon', id: 't-012' }, title: 'x', y: 0, regions: ['cn'], box: 2, due: now, lapses: 1, last: now - 8 * D }; // 履歴にない：2回続けて正解・8日前 → 段階4
+    items['ichimon:t-012'] = { key: 'ichimon:t-012', spec: { mode: 'ichimon', id: 't-012' }, title: 'x', y: -170, regions: ['cn'], box: 2, due: now, lapses: 1, last: now - 8 * D }; // 履歴にない：2回続けて正解・8日前 → 段階4（前2世紀）
     log.sort((a, b) => a.t - b.t);
     localStorage.setItem('yokogushi.progress', JSON.stringify({ v: 1, items, log, days: [], stars: {}, extra: [] }));
   });
@@ -59,6 +59,22 @@ for (const [name, vp] of [['desk', { width: 1280, height: 900 }], ['phone', { wi
   await pg.click('#rvForget details[data-fold="range"] summary'); await wait(pg, 150);
   await pg.fill('#rvFgFrom', '-500'); await pg.fill('#rvFgTo', '-201'); await pg.dispatchEvent('#rvFgTo', 'change'); await wait(pg, 150);
   ok(JSON.stringify(await counts(pg)) === JSON.stringify([1, 2, 0, 3, 4]), `${name}: 時代でしぼる ${JSON.stringify(await counts(pg))}`);
+  // 世紀をいくつでもえらぶ：前5世紀（t-001〜004）と前2世紀（t-011・012）
+  const centNames = await pg.$$eval('#rvFgCents .chip', xs => xs.map(x => x.textContent));
+  ok(!centNames.includes('前0世紀') && centNames.includes('前1世紀') && centNames.includes('1世紀'), `${name}: 「前0世紀」はない`);
+  const rangeSum = () => text(pg, '#rvForget details[data-fold="range"] summary');
+  await pg.click('#rvFgCents [data-cent="-5"]'); await pg.click('#rvFgCents [data-cent="-2"]'); await wait(pg, 150);
+  ok(JSON.stringify(await counts(pg)) === JSON.stringify([0, 0, 1, 1, 4]) && (await rangeSum()).includes('前5世紀・前2世紀'), `${name}: 世紀を2つえらぶ ${JSON.stringify(await counts(pg))} ${await rangeSum()}`);
+  ok(await pg.$eval('#rvFgFrom', x => x.value) === '-800' && await pg.$$eval('#rvFgCents .chip.on', xs => xs.length) === 2, `${name}: 世紀をえらぶと年は全範囲にもどる`);
+  await pg.click('#rvFgCents [data-cent="-4"]'); await wait(pg, 150);
+  ok((await rangeSum()).includes('前5〜前4世紀・前2世紀') && JSON.stringify(await counts(pg)) === JSON.stringify([0, 0, 1, 4, 4]), `${name}: 3つめ・続いている世紀はつなぐ ${await rangeSum()}`);
+  await pg.click('#rvFgCents [data-cent="-4"]'); await pg.click('#rvFgCents [data-cent="-5"]'); await wait(pg, 150);
+  ok(JSON.stringify(await counts(pg)) === JSON.stringify([0, 0, 1, 1, 0]), `${name}: もう一度押すと外れる ${JSON.stringify(await counts(pg))}`);
+  await pg.reload({ waitUntil: 'networkidle' }); await wait(pg, 500);
+  ok(JSON.stringify(await counts(pg)) === JSON.stringify([0, 0, 1, 1, 0]) && await pg.$eval('#rvFgCents [data-cent="-2"]', x => x.classList.contains('on')), `${name}: えらんだ世紀を覚えている`);
+  if (!(await pg.isVisible('#rvFgFrom'))) await pg.click('#rvForget details[data-fold="range"] summary');
+  await pg.fill('#rvFgFrom', '-500'); await wait(pg, 150);
+  ok(await pg.$$eval('#rvFgCents .chip.on', xs => xs.length) === 0 && JSON.stringify(await counts(pg)) === JSON.stringify([1, 2, 1, 4, 4]), `${name}: 年を入れると世紀は外れる ${JSON.stringify(await counts(pg))}`);
   await pg.click('#rvFgCents .chip:first-child'); await wait(pg, 150);
   ok((await text(pg, '#rvForget details[data-fold="range"] summary')).includes('全範囲'), `${name}: 全範囲にもどす`);
   // 地域
@@ -116,6 +132,17 @@ for (const [name, vp] of [['desk', { width: 1280, height: 900 }], ['phone', { wi
   await pg.click('#rvMissGo'); await wait(pg, 500);
   ok((await text(pg, '.page')).includes('1回以上まちがえた問題'), `${name}: まちがえた問題で始まる`);
   await pg.click('#qzQuit'); await wait(pg, 300);
+  // まちがえた問題でも世紀を2つえらべる（t-005〜007 は前4世紀、t-012 は前2世紀）
+  await pg.goto(U + '#review', { waitUntil: 'networkidle' }); await wait(pg, 400);
+  if (!(await pg.isVisible('#rvMissFrom'))) await pg.click('#rvMiss details[data-fold="range"] summary');
+  await pg.click('#rvMissCents [data-cent="-4"]'); await wait(pg, 150);
+  ok((await text(pg, '#rvMissInfo')).includes('1回以上まちがえた問題：3問'), `${name}: まちがえた問題・前4世紀（${await text(pg, '#rvMissInfo')}）`);
+  await pg.click('#rvMissCents [data-cent="-2"]'); await wait(pg, 150);
+  ok((await text(pg, '#rvMissInfo')).includes('1回以上まちがえた問題：4問') && (await text(pg, '#rvMissGo')).includes('4問'), `${name}: まちがえた問題・前4世紀と前2世紀（${await text(pg, '#rvMissInfo')}）`);
+  // 前の版の覚え方（世紀のボタンで入れた年の範囲）は、その世紀をえらんだことにする
+  await pg.evaluate(() => { const k = 'yokogushi.settings', s = JSON.parse(localStorage.getItem(k) || '{}'); s.missQuiz = { ...s.missQuiz, from: -500, to: -401 }; delete s.missQuiz.cents; localStorage.setItem(k, JSON.stringify(s)); });
+  await pg.reload({ waitUntil: 'networkidle' }); await wait(pg, 500);
+  ok(await pg.$eval('#rvMissCents [data-cent="-5"]', x => x.classList.contains('on')) && (await text(pg, '#rvMiss details[data-fold="range"] summary')).includes('前5世紀'), `${name}: 前の版の「前500〜前401年」は前5世紀に`);
   await ctx.close();
 }
 console.log(errs.join('\n') || 'no errors');

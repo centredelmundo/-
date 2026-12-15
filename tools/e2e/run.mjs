@@ -15,7 +15,7 @@ const root = join(here, '..', '..');
 const args = process.argv.slice(2);
 const ui = args.indexOf('--url');
 const live = ui >= 0 ? args[ui + 1] : null;
-const only = args.filter((a, i) => a !== '--url' && i !== ui + 1);
+const only = args.filter((a, i) => a !== '--url' && (ui < 0 || i !== ui + 1)); // --url がないときに最初の名前を落とさない
 const PORT = 8765;
 const U = live ?? `http://127.0.0.1:${PORT}/`;
 const out = mkdtempSync(join(tmpdir(), 'yokogushi-e2e-'));

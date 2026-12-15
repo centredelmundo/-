@@ -48,6 +48,22 @@ export function hideAnswers(text, e) {
 export const centuryOf = y => (y > 0 ? Math.floor((y - 1) / 100) + 1 : -(Math.floor((-y - 1) / 100) + 1));
 export const centuryText = c => (c > 0 ? `${c}世紀` : `前${-c}世紀`);
 
+/** その世紀の次の世紀（前1世紀の次は1世紀。0世紀はない） */
+export const nextCentury = c => (c === -1 ? 1 : c + 1);
+
+/**
+ * えらんだ世紀をまとめて書く（続いている世紀は「〜」でつなぐ）。
+ * [-5, -4, 17] → 「前5〜前4世紀・17世紀」、[-1, 1] → 「前1〜1世紀」
+ */
+export function centuriesText(cents) {
+  const cs = [...new Set(cents.map(Number))].filter(Boolean).sort((x, y) => x - y), runs = [];
+  for (const c of cs) {
+    const r = runs[runs.length - 1];
+    if (r && nextCentury(r[1]) === c) r[1] = c; else runs.push([c, c]);
+  }
+  return runs.map(([s, e]) => (s === e ? centuryText(s) : `${s > 0 ? s : `前${-s}`}〜${centuryText(e)}`)).join('・');
+}
+
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function debounce(fn, ms = 150) {

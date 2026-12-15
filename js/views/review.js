@@ -1,5 +1,5 @@
 // 復習の画面：期限の来た問題、苦手マップ、学習記録の書き出し
-import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, shuffle } from '../core/util.js';
+import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, centuriesText, nextCentury, shuffle } from '../core/util.js';
 import { load, save } from '../core/store.js';
 import { getProgress, stats, heatmap, recentMistakes, forget, unstar, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
 import { describe, groupsOf, sortRows, LEVELS, facetOptions, filterRows } from '../core/today.js';
@@ -12,7 +12,7 @@ export function render(app, el) {
   const todayRows = todayAnswers().map(r => { const x = describe(db, r, P.items[r.key]?.title), g = groupsOf(db.groups, x.regions); return { ...x, groupNames: g.names, groupIdx: g.idx, groupOrder: g.order }; });
   const due = dueItems(P.items);
   const [a, b] = db.range;
-  const cents = []; for (let c = centuryOf(a); c <= centuryOf(b); c++) cents.push(c);
+  const cents = []; for (let c = centuryOf(a); c <= centuryOf(b); c = nextCentury(c)) cents.push(c); // 前1世紀の次は1世紀（0世紀はない）
   const groups = db.groups.filter(g => !g.optional);
   const hm = heatmap(groups, cents);
   const lvl = c => (!c.n ? 0 : c.ok / c.n >= 0.85 ? 1 : c.ok / c.n >= 0.65 ? 2 : c.ok / c.n >= 0.4 ? 3 : 4);
@@ -117,17 +117,18 @@ export function render(app, el) {
 }
 
 // ---- 時代・地域・一問一答の★のしぼりこみ（「まちがえた問題」と「忘却曲線」で共通。閉じておける）
-// p：要素の id の頭（rvMiss / rvFg）。m：{ from, to, groups, stars }
+// p：要素の id の頭（rvMiss / rvFg）。m：{ from, to, cents, groups, stars }
+// 時代は「世紀をいくつでもえらぶ（cents）」か「年の範囲を入れる（from / to）」のどちらか。世紀を押すと年の範囲は全範囲にもどり、年を入れると世紀は外れる。
 function filterFolds(app, cents, p, m, fold, starNote) {
   const db = app.db, [a, b] = db.range;
   const hasStars = !!db.ichimon?.items.some(it => it.stars != null);
-  const chosen = new Set(m.groups), st = new Set(m.stars.map(Number));
-  const range = c => [Math.max(c > 0 ? (c - 1) * 100 : c * 100, a), Math.min(c > 0 ? c * 100 - 1 : (c + 1) * 100 - 1, b)];
+  const chosen = new Set(m.groups), st = new Set(m.stars.map(Number)), cs = new Set(m.cents.map(Number));
+  const all = !cs.size && m.from == null && m.to == null;
   return `
       <details class="field fold" data-fold="range"${fold.range ? ' open' : ''}><summary><span class="label">時代</span><span class="fold-sum" id="${p}SumRange"></span></summary>
-        <div class="chips" id="${p}Cents"><button type="button" class="chip" data-from="${a}" data-to="${b}">全範囲</button>${cents.map(c => { const [x, y] = range(c); return `<button type="button" class="chip" data-from="${x}" data-to="${y}">${centuryText(c)}</button>`; }).join('')}</div>
+        <div class="chips" id="${p}Cents"><button type="button" class="chip${all ? ' on' : ''}" data-all aria-pressed="${all}">全範囲</button>${cents.map(c => `<button type="button" class="chip${cs.has(c) ? ' on' : ''}" data-cent="${c}" aria-pressed="${cs.has(c)}">${centuryText(c)}</button>`).join('')}</div>
         <div class="row"><input type="number" id="${p}From" min="${a}" max="${b}" value="${m.from ?? a}" style="width:7em" aria-label="開始年"> 〜 <input type="number" id="${p}To" min="${a}" max="${b}" value="${m.to ?? b}" style="width:7em" aria-label="終了年"> 年</div>
-        <p class="small muted">全範囲のときは、範囲より古い一問一答の問題（古代オリエントなど）や年のわからない問題も出します。</p>
+        <p class="small muted">世紀はいくつでもえらべます（もう一度押すと外れます）。年を入れると、世紀のえらび方は外れて、その年の範囲から出します。全範囲のときは、範囲より古い一問一答の問題（古代オリエントなど）や年のわからない問題も出します。</p>
       </details>
       <details class="field fold" data-fold="groups"${fold.groups ? ' open' : ''}><summary><span class="label">地域</span><span class="fold-sum" id="${p}SumGroups"></span></summary>
         <div class="chips" id="${p}Groups">${db.groups.map(g => `<button type="button" class="chip${chosen.has(g.id) ? ' on' : ''}" data-g="${g.id}">${esc(g.name)}</button>`).join('')}</div>
@@ -144,14 +145,31 @@ function readFilters(box, p, [a, b]) {
   const from = Number($(`#${p}From`, box).value), to = Number($(`#${p}To`, box).value);
   return {
     from: Number.isFinite(from) && from > a ? from : null, to: Number.isFinite(to) && to < b ? to : null,
+    cents: $$(`#${p}Cents .chip.on[data-cent]`, box).map(x => Number(x.dataset.cent)),
     groups: $$(`#${p}Groups .chip.on`, box).map(x => x.dataset.g),
     stars: $$(`#${p}Stars .chip.on`, box).map(x => Number(x.dataset.st))
   };
 }
 
+/**
+ * 覚えている時代のえらび方をそろえる。前の版では世紀のボタンが年の範囲を入れていたので、
+ * その範囲がちょうど1つの世紀のボタンの範囲なら、その世紀をえらんだことにする
+ */
+function withCents(db, m) {
+  const cents = Array.isArray(m.cents) ? m.cents.map(Number).filter(Boolean) : [];
+  if (cents.length || (m.from == null && m.to == null)) return { ...m, cents };
+  const [a, b] = db.range, from = m.from ?? a, to = m.to ?? b;
+  for (let c = centuryOf(a); c <= centuryOf(b); c = nextCentury(c)) {
+    const x = Math.max(c > 0 ? (c - 1) * 100 : c * 100, a), y = Math.min(c > 0 ? c * 100 - 1 : (c + 1) * 100 - 1, b);
+    if (x === from && y === to) return { ...m, cents: [c], from: null, to: null };
+  }
+  return { ...m, cents };
+}
+
 /** progress.js の missedItems / recallItems に渡す形 */
 const filterOpt = (db, m) => ({
   from: m.from, to: m.to,
+  cents: m.cents?.length ? new Set(m.cents) : null,
   regions: m.groups.length ? new Set(db.groups.filter(g => m.groups.includes(g.id)).flatMap(g => g.regions)) : null,
   stars: m.stars.length ? new Set(m.stars) : null,
   starOf: it => db.ichimon?.byId.get(it.spec?.id)?.stars ?? null
@@ -161,18 +179,37 @@ const filterOpt = (db, m) => ({
 function showFilterSums(box, p, m, db) {
   const [a, b] = db.range;
   const sum = (id, t) => { const x = $(`#${p}${id}`, box); if (x) x.textContent = t; };
-  sum('SumRange', m.from == null && m.to == null ? '全範囲' : `${fmtYear(m.from ?? a)}〜${fmtYear(m.to ?? b)}年`);
+  sum('SumRange', m.cents.length ? centuriesText(m.cents) : m.from == null && m.to == null ? '全範囲' : `${fmtYear(m.from ?? a)}〜${fmtYear(m.to ?? b)}年`);
+  const all = $(`#${p}Cents [data-all]`, box);
+  if (all) { const on = !m.cents.length && m.from == null && m.to == null; all.classList.toggle('on', on); all.setAttribute('aria-pressed', on); }
   sum('SumGroups', m.groups.length ? db.groups.filter(g => m.groups.includes(g.id)).map(g => g.name).join('・') : 'すべて');
   sum('SumStars', m.stars.length ? [...m.stars].sort((x, y) => y - x).map(n => (n ? '★'.repeat(n) : '★なし')).join('/') : 'すべて');
 }
 
-/** 世紀のボタンと、地域・★のボタン。押したら true */
+/** 年の範囲を全範囲にもどす */
+function resetYears(box, p) {
+  const f = $(`#${p}From`, box), t = $(`#${p}To`, box);
+  f.value = f.min; t.value = t.max;
+}
+
+/** 世紀のボタン（いくつでもえらべる。全範囲で外す）と、地域・★のボタン。押したら true */
 function filterClick(e, box, p) {
-  const c = e.target.closest(`#${p}Cents .chip`);
-  if (c) { $(`#${p}From`, box).value = c.dataset.from; $(`#${p}To`, box).value = c.dataset.to; return true; }
+  if (e.target.closest(`#${p}Cents [data-all]`)) {
+    $$(`#${p}Cents [data-cent]`, box).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', false); });
+    resetYears(box, p);
+    return true;
+  }
+  const c = e.target.closest(`#${p}Cents [data-cent]`);
+  if (c) { c.classList.toggle('on'); c.setAttribute('aria-pressed', c.classList.contains('on')); resetYears(box, p); return true; }
   const chip = e.target.closest(`#${p}Groups .chip, #${p}Stars .chip`);
   if (chip) { chip.classList.toggle('on'); return true; }
   return false;
+}
+
+/** 年を入れたら、世紀のえらび方を外す（年の範囲でしぼる） */
+function filterTyped(e, box, p) {
+  if (!e.target.matches(`#${p}From, #${p}To`)) return;
+  $$(`#${p}Cents [data-cent].on`, box).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', false); });
 }
 
 /** 閉じた・開いたを覚えておく */
@@ -184,8 +221,8 @@ function rememberFolds(box, key) {
 const countSeg = (id, count) => `<div class="field"><span class="label">問題数</span><div class="seg" id="${id}">${[10, 20, 30, 0].map(n => `<button type="button" data-v="${n}" class="${count === n ? 'on' : ''}">${n ? `${n}問` : 'すべて'}</button>`).join('')}</div></div>`;
 
 // ---- まちがえた回数でとく
-const MISS_DEFAULT = { n: 2, exact: false, from: null, to: null, groups: [], stars: [], count: 20 };
-const missSettings = app => ({ ...MISS_DEFAULT, ...(app.settings.missQuiz || {}) });
+const MISS_DEFAULT = { n: 2, exact: false, from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
+const missSettings = app => withCents(app.db, { ...MISS_DEFAULT, ...(app.settings.missQuiz || {}) });
 
 /** 「○回まちがえた問題をとく」のパネル。下の時代・地域・一問一答の★は閉じておける（開いたかどうかは覚えておく） */
 function missPanel(app, cents) {
@@ -225,7 +262,7 @@ function wireMiss(app, root) {
     showFilterSums(box, 'rvMiss', m, db);
     app.settings.missQuiz = m; app.saveSettings();
   };
-  box.addEventListener('input', e => { if (e.target.matches('input[type="number"]')) refresh(); });
+  box.addEventListener('input', e => { if (e.target.matches('input[type="number"]')) { filterTyped(e, box, 'rvMiss'); refresh(); } });
   box.addEventListener('change', refresh);
   box.addEventListener('click', e => {
     if (filterClick(e, box, 'rvMiss')) { refresh(); return; }
@@ -245,8 +282,8 @@ function wireMiss(app, root) {
 // ---- 忘却曲線で復習（一問一答）
 // 問題ごとに最後に解いた時刻と、続けて正解した回数から「覚えていそうな割合」を出し（srs.js の retention）、
 // 5段階に分ける。えらんだ段階の問題をとく
-const FORGET_DEFAULT = { stages: [4, 5], order: 'forgot', from: null, to: null, groups: [], stars: [], count: 20 };
-const forgetSettings = app => ({ ...FORGET_DEFAULT, ...(app.settings.forgetQuiz || {}) });
+const FORGET_DEFAULT = { stages: [4, 5], order: 'forgot', from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
+const forgetSettings = app => withCents(app.db, { ...FORGET_DEFAULT, ...(app.settings.forgetQuiz || {}) });
 const pctText = i => { const s = FORGET_STAGES[i], hi = FORGET_STAGES[i - 1]?.min; return hi == null ? `${s.min * 100}%以上` : s.min ? `${s.min * 100}〜${hi * 100}%` : `${hi * 100}%未満`; };
 /** 日数を [数, 単位]（5時間・3日・2か月） */
 const dur = d => (d < 1 ? [Math.max(1, Math.round(d * 24)), '時間'] : d < 60 ? [Math.round(d), '日'] : [Math.round(d / 30), 'か月']);
@@ -336,7 +373,7 @@ function wireForget(app, root) {
     showFilterSums(box, 'rvFg', m, db);
     app.settings.forgetQuiz = m; app.saveSettings();
   };
-  box.addEventListener('input', e => { if (e.target.matches('input[type="number"]')) refresh(); });
+  box.addEventListener('input', e => { if (e.target.matches('input[type="number"]')) { filterTyped(e, box, 'rvFg'); refresh(); } });
   box.addEventListener('change', refresh);
   box.addEventListener('click', e => {
     if (filterClick(e, box, 'rvFg')) { refresh(); return; }

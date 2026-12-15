@@ -158,6 +158,7 @@ export function recentMistakes(n = 12) {
  * まちがえた回数で問題を取り出す（復習の「○回まちがえた問題をとく」）。items は学習記録の items。
  *   n … まちがえた回数、exact … true ならちょうど n 回、false なら n 回以上
  *   from / to … 年の範囲（null ならしぼらない。年のわからない問題は、範囲をしぼったときは出さない）
+ *   cents … 世紀の集まり（いくつでもえらべる。null ならしぼらない。年のわからない問題は出さない）
  *   regions … 地域IDの集まり（null ならしぼらない）
  *   stars / starOf … 一問一答の★の集まりと、記録から★を返す関数（★は一問一答の問題だけにかかる）
  * まちがえた回数（lapses）の多い順。同じなら最近まちがえた順
@@ -170,13 +171,17 @@ export function missedItems(items, { n = 1, exact = false, ...f } = {}) {
   }).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (b.last || 0) - (a.last || 0));
 }
 
-/** 時代・地域・一問一答の★でしぼる（復習の「まちがえた問題」と「忘却曲線」で共通） */
-function matches(it, { from = null, to = null, regions = null, stars = null, starOf = null } = {}) {
+/**
+ * 時代・地域・一問一答の★でしぼる（復習の「まちがえた問題」と「忘却曲線」で共通）
+ *   cents … 世紀の集まり（いくつでも。null ならしぼらない。世紀は util.js の centuryOf で数える）
+ */
+function matches(it, { from = null, to = null, cents = null, regions = null, stars = null, starOf = null } = {}) {
   if (from != null || to != null) {
     if (it.y == null) return false;
     if (from != null && it.y < from) return false;
     if (to != null && it.y > to) return false;
   }
+  if (cents?.size && (it.y == null || !cents.has(centuryOf(it.y)))) return false;
   if (regions?.size && !(it.regions || []).some(r => regions.has(r))) return false;
   if (stars?.size && it.spec?.mode === 'ichimon') {
     const st = starOf?.(it);
