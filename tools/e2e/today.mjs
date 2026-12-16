@@ -81,7 +81,8 @@ for (const [name, vp, scheme] of [['desk', { width: 1280, height: 900 }, 'light'
   ok(cents.length >= 3 && cents.some(c => c.startsWith('前4世紀')), `${name}: 年代の欄（${cents.join(' ')}）`);
   await chip('cent', '前4世紀');
   const ys = await pg.$$eval('#rvTodayList li .y', xs => xs.map(x => x.textContent));
-  ok(ys.length === 2 && ys.every(y => /^前3\d\d$/.test(y)), `${name}: 年代でしぼる（${ys.join(' ')}）`);
+  // 一問一答の t-005（前380）・t-007（前320）。ふつうのクイズの1問はランダムなので、それも前4世紀（前400〜前301年）なら入ってよい
+  ok(ys.includes('前380') && ys.includes('前320') && ys.length <= 3 && ys.every(y => /^前(30[1-9]|3[1-9]\d|400)$/.test(y)), `${name}: 年代でしぼる（${ys.join(' ')}）`);
   await chip('miss', '1回');
   ok((await pg.$$('#rvTodayList .td-title')).length === 0 && (await pg.textContent('#rvTodayList')).includes('この条件に合う問題はありません'), `${name}: 合う問題がないときの案内`);
   await pg.click('#rvTodayReset'); await wait(pg, 150);
