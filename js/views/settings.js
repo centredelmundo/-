@@ -1,6 +1,6 @@
 // 設定：表示する地域と並び順、採点の厳しさ、表示、学習記録
 import { $, $$, esc, toast, today, download } from '../core/util.js';
-import { resetProgress, migrateIchimon } from '../core/progress.js';
+import { resetProgress, migrateIchimon, refreshIchimonYears } from '../core/progress.js';
 import { save, remove } from '../core/store.js';
 import { parseFile, oldIdMap, answerWords, answerRecord, ownForms } from '../core/ichimon.js';
 import { loadGlossary, lookupGlossary, uncoveredWords, exportWordsText } from '../core/glossary.js';
@@ -95,6 +95,8 @@ export function render(app, el) {
     if (!s.quiz.modes.includes('ichimon')) s.quiz.modes = [...s.quiz.modes, 'ichimon'];
     // 前の版（音声版など）と同じ問題には、復習の記録を引き継ぐ
     const moved = migrateIchimon(oldIdMap(db.ichimon));
+    // 問題の年は読み込んだときに決めなおすので、学習記録に残っている年もそろえる
+    refreshIchimonYears(id => db.ichimon.byId.get(id)?.y);
     persist();
     toast(`一問一答を${r.data.items.length}問読み込みました。クイズの形式「一問一答」で出題できます${moved ? `（前の版の復習の記録を${moved}件引き継ぎました）` : ''}`, 5200);
     render(app, el);

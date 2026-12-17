@@ -170,7 +170,8 @@ export function prepare(raw) {
     if (!box.length) continue;
     const full = fullAnswers(text), red = parts(text).filter(p => p.a != null).map(p => !!p.red);
     seen.add(x.id);
-    const y = Number(x.y);
+    // 年のない問題（y が null・空）は null のまま（Number(null) の 0 年にしない）
+    const y = x.y == null || x.y === '' ? NaN : Number(x.y);
     const free = (Array.isArray(x.free) ? x.free : []).filter(Array.isArray)
       .map(g => g.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < answers.length)).filter(g => g.length >= 2);
     items.push({
@@ -280,6 +281,145 @@ export function linkEvents(data, events) {
     byEvent.get(hit.key).push(it);
   }
   return { byEvent, merged };
+}
+
+// ---- 問題の年：文に年が書いていない問題は、前後の問題からの推定（y）を、アプリのデータで決めなおす
+const CENT_PHRASE = /(前)?(\d{1,2})世紀(前半|後半|半ば|初め|初頭|末期|末|中ごろ|中頃|中葉|前期|中期|後期)?/;
+/** 文に書いてある世紀（ちがう世紀が2つ以上書いてあれば null）。紀元前はマイナス */
+export function centuryInText(text) {
+  const cs = new Set([...plain(text).normalize('NFKC').matchAll(new RegExp(CENT_PHRASE.source, 'g'))].map(m => (m[1] ? -1 : 1) * Number(m[2])).filter(Boolean));
+  return cs.size === 1 ? [...cs][0] : null;
+}
+// その世紀のまん中の年（12世紀 → 1150、前5世紀 → 前450）
+const midOf = c => (c > 0 ? (c - 1) * 100 + 50 : c * 100 + 50);
+const centOf = y => (y > 0 ? Math.floor((y - 1) / 100) + 1 : -(Math.floor((-y - 1) / 100) + 1));
+
+// 並べるときの比べ方（配列を前から順に比べる）
+const lex = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+
+const yearIdx = new WeakMap();
+/** アプリのデータの名前の索引（年を決めるのに使う。出来事は文の中からも探すので、3字以上の名前の一覧も作る） */
+function yearIndex(db) {
+  if (yearIdx.has(db)) return yearIdx.get(db);
+  const ev = new Map(), person = new Map(), inText = new Map();
+  const put = (m, k, x) => { if (!k) return; if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(x)) m.get(k).push(x); };
+  for (const e of db.events || []) for (const n of [e.title, ...(e.answers || [])]) {
+    const k = base(n);
+    put(ev, k, e);
+    // 文の中から探す名前は、はじめの2字で引けるようにしておく（問題が多くても速く探せるように）
+    if (k.length >= 3) { const h = k.slice(0, 2); if (!inText.has(h)) inText.set(h, []); inText.get(h).push({ k, e, name: n }); }
+  }
+  for (const r of db.rulers || []) for (const n of [r.name, ...(r.aliases || [])]) put(person, base(n), r);
+  for (const p of db.polities || []) for (const n of [p.name, ...(p.aliases || [])]) put(person, base(n), p);
+  const out = { ev, person, inText };
+  yearIdx.set(db, out);
+  return out;
+}
+
+/**
+ * 問題の年を決めなおす（DB.setIchimon で一問一答を読み込んだときに1回）。
+ * 文に年が書いてある問題（yq 3）はそのまま。文に世紀だけ書いてある問題（yq 2）は、年がその世紀に入るようにする。
+ * 文に年も世紀もない問題（yq 0）は、前後の問題からの推定を y0 に残して、次の順で決める：
+ *   1. 答えの語がアプリの出来事（同じ名前の出来事が1つだけ）… その出来事の年（推測ではない。2つ以上なら推測）
+ *   2. 文に出てくる出来事（答えの人物・王朝の時代に合うもの、答えの語のもの、長い名前、推定に近いもの）… その期間の中で（推測）
+ *   3. 答えの語がアプリの人物・王朝/国家 … その在位・時代の中で、推定にいちばん近い年（推測）
+ *   4. 手がかりなし … 前後の問題からの推定のまま（推測）
+ * it.yk に決め方（'text' 'cent' 'ans' 'same' 'named' 'person' 'guess'）、it.yw にもとにした語、it.ys にその期間を入れる
+ */
+export function settleYears(data, db) {
+  if (!data) return data;
+  const idx = yearIndex(db || {});
+  for (const it of data.items) {
+    if (it.yk) continue;
+    if (it.yq === 3) { it.yk = 'text'; continue; }
+    if (it.yq === 2) {
+      it.yk = 'cent';
+      const c = centuryInText(it.text);
+      if (c && (it.y == null || centOf(it.y) !== c)) { it.y0 = it.y; it.y = midOf(c); }
+      continue;
+    }
+    const est = it.y;
+    it.y0 = est;
+    const near = regs => !it.regions.length || (regs || []).some(r => it.regions.includes(r));
+    // 答えの語の書き方（空欄のあとに字が続く語は、続く字を付けた形で。年だけの答えは使わない）
+    const keys = new Map();
+    it.answers.forEach((a, i) => {
+      if (isDateAnswer(a)) return;
+      for (const f of ownForms(a, it.full?.[i])) for (const v of variants(f)) { const k = base(v); if (k && !keys.has(k)) keys.set(k, answerLabel(v)); }
+    });
+    // 答えの人物・王朝/国家の時代（同じ名前が地域内に2つ以上あれば、どれか分からないので使わない）
+    const cons = [];
+    for (const k of keys.keys()) {
+      const xs = (idx.person.get(k) || []).filter(x => near([x.region]));
+      if (xs.length !== 1) continue;
+      const x = xs[0], span = x.kind === 'ruler' ? [x.from, x.to] : [x.start, x.end];
+      if (span.every(Number.isFinite) && !cons.some(c => c.x === x)) cons.push({ x, span, name: x.name });
+    }
+    const dist = (y, [a, b]) => (y < a ? a - y : y > b ? y - b : 0);
+    const cost = y => cons.reduce((s, c) => s + dist(y, c.span), 0);
+    // [a, b] の中で、答えの人物・王朝の時代にいちばん合い、推定にいちばん近い年
+    const best = (a, b) => {
+      let r = null;
+      for (const p0 of [est ?? a, ...cons.flatMap(c => c.span)]) {
+        const p = Math.min(Math.max(p0, a), b), c = cost(p), d = est == null ? 0 : Math.abs(p - est);
+        if (!r || c < r.c || (c === r.c && d < r.d)) r = { p, c, d };
+      }
+      return r;
+    };
+    // 出来事の候補：答えの語の出来事と、文に出てくる出来事（地域が合うもの）
+    const t = baseText(it), cands = new Map();
+    for (const [k, form] of keys) for (const e of idx.ev.get(k) || []) if (!cands.has(e)) cands.set(e, { e, ans: true, name: form, len: k.length });
+    const ansEv = [...cands.keys()];
+    for (let i = 0; i + 2 < t.length; i++) for (const x of idx.inText.get(t.slice(i, i + 2)) || []) {
+      if (!t.startsWith(x.k, i) || !near(x.e.regions)) continue;
+      const c = cands.get(x.e);
+      if (!c) cands.set(x.e, { e: x.e, ans: false, name: x.name, len: x.k.length });
+      else if (!c.ans && x.k.length > c.len) Object.assign(c, { name: x.name, len: x.k.length });
+    }
+    let pick = null;
+    for (const c of cands.values()) {
+      const r = best(c.e.year, c.e.end ?? c.e.year);
+      const rank = [r.c, c.ans ? 0 : 1, near(c.e.regions) ? 0 : 1, -c.len, r.d];
+      if (!pick || lex(rank, pick.rank) < 0) pick = { ...c, r, rank };
+    }
+    if (pick) {
+      const e = pick.e, sure = pick.ans && ansEv.filter(x => near(x.regions)).length === 1 && near(e.regions) && cost(e.year) === 0;
+      it.y = sure ? e.year : pick.r.p;
+      it.yk = sure ? 'ans' : pick.ans ? 'same' : 'named';
+      it.yw = String(pick.name).replace(/（[^（）]+）$/, '');
+      it.ys = [e.year, e.end ?? e.year];
+      continue;
+    }
+    if (cons.length) {
+      const r = best(-Infinity, Infinity), main = cons.find(c => dist(r.p, c.span) === 0) || cons[0];
+      if (est == null || r.p !== est) { it.y = r.p; it.yk = 'person'; it.yw = main.name; it.ys = main.span; continue; }
+    }
+    it.yk = 'guess';
+  }
+  return data;
+}
+
+/**
+ * 問題の年の書き方。
+ * 戻り値：{ short: 一覧の年（「1189」「12世紀」）, long: 問題のシートの年（何から決めたか）, guess: 推測の年か }
+ */
+export function yearLabel(it) {
+  if (it?.y == null) return { short: '', long: '—', guess: false };
+  const y = it.y, fy = y < 0 ? `前${-y}` : `${y}`, k = it.yk || (it.yq === 3 ? 'text' : it.yq === 2 ? 'cent' : 'guess');
+  const span = ([a, b]) => (a === b ? `${a < 0 ? `前${-a}` : a}年` : `${a < 0 ? `前${-a}` : a}〜${b < 0 ? `前${-b}` : b}年`);
+  if (k === 'text') return { short: fy, long: `${fy}年`, guess: false };
+  if (k === 'cent') {
+    const c = centOf(y), ct = c > 0 ? `${c}世紀` : `前${-c}世紀`;
+    const m = plain(it.text).normalize('NFKC').match(CENT_PHRASE);
+    const phrase = m && (m[1] ? -1 : 1) * Number(m[2]) === c ? m[0] : ct;
+    return { short: ct, long: `${phrase}（文に書いてある世紀）`, guess: false };
+  }
+  if (k === 'ans') return { short: fy, long: `${it.ys && it.ys[0] !== it.ys[1] ? span(it.ys) : `${fy}年`}（答えの「${it.yw}」の年）`, guess: false };
+  const why = k === 'named' ? `文に出てくる「${it.yw}」（${span(it.ys)}）から`
+    : k === 'same' ? `答えの「${it.yw}」と同じ名前の出来事がいくつかあり、そのうち${span(it.ys)}のもの`
+    : k === 'person' ? `答えの「${it.yw}」の時代（${span(it.ys)}）から`
+      : '前後の問題から。文に年の手がかりがありません';
+  return { short: fy, long: `${fy}年ごろ（推測：${why}）`, guess: true };
 }
 
 /** 答えが年・日付だけか（「1295年」など。概要を出す語ではない） */

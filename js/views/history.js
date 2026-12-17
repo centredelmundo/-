@@ -1,7 +1,7 @@
 // 地域の歴史：その地域の出来事を年の順に縦に並べる（ヨコ年表の地域名から開く）
 // 世紀ごとに見出しを付け、その世紀の主な王朝・国家も添える。いま見ている年の位置に印を出す。
 import { $, $$, esc, fmtYear, centuryOf, centuryText } from '../core/util.js';
-import { badges, openEvent, openIchimon, ichimonLinks } from './common.js';
+import { badges, openEvent, openIchimon, ichimonLinks, ichYearHtml } from './common.js';
 import { timelineItems } from '../core/ichimon.js';
 
 let state = null;
@@ -86,7 +86,7 @@ function draw() {
       html += `<li class="hv-ev${e.importance >= 3 ? ' big' : ''}" data-ev="${esc(e.id)}" tabindex="0"><span class="y">${fmtYear(e.year)}${e.end ? `<small>〜${fmtYear(e.end)}</small>` : ''}</span><span class="t"><span class="term">${esc(e.title)}</span>${badges(e)}${ich}${e.desc ? `<span class="d">${esc(e.desc)}</span>` : ''}</span></li>`;
     } else {
       const it = r.it;
-      html += `<li class="hv-ev ich" data-ich="${esc(it.id)}" tabindex="0"><span class="y">${fmtYear(it.y)}${it.yq < 3 ? '<small>ごろ</small>' : ''}</span><span class="t"><span class="term">${esc(it.title)}</span><span class="badge b-ich">一問一答</span></span></li>`;
+      html += `<li class="hv-ev ich" data-ich="${esc(it.id)}" tabindex="0"><span class="y">${ichYearHtml(it)}</span><span class="t"><span class="term">${esc(it.title)}</span><span class="badge b-ich">一問一答</span></span></li>`;
     }
   }
   if (!nowDone) html += `<li class="hv-now" id="hvNowMark"><span>いま見ている年：${fmtYear(now)}年</span></li>`;

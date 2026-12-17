@@ -2,7 +2,7 @@
 // 解答中の状態はブラウザに保存するので、別の画面に移ったりアプリを閉じたりしても続きから再開できる。
 import { $, $$, esc, fmtYear, fmtSpan, yearText, hasYear, hideYear, hideAnswers, shuffle, toast, centuryOf, centuryText } from '../core/util.js';
 import { MODES, CULTURE_MODES, ORDER_GAPS, build, makeSession, doneSet, eventPool, quizGroups, ichimonPool, lastingPolities, rulersIn, workPool } from '../core/quizgen.js';
-import { parts as ichParts, gradeItem, NUM, clock, isDateAnswer, imageOf } from '../core/ichimon.js';
+import { parts as ichParts, gradeItem, NUM, clock, isDateAnswer, imageOf, yearLabel } from '../core/ichimon.js';
 import { gradeCross, gradeRuler, gradeTerm, gradeYear, CLS_TEXT } from '../core/grade.js';
 import { recordWithUndo, changeJudgement, star, isStarred, addCandidate, getUndo, setUndo, getProgress } from '../core/progress.js';
 import { load, save, remove } from '../core/store.js';
@@ -617,7 +617,9 @@ function after(q, ok) {
   const [ra, rb] = app.db.range;
   const inRange = q.y != null && q.y >= ra && q.y <= rb;
   const knownNote = S.cur.skip === KNOWN ? '<p class="small muted known-note">「分かるからスキップ」なので、正しい答えを書いたときと同じく正解として記録しました（まちがえそうなら「まちがいにする」で変えられます）。</p>' : '';
-  const src = q.mode === 'ichimon' ? `<p class="small muted">${ichSource(q.item)}${q.item.yq ? '' : ' ・ 年代は前後の問題からの推定'}</p>` : '';
+  // 文に年が書いていない問題は、年をどう決めたか（推測ならそう書く）
+  const yl = q.mode === 'ichimon' ? yearLabel(q.item) : null;
+  const src = q.mode === 'ichimon' ? `<p class="small muted">${ichSource(q.item)}${q.item.yq === 3 || !yl.short ? '' : ` ・ 年：${esc(yl.long)}`}</p>` : '';
   $('#qzAfter', el).innerHTML = knownNote + (q.mode === 'ichimon'
     ? `${ichNotes(q.item)}<p class="tt-hint">答えの語・赤字（補足の赤字も）をタップすると、概要と、一問一答でいっしょに問われる語・その語が出てくるほかの問題が見られます。</p>${src}${inRange ? yokoPanel(app, q.y, 5, q.regions || []) : ''}`
     : `${q.mode === 'work' ? img(q.event) : ''}<p class="tt-hint">点線の下線がある用語をタップすると、1〜2文の概要が見られます。</p>${q.one ? countryPanel(app.db, q) : ''}${yokoPanel(app, q.y, 5, q.regions || [])}`);

@@ -142,6 +142,24 @@ export function todayAnswers(now = Date.now()) {
   return [...rows.values()].map(r => ({ ...r, misses: Math.max(misses.get(r.key) || 0, P.items[r.key]?.lapses || 0) })).sort((a, b) => a.t - b.t);
 }
 
+/**
+ * 一問一答の問題の年を決めなおしたとき（core/ichimon.js の settleYears）、学習記録に残っている年も今の年にそろえる
+ * （復習の時代のしぼりこみ・地域×世紀の表・今日といた問題が、前の推定の年のままにならないように）。
+ * yearOf(id) … 問題の今の年（その問題がなければ undefined）。変えたら保存する。戻り値：変えた記録の数
+ */
+export function refreshIchimonYears(yearOf) {
+  let n = 0;
+  const fix = (x, k) => {
+    if (!x || !isIch(k)) return;
+    const y = yearOf(k.slice('ichimon:'.length));
+    if (y !== undefined && x.y !== y) { x.y = y; n++; }
+  };
+  for (const x of P.log) fix(x, x.k);
+  for (const [k, x] of Object.entries(P.items)) fix(x, k);
+  if (n) save(KEY, P);
+  return n;
+}
+
 export function recentMistakes(n = 12) {
   const out = [], seen = new Set();
   for (let i = P.log.length - 1; i >= 0 && out.length < n; i--) {

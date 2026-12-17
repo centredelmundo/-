@@ -4,8 +4,8 @@ import { imageInfo } from '../core/wiki.js';
 import { loadGlossary, lookupGlossary } from '../core/glossary.js';
 import { answerRecord, answerLabel, isDateAnswer, wordForms, ownForms, fullOf, wordInfo, parts as ichParts } from '../core/ichimon.js';
 import { base } from '../core/normalize.js';
-import { searchPlaces, periodText, PLACE_KIND } from '../core/places.js';
-import { openSheet, closeSheet, badges, ICON, openIchimon } from './common.js';
+import { searchPlaces, periodText, placesOf, PLACE_KIND } from '../core/places.js';
+import { openSheet, closeSheet, badges, ICON, openIchimon, yokoPanel, ichimonLinks } from './common.js';
 
 export const KIND_LABEL = { event: '出来事', ruler: '人物', polity: '王朝・国家' };
 // 人物の title は「皇帝」などの称号なので、名前には使わない（出来事だけ title が名前）
@@ -107,13 +107,14 @@ async function fillGloss(box, words, info, it, { keep = false } = {}) {
   if (!box.isConnected) return false;
   const x = lookupGlossary(g, words);
   if (x) {
-    box.innerHTML = `<p class="term-desc">${linkWords(x.d, info)}</p><p class="small muted wd-src">概要：AI が試験向けにまとめたもの（くわしくは「世界史の窓で調べる」で確かめられます）${info.related.length ? '（太字は一問一答でいっしょに問われる語。タップでその語へ）' : ''}</p>`;
+    box.innerHTML = `<p class="term-desc">${linkWords(x.d, info)}</p>`;
     return true;
   }
   if (keep) return false;
   const src = info.asAnswer[0]?.it || it || info.inText[0];
-  box.innerHTML = `${src ? `<p class="term-desc wd-fallback">${ichSentence(src, words)}</p>` : ''}
-    <p class="small muted wd-src">この語の概要はまだアプリに入っていないので、一問一答の文を出しています。設定の「一問一答」→「概要がまだない語の一覧を作る」で一覧をクロに送ると、概要を足せます。</p>`;
+  box.innerHTML = src ? `<p class="term-desc wd-fallback">${ichSentence(src, words)}</p>
+    <p class="small muted wd-src">この語の概要はまだアプリに入っていないので、一問一答の文を出しています。設定の「一問一答」→「概要がまだない語の一覧を作る」で一覧をクロに送ると、概要を足せます。</p>`
+    : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>';
   return false;
 }
 
@@ -132,7 +133,7 @@ function ichSection(info, words) {
   if (!info?.count && !info?.related.length) return '';
   const sentence = it => ichSentence(it, words);
   const meta = it => [it.ch ? `第${it.ch}章` : '', it.stars != null ? (it.stars ? '★'.repeat(it.stars) : '★なし') : ''].filter(Boolean).join('・');
-  const li = it => `<li><span class="wd-q">${sentence(it)}</span><span class="wd-meta">${esc(meta(it))}<button class="btn small ghost" type="button" data-ich-open="${esc(it.id)}">問題を見る</button></span></li>`;
+  const li = it => `<li><span class="wd-q">${sentence(it)}</span><span class="wd-meta">${esc(meta(it))}<button class="btn small ghost" type="button" data-ich-open="${esc(it.id)}">問題を見る</button><button class="btn small ghost" type="button" data-ich-q="${esc(it.id)}">解く</button></span></li>`;
   const pts = [...info.asAnswer.map(x => x.it), ...info.inText];
   const first = pts.slice(0, 3), rest = pts.slice(3);
   return `${info.related.length ? `<div class="wd-block"><div class="label">一問一答でいっしょに問われる語</div>
@@ -144,20 +145,36 @@ function ichSection(info, words) {
 
 function wireIchSection(app, sheet) {
   sheet.addEventListener('click', e => {
-    const b = e.target.closest('[data-ich-open]');
-    if (!b) return;
-    const it = app.db.ichimon?.byId.get(b.dataset.ichOpen);
-    if (it) openIchimon(app, it);
+    const b = e.target.closest('[data-ich-open]'), q = e.target.closest('[data-ich-q]');
+    const it = app.db.ichimon?.byId.get(b?.dataset.ichOpen ?? q?.dataset.ichQ);
+    if (!it) return;
+    if (b) openIchimon(app, it);
+    else { closeSheet(); app.startQuizForIchimon(it); }
   });
 }
 
-/** 用語の概要シート */
+/**
+ * 出来事・人物・王朝/国家のページ。検索・年表・勢力図・一問一答の答えの語のどこから開いても、この1つのページ。
+ * ・概要：用語集（data/glossary.json）にあればそれ、なければアプリのデータの概要
+ * ・一問一答を読み込んでいれば、いっしょに問われる語（タップでその語へ）と、その語が出てくる問題（見る・解く）
+ * ・出来事なら、別の言い方・同じころの世界と、年表へ移動・この出来事で練習・苦手に追加・勢力図で場所を見るのボタン
+ * info などは一問一答の語から開いたとき（openWord）に渡す。渡さなければ、ここで名前と別名から集める
+ */
 export function openTerm(app, key, { info = null, words = [], self = null, note = '' } = {}) {
   const db = app.db, x = db.byKey?.get(key);
   if (!x) return;
+  const isEv = x.kind === 'event', alt = (isEv ? x.answers : x.aliases) || [];
+  if (!info) {
+    info = wordInfo(db.ichimon, [itemName(x), ...alt]);
+    // 年表でこの出来事に結びつけた問題（答えの書き方が少しちがうもの）も入れる
+    if (isEv) for (const it of ichimonLinks(db)?.byEvent.get(x.key) || []) {
+      if (info.asAnswer.some(a => a.it === it) || info.inText.includes(it)) continue;
+      info.asAnswer.push({ it, i: -1 }); info.count++;
+    }
+  }
   let meta = '', when = '';
-  if (x.kind === 'event') {
-    meta = x.regions.map(r => db.regionById(r)?.name || r).join('・');
+  if (isEv) {
+    meta = [x.regions.map(r => db.regionById(r)?.name || r).join('・'), '★'.repeat(x.importance || 0)].filter(Boolean).join(' ・ ');
     when = x.end ? `${yearText(x.year)}〜${yearText(x.end)}` : `${yearText(x.year)}${x.month ? `${x.month}月` : ''}`;
   } else if (x.kind === 'ruler') {
     const p = db.polityById.get(x.polity);
@@ -167,21 +184,27 @@ export function openTerm(app, key, { info = null, words = [], self = null, note 
     meta = db.regionById(x.region)?.name || '';
     when = x.periods.map(([a, b]) => `${fmtYear(a)}〜${fmtYear(b)}年`).join('、');
   }
-  const src = safeUrl(x.source);
+  const src = safeUrl(x.source), hasMap = isEv && placesOf(x).length > 0;
   const html = `
     <div class="muted small">${KIND_LABEL[x.kind]}${meta ? ` ・ ${esc(meta)}` : ''}</div>
     <h2>${esc(itemName(x))}${badges(x)}</h2>
     <div class="yr term-when">${esc(when)}</div>
     ${note ? `<p class="small muted wd-note">${esc(note)}</p>` : ''}
     ${x.image ? '<figure class="qimg" data-fill-img></figure>' : ''}
-    ${info ? `<div class="wd-sum" data-gloss>${x.desc ? `<p class="term-desc">${linkWords(x.desc, info)}</p>` : '<p class="term-desc"><span class="muted">…</span></p>'}</div>` : x.desc ? `<p class="term-desc">${esc(x.desc)}</p>` : '<p class="term-desc"><span class="muted">（概要はまだありません）</span></p>'}
+    <div class="wd-sum" data-gloss>${x.desc ? `<p class="term-desc">${linkWords(x.desc, info)}</p>` : '<p class="term-desc"><span class="muted">…</span></p>'}</div>
     <dl class="kv small">
+      ${isEv && alt.length ? `<dt>別の言い方</dt><dd>${alt.map(esc).join('、')}</dd>` : ''}
       ${x.uncertain ? '<dt>年号</dt><dd><span class="badge b-warn">要確認</span> 説が分かれる・数え方がちがう年があります（メモ参照）</dd>' : ''}
       ${x.desc ? `<dt data-desc-st>概要</dt><dd data-desc-st>${x.descVerified ? '✓ 確認済み' : '未確認'}</dd>` : ''}
       ${x.memo ? `<dt>メモ</dt><dd>${esc(x.memo)}</dd>` : ''}
     </dl>
-    ${info ? ichSection(info, self || [itemName(x), ...words]) : ''}
+    ${ichSection(info, self || [itemName(x), ...words, ...alt])}
+    ${isEv ? yokoPanel(app, x.year, 5, x.regions) : ''}
     <div class="q-actions">
+      ${isEv ? `<button class="btn primary" type="button" data-act="go">${yearText(x.year)}へ移動</button>
+      <button class="btn" type="button" data-act="quiz">この出来事で練習</button>
+      <button class="btn" type="button" data-act="star">${ICON.star.replace('<svg', '<svg width="16" height="16"')}苦手に追加</button>` : ''}
+      ${hasMap ? `<button class="btn" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>` : ''}
       <a class="btn" href="${ywLink(itemName(x))}" target="_blank" rel="noopener">世界史の窓で調べる</a>
       ${src ? `<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">参照ページ</a>` : ''}
       <a class="btn ghost" href="#data/${encodeURIComponent(x.key)}">データ確認で開く</a>
@@ -189,12 +212,22 @@ export function openTerm(app, key, { info = null, words = [], self = null, note 
   openSheet(html, sheet => {
     const fig = sheet.querySelector('[data-fill-img]');
     if (fig) fillImage(fig, x, { reveal: true });
-    if (info) {
-      wireIchSection(app, sheet);
-      // 用語集の概要に置きかえたら、アプリのデータの概要の「確認済み／未確認」は外す
-      fillGloss(sheet.querySelector('[data-gloss]'), [itemName(x), ...words], info, null, { keep: !!x.desc })
-        .then(g => { if (g) sheet.querySelectorAll('[data-desc-st]').forEach(e => e.remove()); });
-    }
+    wireIchSection(app, sheet);
+    if (isEv) sheet.addEventListener('click', ev => {
+      const act = ev.target.closest('[data-act]')?.dataset.act;
+      if (act === 'go') { closeSheet(); app.setYear(x.year); if (!location.hash.startsWith('#timeline') && !location.hash.startsWith('#map')) location.hash = '#timeline'; }
+      if (act === 'quiz') { closeSheet(); app.startQuizForEvent(x); }
+      if (act === 'map') { closeSheet(); app.showOnMap(`event:${x.id}`, x.year); }
+      if (act === 'star') app.starEvent(x);
+    });
+    // 用語集の概要に置きかえたら、アプリのデータの概要の「確認済み／未確認」は外す
+    fillGloss(sheet.querySelector('[data-gloss]'), [itemName(x), ...words, ...alt], info, null, { keep: !!x.desc })
+      .then(g => {
+        if (!g) return;
+        sheet.querySelectorAll('[data-desc-st]').forEach(e => e.remove());
+        const dl = sheet.querySelector('dl.kv');
+        if (dl && !dl.children.length) dl.remove();
+      });
   });
 }
 

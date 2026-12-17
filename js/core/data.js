@@ -1,6 +1,6 @@
 // データ（data/ のJSON）の読み込みと検索。
 import { load } from './store.js';
-import { prepare as prepareIchimon } from './ichimon.js';
+import { prepare as prepareIchimon, settleYears } from './ichimon.js';
 
 /** JSONの書き間違いの場所（行・文字）を探す。ブラウザによってはエラーに位置が出ないため自前で調べる */
 export function locateJsonError(text) {
@@ -126,8 +126,11 @@ export class DB {
     return this;
   }
 
-  /** 一問一答（利用者が読み込んだデータ）。なければ null */
-  setIchimon(raw) { this.ichimon = prepareIchimon(raw); }
+  /**
+   * 一問一答（利用者が読み込んだデータ）。なければ null。
+   * 文に年が書いていない問題の年は、アプリのデータの出来事・人物・王朝から決めなおす（前後の問題からの推定は y0 に残す）
+   */
+  setIchimon(raw) { this.ichimon = settleYears(prepareIchimon(raw), this); }
 
   /** データ確認画面で付けた印や修正を重ねる */
   applyOverrides() {

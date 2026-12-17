@@ -38,16 +38,35 @@ export function lookupGlossary(g, words) {
   return null;
 }
 
-let loading = null;
+let loading = null, ready = null;
 /** 用語集を読み込む（はじめて語をタップしたときに1回だけ。読めなければ null で、次にまた試す） */
 export function loadGlossary(fetchImpl = globalThis.fetch?.bind(globalThis), url = 'data/glossary.json') {
   if (!loading) {
     loading = Promise.resolve(fetchImpl ? fetchImpl(url) : null)
       .then(r => (r?.ok ? r.json() : null)).then(prepareGlossary)
-      .then(g => { if (!g) loading = null; return g; })
+      .then(g => { if (!g) loading = null; else ready = g; return g; })
       .catch(() => { loading = null; return null; });
   }
   return loading;
+}
+
+/** 読み込みずみの用語集（まだなら null。検索の候補に使う） */
+export const glossaryNow = () => ready;
+
+/**
+ * 用語集の見出し・別の書き方に query が入っている語（見出しが query で始まる語、短い語から）。
+ * skip(w) が true の語（アプリのデータにある語など）は入れない
+ */
+export function searchGlossary(g, query, { limit = 8, skip = null } = {}) {
+  const q = base(query);
+  if (!g || !q) return [];
+  const hits = [];
+  for (const t of g.terms) {
+    const ks = [t.w, ...t.a].map(base);
+    if (!ks.some(k => k.includes(q)) || skip?.(t.w)) continue;
+    hits.push({ t, head: ks.some(k => k.startsWith(q)) ? 0 : 1, len: t.w.length });
+  }
+  return hits.sort((a, b) => a.head - b.head || a.len - b.len).slice(0, limit).map(h => h.t);
 }
 
 /**

@@ -6,6 +6,13 @@ import { describe, groupsOf, sortRows, LEVELS, facetOptions, filterRows } from '
 import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability } from '../core/srs.js';
 import { build, makeSession } from '../core/quizgen.js';
 import { startWith } from './quiz.js';
+import { ichYearHtml } from './common.js';
+
+// 一覧の年。一問一答の問題は今の問題の年（文に年が書いていなくて推測の年なら、年の下に小さく「推測」）
+function yearCell(db, key, y) {
+  const it = String(key ?? '').startsWith('ichimon:') ? db.ichimon?.byId.get(key.slice('ichimon:'.length)) : null;
+  return it ? ichYearHtml(it) : y != null ? fmtYear(y) : '';
+}
 
 export function render(app, el) {
   const db = app.db, P = getProgress(), st = stats();
@@ -47,9 +54,9 @@ export function render(app, el) {
       </div>
       <div class="stack">
         <div class="sec-title"><span>最近まちがえた問題</span></div>
-        <ul class="list">${mistakes.map(m => `<li><span class="y">${m.y != null ? fmtYear(m.y) : ''}</span><span>${esc(m.title)}</span><span class="x">×${m.misses}</span></li>`).join('') || '<li><span></span><span class="muted small">まだありません</span><span></span></li>'}</ul>
+        <ul class="list">${mistakes.map(m => `<li><span class="y">${yearCell(db, m.key, m.y)}</span><span>${esc(m.title)}</span><span class="x">×${m.misses}</span></li>`).join('') || '<li><span></span><span class="muted small">まだありません</span><span></span></li>'}</ul>
         <div class="sec-title"><span>★ 苦手に追加した問題</span></div>
-        <ul class="list">${stars.map(([k, s]) => `<li><span class="y">${P.items[k]?.y != null ? fmtYear(P.items[k].y) : ''}</span><span>${esc(s.title)}</span><button class="btn small ghost" type="button" data-unstar="${esc(k)}">外す</button></li>`).join('') || '<li><span></span><span class="muted small">年表のカードやクイズから追加できます</span><span></span></li>'}</ul>
+        <ul class="list">${stars.map(([k, s]) => `<li><span class="y">${yearCell(db, k, P.items[k]?.y)}</span><span>${esc(s.title)}</span><button class="btn small ghost" type="button" data-unstar="${esc(k)}">外す</button></li>`).join('') || '<li><span></span><span class="muted small">年表のカードやクイズから追加できます</span><span></span></li>'}</ul>
       </div>
     </div>
     ${P.extra.length ? `<div class="panel stack"><div class="sec-title"><span>データに足す候補（自分で正解にした答え）</span><button class="btn small ghost" type="button" id="rvClearCand">消す</button></div>
@@ -443,7 +450,7 @@ function wireToday(app, root, rows) {
     $('#rvTodayReset', root).hidden = !active;
     list.innerHTML = shown.map(r => {
       const lv = LEVELS.find(l => l.n === r.level);
-      return `<li><span class="y">${r.y != null ? fmtYear(r.y) : '—'}</span>
+      return `<li><span class="y">${yearCell(app.db, r.key, r.y) || '—'}</span>
         <span class="td-main"><span class="td-title">${esc(r.title)}</span>
           <span class="td-meta"><span class="td-res ${r.ok ? 'ok' : 'ng'}">${r.ok ? '○' : '×'}${r.n > 1 ? ` <small>今日${r.n}回（○${r.right}）</small>` : ''}</span><span>${esc(r.modeName)}</span><span>${esc(r.groupNames.join('・') || '地域なし')}</span><span class="td-lv${lv ? ` lv${lv.n}` : ''}">${lv ? `${lv.name}${r.stars != null ? `（${r.stars ? '★'.repeat(r.stars) : '★なし'}）` : ''}` : '難易度—'}</span></span></span>
         <span class="x${r.misses ? '' : ' none'}">${r.misses ? `×${r.misses}回` : 'まちがいなし'}</span></li>`;

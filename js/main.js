@@ -2,7 +2,7 @@
 import { DB } from './core/data.js';
 import { loadSettings, saveSettings } from './core/store.js';
 import { $, $$, esc, toast, clamp, debounce } from './core/util.js';
-import { getProgress, onProgress, star } from './core/progress.js';
+import { getProgress, onProgress, star, refreshIchimonYears } from './core/progress.js';
 import { dueItems } from './core/srs.js';
 import { build, questionsForEvent } from './core/quizgen.js';
 import { LOGO, ICON, openEvent } from './views/common.js';
@@ -145,6 +145,8 @@ async function boot() {
     return;
   }
   app.db = db;
+  // 一問一答の問題の年を決めなおしたので、学習記録に残っている年もそろえる
+  if (db.ichimon) refreshIchimonYears(id => db.ichimon.byId.get(id)?.y);
   const [a, b] = db.range;
   app.year = clamp(app.settings.year ?? db.config.defaultYear ?? a, a, b);
   app.window = app.settings.window ?? db.config.defaultWindow ?? 5;

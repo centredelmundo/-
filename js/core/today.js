@@ -38,7 +38,8 @@ export function describe(db, row, itemTitle) {
     }
     case 'ichimon': {
       const it = db.ichimon?.byId.get(rest.join(':'));
-      if (it) { title = `一問一答：${(it.box || it.answers).join('・')}`; stars = it.stars ?? null; y ??= it.y; if (!regions.length) regions = it.regions || []; }
+      // 年は今の問題の年（読み込んだときに決めなおした年）を使う
+      if (it) { title = `一問一答：${(it.box || it.answers).join('・')}`; stars = it.stars ?? null; y = it.y ?? y; if (!regions.length) regions = it.regions || []; }
       break;
     }
   }

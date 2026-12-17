@@ -21,6 +21,7 @@ const U = live ?? `http://127.0.0.1:${PORT}/`;
 const out = mkdtempSync(join(tmpdir(), 'yokogushi-e2e-'));
 const fake = join(out, 'fake-ichimon.json');
 const full = join(here, 'fixtures', 'full-ichimon.json');
+const pagesBook = join(here, 'fixtures', 'pages-ichimon.json');
 
 const run = (file, argv) => new Promise(res => {
   const p = spawn(process.execPath, [join(here, file), ...argv], { cwd: out });
@@ -38,6 +39,7 @@ const checks = [
   ['forget', 'forget.mjs', [out, fake, U]],   // 忘却曲線で復習
   ['refit', 'refit.mjs', [U]],                // ホーム画面に追加したときの表示
   ['fullword', 'fullword.mjs', [full, U, out]], // 【ローマ】条約 → ローマ条約の概要
+  ['pages', 'pages.mjs', [pagesBook, U, out]], // 人物・出来事のページを1つに・推測の年・用語の検索
 ].filter(([name]) => !only.length || only.includes(name));
 
 let server = null;

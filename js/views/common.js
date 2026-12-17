@@ -1,8 +1,7 @@
 // 画面どうしで共通の部品：地域カード、詳細シート、印、王朝の帯
 import { $, $$, esc, fmtSpan, fmtYear, yearText } from '../core/util.js';
-import { tt, fillImage, ywLink, ichWord } from './terms.js';
-import { timelineItems, linkEvents, parts as ichParts, clock, imageOf } from '../core/ichimon.js';
-import { placesOf } from '../core/places.js';
+import { tt, fillImage, ywLink, ichWord, openTerm } from './terms.js';
+import { timelineItems, linkEvents, parts as ichParts, clock, imageOf, yearLabel } from '../core/ichimon.js';
 
 export const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><line x1="2" y1="20" x2="38" y2="20" style="stroke:var(--shu)" stroke-width="3.2" stroke-linecap="round"/><rect x="7" y="10.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.8"/><rect x="22" y="10.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>';
 export const ICON = {
@@ -84,11 +83,26 @@ function evRow(e, y, w, links) {
   return `<li class="ev${now ? ' now' : ''}" data-ev="${esc(e.id)}" style="opacity:${op.toFixed(2)}" tabindex="0"><span class="y">${fmtYear(e.year)}</span><span class="t"><span class="term">${esc(e.title)}</span>${e.end ? `<span class="to">（〜${fmtYear(e.end)}）</span>` : ''}${badges(e)}${ich}</span></li>`;
 }
 
+/**
+ * 一問一答の問題の年（一覧の行に出す短い形）。文に世紀だけある問題は「12世紀」、
+ * 文に年が書いていない問題で、アプリのデータから決めた年でも推測なら、年の下に小さく「推測」
+ */
+export function ichYearHtml(it) {
+  const l = yearLabel(it);
+  return l.short ? `${esc(l.short)}${l.guess ? '<small class="yg" title="推測の年（文に年が書いていない問題）">推測</small>' : ''}` : '';
+}
+
+/** 問題のシートの年（年は太字、何から決めたか・推測かは、そのあとに細い字で） */
+function yearRow(it) {
+  const l = yearLabel(it).long, k = l.indexOf('（');
+  return k > 0 ? `${esc(l.slice(0, k))}<span class="ich-yr-why">${esc(l.slice(k))}</span>` : esc(l);
+}
+
 /** 一問一答の問題を、年表の出来事の行として出す */
 function ichRow(it, y, w) {
   const d = Math.abs(it.y - y), now = d === 0;
   const op = now ? 1 : Math.max(0.55, 1 - d / ((w || 1) * 2.4));
-  return `<li class="ev ich${now ? ' now' : ''}" data-ich="${esc(it.id)}" style="opacity:${op.toFixed(2)}" tabindex="0"><span class="y">${fmtYear(it.y)}${it.yq < 3 ? '<small title="ごろ（文中の世紀から）">頃</small>' : ''}</span><span class="t"><span class="term">${esc(it.title)}</span><span class="badge b-ich" title="読み込んだ一問一答の問題">一問一答</span></span></li>`;
+  return `<li class="ev ich${now ? ' now' : ''}" data-ich="${esc(it.id)}" style="opacity:${op.toFixed(2)}" tabindex="0"><span class="y">${ichYearHtml(it)}</span><span class="t"><span class="term">${esc(it.title)}</span><span class="badge b-ich" title="読み込んだ一問一答の問題">一問一答</span></span></li>`;
 }
 
 /** 一問一答の問題の詳細（答えを太字で入れた文） */
@@ -108,7 +122,7 @@ export function openIchimon(app, it) {
     <p class="ich-full">${sentence}</p>
     ${notes ? `<ul class="ich-notes">${notes}</ul>` : ''}
     <dl class="kv">
-      <dt>年</dt><dd class="yr">${it.y != null ? `${yearText(it.y)}${it.yq === 3 ? '' : it.yq === 2 ? 'ごろ（文中の世紀から）' : 'ごろ（前後の問題からの推定）'}` : '—'}</dd>
+      <dt>年</dt><dd class="yr ich-yr">${yearRow(it)}</dd>
       <dt>出典</dt><dd>${db.ichimon?.chapters.find(c => c.n === it.ch) ? `第${it.ch}章 ${esc(db.ichimon.chapters.find(c => c.n === it.ch).title)}・` : ''}${esc(it.sec)}${it.audio ? `<br><span class="small muted">音声 ${esc(it.audio)} ・ ${clock(it.t)}ごろ</span>` : ''}${book ? `<br><span class="small muted">${book}</span>` : ''}</dd>
     </dl>
     ${inRange ? yokoPanel(app, it.y, 5, it.regions) : ''}
@@ -165,45 +179,9 @@ export function closeSheet() {
   document.removeEventListener('keydown', escClose);
 }
 
-/** 出来事の詳細 */
+/** 出来事の詳細（人物・王朝と同じページ。一問一答の語から開いたときと同じ形。views/terms.js の openTerm） */
 export function openEvent(app, e) {
-  const db = app.db;
-  const regs = e.regions.map(r => db.regionById(r)?.name || r).join('・');
-  const when = e.end ? `${yearText(e.year)}〜${yearText(e.end)}` : `${yearText(e.year)}${e.month ? `${e.month}月` : ''}`;
-  const ichs = ichimonLinks(db)?.byEvent.get(e.key) || [];
-  const html = `
-    <div class="muted small">${esc(regs)} ・ ${'★'.repeat(e.importance)}</div>
-    <h2>${esc(e.title)}${badges(e)}</h2>
-    ${e.image ? '<figure class="qimg" data-fill-img></figure>' : ''}
-    <dl class="kv">
-      <dt>年</dt><dd class="yr">${esc(when)}</dd>
-      ${e.desc ? `<dt>概要</dt><dd>${esc(e.desc)}<span class="small muted">（${e.descVerified ? '確認済み' : '概要は未確認'}）</span></dd>` : ''}
-      ${e.answers.length ? `<dt>別の言い方</dt><dd>${e.answers.map(esc).join('、')}</dd>` : ''}
-      ${e.memo ? `<dt>メモ</dt><dd>${esc(e.memo)}</dd>` : ''}
-      ${ichs.length ? `<dt>一問一答</dt><dd>${ichs.map(it => `<p class="ich-full small">${ichParts(it.text).map(p => (p.s != null ? esc(p.s) : ichWord(it, p.a))).join('')} <button class="btn small" type="button" data-ich-q="${esc(it.id)}">解く</button></p>`).join('')}</dd>` : ''}
-    </dl>
-    ${yokoPanel(app, e.year, 5, e.regions)}
-    <div class="q-actions">
-      <button class="btn primary" type="button" data-act="go">${yearText(e.year)}へ移動</button>
-      <button class="btn" type="button" data-act="quiz">この出来事で練習</button>
-      <button class="btn" type="button" data-act="star">${ICON.star.replace('<svg', '<svg width="16" height="16"')}苦手に追加</button>
-      ${placesOf(e).length ? `<button class="btn" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>` : ''}
-      <a class="btn" href="${ywLink(e.title)}" target="_blank" rel="noopener">世界史の窓で調べる</a>
-      <a class="btn" href="#data/${encodeURIComponent(e.key)}">データ確認で開く</a>
-    </div>`;
-  openSheet(html, sheet => {
-    const fig = sheet.querySelector('[data-fill-img]');
-    if (fig) fillImage(fig, e, { reveal: true });
-    sheet.addEventListener('click', ev => {
-      const act = ev.target.closest('[data-act]')?.dataset.act;
-      if (act === 'go') { closeSheet(); app.setYear(e.year); if (!location.hash.startsWith('#timeline') && !location.hash.startsWith('#map')) location.hash = '#timeline'; }
-      if (act === 'quiz') { closeSheet(); app.startQuizForEvent(e); }
-      if (act === 'map') { closeSheet(); app.showOnMap(`event:${e.id}`, e.year); }
-      const iq = ev.target.closest('[data-ich-q]');
-      if (iq) { const it = db.ichimon?.byId.get(iq.dataset.ichQ); if (it) { closeSheet(); app.startQuizForIchimon(it); } }
-      if (act === 'star') { app.starEvent(e); }
-    });
-  });
+  openTerm(app, e.key);
 }
 
 /** 王朝・国家の詳細 */
