@@ -106,6 +106,52 @@ test('勢力図：雲南は南詔（738〜902年）・大理（937〜1253年）�
   assert.equal(at(1300), 'yuan');
 });
 
+test('勢力図：南アジアの王朝の移り変わり（地図帳と見比べた要所）', () => {
+  const at = (y, z) => db.ownersAt(y).get(z);
+  const p = (y, z) => at(y, z)?.p;
+  // 古代：マウリヤ朝の末期は周辺が離れ、サータヴァーハナ朝は前1世紀から
+  assert.equal(p(-250, 'karnataka'), 'maurya');
+  assert.equal(at(-200, 'karnataka')?.st, 'c');
+  assert.equal(p(-150, 'maharashtra'), undefined);
+  assert.equal(p(-50, 'maharashtra'), 'satavahana');
+  assert.equal(p(200, 'hindustan'), 'kushan');
+  assert.equal(p(260, 'hindustan'), undefined, 'クシャーナ朝は3世紀にガンジス川流域を失う');
+  assert.equal(p(640, 'hindustan'), 'vardhana');
+  // 1000年ごろ：ラージプートの諸王朝とデカンの後期チャールキヤ朝
+  assert.equal(p(1000, 'malwa'), 'paramara');
+  assert.equal(p(1000, 'gujarat'), 'solanki');
+  assert.equal(p(1000, 'maharashtra'), 'chalukya-k');
+  assert.equal(p(1000, 'nwfp'), 'shahi');
+  assert.equal(p(1050, 'nwfp'), 'ghaznavid');
+  // 1200年ごろ：デカン・南インドの諸王朝とベンガルのセーナ朝
+  assert.equal(p(1200, 'bengal-w'), 'sena');
+  assert.equal(p(1200, 'maharashtra'), 'yadava');
+  assert.equal(p(1200, 'telangana'), 'kakatiya');
+  assert.equal(p(1200, 'karnataka'), 'hoysala');
+  assert.equal(p(1150, 'kerala'), 'kerala-k', 'チョーラ朝はケーララを長くは治めていない');
+  assert.equal(p(1260, 'tamil'), 'pandya');
+  // デリー=スルタン朝の南進と、その後の地方の王国
+  assert.deepEqual(at(1300, 'maharashtra'), { p: 'khalji', st: 'v' });
+  assert.equal(p(1330, 'telangana'), 'tughlaq');
+  assert.equal(p(1340, 'tamil'), 'madurai-s');
+  assert.equal(p(1400, 'rajputana'), 'rajput');
+  assert.equal(p(1450, 'malwa'), 'malwa-s');
+  assert.equal(p(1450, 'bihar'), 'sharqi');
+  assert.equal(db.nameAt(db.polityById.get(p(1400, 'ceylon')), 1400), 'シンハラ王国', '1400年ごろの都はポロンナルワではない');
+  assert.equal(p(1500, 'ceylon'), 'sinhala');
+  // ムガル帝国のビハール・ベンガル征服は1576年
+  assert.equal(p(1560, 'bihar'), 'bengal-s');
+  assert.equal(p(1580, 'bihar'), 'mughal');
+  assert.equal(p(1650, 'karnataka'), 'deccan');
+  // 18世紀：マラーター・マイソール・シク教徒
+  assert.equal(p(1740, 'maharashtra'), 'maratha');
+  assert.equal(p(1760, 'rajputana'), 'rajput');
+  assert.equal(p(1780, 'karnataka'), 'mysore');
+  assert.equal(p(1780, 'punjab-e'), 'sikh-misl');
+  assert.equal(p(1850, 'baluchistan'), undefined);
+  assert.deepEqual(at(1900, 'baluchistan'), { p: 'britain', st: 'v' });
+});
+
 test('概要：すべての出来事・王朝・人物に概要と「確認済み」の印がある', () => {
   for (const x of [...db.events, ...db.polities, ...db.rulers]) {
     assert.ok(typeof x.desc === 'string' && x.desc.length > 0, `${x.key} に概要がない`);

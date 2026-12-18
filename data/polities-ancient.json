@@ -975,6 +975,7 @@
       { "year": -305, "add": ["nwfp", "afg-kabul", "afg-kandahar", "baluchistan"], "note": "セレウコス朝からアフガニスタン東部を得る" },
       { "year": -290, "add": ["rajputana", "gujarat", "malwa", "maharashtra", "gondwana", "telangana", "karnataka"], "note": "デカン高原に広がる" },
       { "year": -261, "add": ["andhra"], "note": "アショーカ王がカリンガを征服" },
+      { "year": -232, "contested": ["maharashtra", "telangana", "andhra", "karnataka", "gujarat"], "note": "アショーカ王の死後、周辺の地域が離れていく", "uncertain": true },
       { "year": -200, "remove": ["nwfp", "afg-kabul", "afg-kandahar", "baluchistan", "punjab", "sindh"], "note": "北西部を失う" }
     ],
     "desc": "チャンドラグプタが建てた、インド最初の統一王朝。アショーカ王はカリンガ征服ののち仏教に帰依し、ダルマ（法）による政治を行った。",
@@ -1005,16 +1006,16 @@
     "name": "サータヴァーハナ朝",
     "aliases": ["アーンドラ朝"],
     "region": "sa",
-    "start": -230,
+    "start": -100,
     "end": 220,
     "color": "#B0C0A0",
     "territory": [
-      { "year": -230, "add": ["maharashtra", "telangana", "andhra"], "note": "デカン高原の王朝" }
+      { "year": -100, "add": ["maharashtra", "telangana", "andhra"], "note": "デカン高原に興る（前1世紀ごろ）" }
     ],
     "desc": "デカン高原を中心とした王朝。ローマとの季節風（ヒッパロスの風）を利用した交易で栄えた。",
     "importance": 2,
-    "uncertain": false,
-    "memo": "",
+    "uncertain": true,
+    "memo": "はじまりを前3世紀とする説もある。教科書・地図帳（Schwartzberg）は前1世紀ごろ",
     "descVerified": false
   },
   {
@@ -1062,6 +1063,7 @@
       { "year": 30, "add": ["afg-balkh", "tajik"], "note": "クジュラ=カドフィセスが大月氏の諸侯を統一" },
       { "year": 60, "add": ["afg-kabul", "nwfp", "punjab", "kashmir"], "note": "ガンダーラに進出" },
       { "year": 127, "add": ["punjab-e", "hindustan", "sindh", "transoxiana"], "note": "カニシカ王のとき最大となる（都プルシャプラ）" },
+      { "year": 230, "remove": ["hindustan", "punjab-e"], "note": "ガンジス川流域を失う", "uncertain": true },
       { "year": 241, "remove": ["afg-balkh", "tajik", "afg-kabul", "transoxiana"], "note": "ササン朝に西部を奪われる" }
     ],
     "desc": "イラン系の人々がバクトリアからインド北西部に建てた王朝。カニシカ王のときに栄え、ガンダーラ美術が生まれ、大乗仏教が広まった。",

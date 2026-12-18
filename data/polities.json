@@ -541,6 +541,7 @@
     "territory": [
       { "year": 1370, "add": ["transoxiana", "fergana"], "note": "ティムールがサマルカンドで自立" },
       { "year": 1381, "add": ["khorasan", "afg-herat", "afg-balkh", "turkmen", "khwarazm"] },
+      { "year": 1383, "add": ["afg-kabul", "afg-kandahar"], "note": "カーブル・カンダハールを従える", "uncertain": true },
       { "year": 1387, "add": ["iran-n", "iran-c", "iran-s", "iran-w", "iran-nw", "azerbaijan"] },
       { "year": 1393, "add": ["iraq-c", "iraq-s", "iraq-n"], "note": "バグダードを占領" },
       { "year": 1405, "remove": ["iraq-c", "iraq-s", "iraq-n", "azerbaijan", "iran-nw"], "note": "ティムールが死去" },
@@ -1271,8 +1272,8 @@
       { "year": 1649, "remove": ["afg-kandahar"] },
       { "year": 1686, "add": ["karnataka"], "note": "ビジャープル王国を併合" },
       { "year": 1687, "add": ["telangana", "andhra"], "note": "ゴールコンダ王国を併合" },
-      { "year": 1707, "vassal": ["bengal-w", "bengal-e", "bihar", "orissa", "gujarat", "malwa", "maharashtra", "karnataka", "telangana", "andhra"], "note": "アウラングゼーブの死後、地方の太守が自立していく", "uncertain": true },
-      { "year": 1739, "remove": ["afg-kabul", "nwfp", "sindh"], "note": "ナーディル=シャーの侵入（デリー略奪）" },
+      { "year": 1707, "vassal": ["bengal-w", "bengal-e", "bihar", "orissa", "gujarat", "malwa", "telangana", "andhra"], "note": "アウラングゼーブの死後、地方の太守が自立していく", "uncertain": true },
+      { "year": 1739, "remove": ["afg-kabul", "nwfp", "sindh", "baluchistan"], "note": "ナーディル=シャーの侵入（デリー略奪）" },
       { "year": 1761, "contested": ["hindustan"], "note": "第3次パーニーパットの戦い（アフガンとマラーターの戦い）" }
     ],
     "desc": "ティムールの子孫バーブルが建てた。アクバルが支配を固め、アウラングゼーブの時代に最大領土。18世紀に地方勢力が自立し、インド大反乱の後に滅んだ。",
@@ -1306,9 +1307,10 @@
     "color": "#B6A0D8",
     "territory": [
       { "year": 1336, "add": ["karnataka"], "note": "ハリハラとブッカが建国" },
-      { "year": 1378, "add": ["tamil"], "contested": ["andhra", "kerala"], "note": "マドゥライ=スルタン国を滅ぼす" },
-      { "year": 1500, "add": ["karnataka", "tamil", "andhra"] },
-      { "year": 1565, "contested": ["karnataka", "tamil", "andhra"], "note": "ターリコータの戦いで大敗" }
+      { "year": 1378, "add": ["tamil"], "contested": ["andhra"], "note": "マドゥライ=スルタン国を滅ぼす" },
+      { "year": 1500, "add": ["karnataka", "tamil"] },
+      { "year": 1513, "add": ["andhra"], "contested": ["kerala"], "note": "クリシュナデーヴァラーヤのとき最盛期" },
+      { "year": 1565, "contested": ["karnataka", "tamil", "andhra"], "remove": ["kerala"], "note": "ターリコータの戦いで大敗" }
     ],
     "desc": "南インドのヒンドゥー教国。ターリコータの戦いでデカンのムスリム諸国に大敗し、衰えた。",
     "importance": 2,
@@ -1328,7 +1330,8 @@
       { "year": 1500, "add": ["goa"] },
       { "year": 1500, "add": ["maharashtra", "telangana"] },
       { "year": 1565, "contested": ["karnataka"], "note": "ターリコータの戦いに勝つ" },
-      { "year": 1647, "add": ["andhra"], "note": "ゴールコンダ王国がアーンドラを支配" }
+      { "year": 1579, "add": ["andhra"], "note": "ゴールコンダ王国が東海岸に広がる" },
+      { "year": 1636, "add": ["karnataka"], "note": "ビジャープル王国が南へ広がる" }
     ],
     "desc": "バフマン朝から分かれたビジャープル・ゴールコンダ・アフマドナガルなど。",
     "importance": 1,
@@ -1384,9 +1387,11 @@
     "region": "sa",
     "start": 1610,
     "end": 1947,
-    "color": "#D1C08A",
+    "color": "#6A9AC0",
     "territory": [
-      { "year": 1610, "add": ["karnataka"], "uncertain": true },
+      { "year": 1610, "contested": ["karnataka"], "note": "ヴィジャヤナガル王国から自立", "uncertain": true },
+      { "year": 1707, "contested": ["karnataka"], "note": "ムガル帝国の衰えで力をのばす" },
+      { "year": 1761, "add": ["karnataka"], "note": "ハイダル=アリーが実権をにぎる" },
       { "year": 1766, "contested": ["kerala"], "note": "ハイダル=アリーがマラバールを征服" }
     ],
     "desc": "ハイダル=アリーとティプー=スルタンがイギリスと4度のマイソール戦争を戦った。1799年に敗れ、イギリスの保護下に置かれた。",
@@ -1414,6 +1419,26 @@
     "descVerified": false
   },
   {
+    "id": "sikh-misl",
+    "name": "シク教徒の諸勢力",
+    "aliases": ["ミスル"],
+    "region": "sa",
+    "start": 1765,
+    "end": 1809,
+    "color": "#5BAF9F",
+    "minor": true,
+    "territory": [
+      { "year": 1765, "add": ["punjab", "punjab-e"], "note": "アフガン勢力を追い、パンジャーブを分けて治める" }
+    ],
+    "desc": "18世紀後半、パンジャーブ地方でアフガン勢力を追い払ったシク教徒の軍事集団（ミスル）。ランジット=シングが統一してシク王国を建てた。東部の諸侯は1809年にイギリスの保護下に入った。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "年は目安",
+    "descVerified": false
+  },
+  {
     "id": "afghanistan",
     "name": "アフガニスタン",
     "region": "sa",
@@ -1428,6 +1453,7 @@
     "territory": [
       { "year": 1747, "add": ["afg-kabul", "afg-kandahar", "afg-herat", "afg-balkh", "nwfp", "baluchistan"], "vassal": ["sindh"], "note": "アフマド=シャーが建国" },
       { "year": 1752, "add": ["punjab", "kashmir"], "note": "パンジャーブ・カシミールを奪う" },
+      { "year": 1758, "remove": ["baluchistan"], "note": "カラートのハン国が自立", "uncertain": true },
       { "year": 1799, "remove": ["punjab"] },
       { "year": 1819, "remove": ["kashmir"] },
       { "year": 1834, "remove": ["nwfp"] },
@@ -1467,7 +1493,7 @@
     "end": 1815,
     "minor": true,
     "territory": [
-      { "year": 1500, "add": ["ceylon"] }
+      { "year": 1594, "add": ["ceylon"], "note": "内陸の山地で自立を守る" }
     ],
     "importance": 1,
     "uncertain": true,
@@ -2714,7 +2740,7 @@
       { "year": 1815, "colony": ["ceylon", "guyana"] },
       { "year": 1816, "colony": ["gambia"], "note": "ガンビア川河口にバサースト（バンジュール）を建設" },
       { "year": 1818, "vassal": ["gujarat"], "contested": ["oregon"], "note": "グジャラートの諸侯を保護下に／オレゴン地方をアメリカと共同で占有" },
-      { "year": 1818, "vassal": ["rajputana"], "colony": ["maharashtra", "malwa", "gondwana"], "note": "マラーター戦争に勝つ" },
+      { "year": 1818, "vassal": ["rajputana", "malwa", "gondwana"], "colony": ["maharashtra"], "note": "マラーター戦争に勝つ" },
       { "year": 1819, "colony": ["singapore"], "note": "シンガポール" },
       { "year": 1820, "vassal": ["uae"], "note": "休戦協定（トルーシャル=オマーン）" },
       { "year": 1821, "contested": ["bc"], "note": "ハドソン湾会社が太平洋岸に進出" },
@@ -2730,6 +2756,7 @@
       { "year": 1849, "colony": ["punjab-e"] },
       { "year": 1849, "vassal": ["kashmir"], "colony": ["punjab", "nwfp"], "note": "シク戦争" },
       { "year": 1852, "colony": ["burma-l"], "note": "第2次ビルマ戦争" },
+      { "year": 1853, "colony": ["gondwana"], "note": "ナーグプル王国を併合" },
       { "year": 1856, "colony": ["hindustan"], "note": "アワドを併合" },
       { "year": 1857, "colony": ["x-ioa"] },
       { "year": 1858, "colony": ["andaman", "bc"], "note": "アンダマン諸島に流刑地／ブリティッシュ・コロンビア植民地" },
@@ -2741,6 +2768,7 @@
       { "year": 1871, "remove": ["bc"] },
       { "year": 1874, "colony": ["x-fji"] },
       { "year": 1874, "vassal": ["malaya"], "colony": ["gold-coast"], "note": "黄金海岸・マレー半島" },
+      { "year": 1876, "vassal": ["baluchistan"], "note": "カラートのハン国を保護下に置く" },
       { "year": 1878, "vassal": ["cyprus"], "note": "キプロスを統治" },
       { "year": 1882, "vassal": ["egypt"], "note": "エジプトを占領" },
       { "year": 1884, "colony": ["somaliland"], "note": "ソマリランド" },
@@ -6513,19 +6541,19 @@
     "id": "kerala-k",
     "name": "ケーララの諸王国",
     "region": "sa",
-    "start": 1647,
+    "start": 1100,
     "end": 1949,
     "color": "#5DAF6E",
     "minor": true,
     "territory": [
-      { "year": 1647, "add": ["kerala"], "note": "トラヴァンコール・コーチン・カリカットなど" }
+      { "year": 1100, "add": ["kerala"], "note": "カリカット・コーチン・トラヴァンコールなど" }
     ],
-    "desc": "インド南西部のマラバール海岸（ケーララ）の王国（トラヴァンコール・コーチン・カリカットなど）。香辛料の貿易で栄え、イギリスの保護下に入った。",
+    "desc": "インド南西部のマラバール海岸（ケーララ）の王国（カリカット・コーチン・トラヴァンコールなど）。香辛料の貿易で栄え、1498年にヴァスコ=ダ=ガマがカリカットに来た。のちイギリスの保護下に入った。",
     "hideInCards": true,
     "noQuiz": true,
     "importance": 1,
-    "uncertain": false,
-    "memo": "",
+    "uncertain": true,
+    "memo": "はじまりの年は目安（チョーラ朝の支配がゆるんだころ）",
     "descVerified": false
   },
   {

@@ -748,12 +748,39 @@
     "color": "#B5AA86",
     "territory": [
       { "year": 450, "add": ["afg-balkh", "tajik", "transoxiana"], "note": "バクトリアに進出" },
-      { "year": 500, "add": ["transoxiana", "afg-balkh", "afg-kabul", "tajik"], "contested": ["afg-herat", "nwfp", "punjab", "fergana"], "note": "最大の領域" }
+      { "year": 500, "add": ["transoxiana", "afg-balkh", "afg-kabul", "tajik"], "contested": ["afg-herat", "nwfp", "punjab", "fergana"], "note": "最大の領域" },
+      { "year": 510, "contested": ["kashmir", "punjab-e", "malwa"], "note": "トラマーナ・ミヒラクラが北インドに侵入" },
+      { "year": 530, "remove": ["punjab-e", "malwa"], "note": "インドの諸王に敗れて退く", "uncertain": true }
     ],
     "desc": "中央アジアの遊牧民の国。ササン朝やグプタ朝をおびやかしたが、ササン朝と突厥にはさみ撃ちされて滅んだ。",
     "importance": 2,
     "uncertain": true,
     "memo": "滅亡は563〜567年ごろ",
+    "descVerified": false
+  },
+  {
+    "id": "shahi",
+    "name": "シャーヒー朝",
+    "aliases": ["ヒンドゥー=シャーヒー朝", "カーブル=シャーヒー朝"],
+    "region": "sa",
+    "start": 665,
+    "end": 1026,
+    "names": [
+      [665, "トルコ=シャーヒー朝"],
+      [822, "ヒンドゥー=シャーヒー朝"]
+    ],
+    "color": "#C77D6A",
+    "minor": true,
+    "territory": [
+      { "year": 665, "add": ["afg-kabul", "nwfp"], "note": "カーブルとガンダーラを治める" },
+      { "year": 900, "add": ["punjab"], "note": "パンジャーブに広がる", "uncertain": true }
+    ],
+    "desc": "アフガニスタン東部からインド北西部を治めた王朝。7世紀からのトルコ系の王家ののち、9世紀にヒンドゥー教徒の王家が継いだ。ガズナ朝のマフムードに敗れて滅んだ。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "年は目安",
     "descVerified": false
   },
   {
@@ -1374,7 +1401,8 @@
     "end": 647,
     "color": "#CF9A6A",
     "territory": [
-      { "year": 606, "add": ["hindustan", "punjab-e"], "contested": ["bihar", "bengal-w", "malwa"], "note": "ハルシャが即位" }
+      { "year": 606, "add": ["hindustan", "punjab-e"], "contested": ["bihar", "bengal-w", "malwa"], "note": "ハルシャが即位" },
+      { "year": 643, "contested": ["orissa"], "note": "オリッサ方面に遠征" }
     ],
     "desc": "ハルシャ=ヴァルダナが北インドに建てた王朝。唐の玄奘が訪れ、ナーランダー僧院が栄えた。王の死後すぐに分裂した。",
     "importance": 3,
@@ -1399,6 +1427,25 @@
     "memo": "",
     "descVerified": false,
     "color": "#8A5AA8"
+  },
+  {
+    "id": "e-chalukya",
+    "name": "東チャールキヤ朝",
+    "region": "sa",
+    "start": 624,
+    "end": 1070,
+    "color": "#5FA7A0",
+    "minor": true,
+    "territory": [
+      { "year": 624, "add": ["andhra"], "note": "ヴェンギ（アーンドラ東海岸）を都とする" }
+    ],
+    "desc": "チャールキヤ朝の王族がインド東海岸のヴェンギに建てた分家の王朝。のちチョーラ朝と結び、11世紀後半にチョーラ朝の王家と一つになった。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "終わりの年は目安",
+    "descVerified": false
   },
   {
     "id": "pallava",
@@ -1435,6 +1482,26 @@
     "descVerified": false
   },
   {
+    "id": "sena",
+    "name": "セーナ朝",
+    "region": "sa",
+    "start": 1097,
+    "end": 1245,
+    "color": "#5FAE8E",
+    "minor": true,
+    "territory": [
+      { "year": 1160, "add": ["bengal-w", "bengal-e"], "note": "パーラ朝に代わってベンガルを治める" },
+      { "year": 1204, "remove": ["bengal-w"], "note": "ゴール朝の武将に都を奪われ、東ベンガルに退く" }
+    ],
+    "desc": "ベンガル地方の王朝。パーラ朝に代わってベンガルを治め、ヒンドゥー教を保護した。1204年ごろゴール朝の武将に都を奪われ、東ベンガルに退いた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "終わりの年は諸説ある（1230年ごろとも）",
+    "descVerified": false
+  },
+  {
     "id": "pratihara",
     "name": "プラティーハーラ朝",
     "region": "sa",
@@ -1443,7 +1510,8 @@
     "minor": true,
     "territory": [
       { "year": 730, "add": ["rajputana", "malwa"], "contested": ["gujarat"] },
-      { "year": 816, "add": ["hindustan"], "note": "カナウジを都とする" }
+      { "year": 816, "add": ["hindustan"], "note": "カナウジを都とする" },
+      { "year": 950, "remove": ["malwa", "rajputana", "gujarat"], "note": "各地のラージプートの王が自立し、カナウジの周辺だけになる", "uncertain": true }
     ],
     "desc": "ラージプート系の王朝。カナウジを都として北インドを支配し、イスラーム勢力の侵入を防いだ。",
     "importance": 2,
@@ -1451,6 +1519,49 @@
     "memo": "成立・滅亡の年は諸説ある",
     "descVerified": false,
     "color": "#E9B44C"
+  },
+  {
+    "id": "paramara",
+    "name": "パラマーラ朝",
+    "region": "sa",
+    "start": 950,
+    "end": 1305,
+    "color": "#D4778F",
+    "minor": true,
+    "territory": [
+      { "year": 950, "add": ["malwa"], "note": "プラティーハーラ朝から自立" }
+    ],
+    "desc": "インド中部のマールワー地方のラージプートの王朝。11世紀のボージャ王のとき栄え、学芸を保護した。1305年にハルジー朝に滅ぼされた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "自立の年は目安（10世紀半ば）",
+    "descVerified": false
+  },
+  {
+    "id": "solanki",
+    "name": "ソーランキー朝",
+    "aliases": ["チャウルキヤ朝"],
+    "region": "sa",
+    "start": 942,
+    "end": 1304,
+    "names": [
+      [942, "ソーランキー朝"],
+      [1244, "ヴァーゲーラ朝"]
+    ],
+    "color": "#4FB3A0",
+    "minor": true,
+    "territory": [
+      { "year": 942, "add": ["gujarat"], "note": "グジャラートのラージプートの王朝" }
+    ],
+    "desc": "インド西部のグジャラート地方のラージプートの王朝（チャウルキヤ朝）。1026年にガズナ朝のマフムードにソームナート寺院を略奪された。13世紀半ばにヴァーゲーラ朝が継ぎ、ハルジー朝に滅ぼされた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "",
+    "descVerified": false
   },
   {
     "id": "rashtrakuta",
@@ -1470,6 +1581,45 @@
     "color": "#8A5AA8"
   },
   {
+    "id": "chalukya-k",
+    "name": "後期チャールキヤ朝",
+    "region": "sa",
+    "start": 973,
+    "end": 1189,
+    "color": "#9A6FB8",
+    "minor": true,
+    "territory": [
+      { "year": 973, "add": ["maharashtra", "karnataka", "telangana"], "note": "ラーシュトラクータ朝を倒す（都カリヤーニ）" },
+      { "year": 1118, "contested": ["andhra"], "note": "ヴェンギをチョーラ朝から奪う" }
+    ],
+    "desc": "デカン高原西部の王朝。ラーシュトラクータ朝を倒してカリヤーニを都とし、南のチョーラ朝と争った。12世紀末に衰え、ヤーダヴァ朝・カーカティーヤ朝・ホイサラ朝などに分かれた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "gahadavala",
+    "name": "ガーハダヴァーラ朝",
+    "region": "sa",
+    "start": 1090,
+    "end": 1194,
+    "color": "#D9B65A",
+    "minor": true,
+    "territory": [
+      { "year": 1090, "add": ["hindustan"], "note": "カナウジ・ヴァーラーナシーを治める" }
+    ],
+    "desc": "北インドのカナウジとヴァーラーナシーを治めたラージプートの王朝。1194年にゴール朝のムハンマドに敗れて衰えた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "年は目安",
+    "descVerified": false
+  },
+  {
     "id": "chola",
     "name": "チョーラ朝",
     "region": "sa",
@@ -1478,9 +1628,12 @@
     "color": "#C88F6B",
     "territory": [
       { "year": 846, "add": ["tamil"] },
-      { "year": 985, "add": ["kerala", "andhra"], "contested": ["karnataka"], "note": "ラージャラージャ1世の時代" },
+      { "year": 985, "add": ["kerala"], "vassal": ["andhra"], "contested": ["karnataka"], "note": "ラージャラージャ1世の時代" },
+      { "year": 993, "contested": ["ceylon"], "note": "スリランカ北部を攻める" },
       { "year": 1017, "add": ["ceylon"], "note": "スリランカを征服" },
-      { "year": 1070, "remove": ["ceylon"] }
+      { "year": 1070, "remove": ["ceylon"] },
+      { "year": 1116, "remove": ["karnataka"], "note": "ホイサラ朝にカルナータカ南部を奪われる" },
+      { "year": 1118, "remove": ["andhra"], "note": "ヴェンギを後期チャールキヤ朝に奪われる" }
     ],
     "desc": "南インドのタミル人の王朝。10〜11世紀に最盛期をむかえてスリランカを征服し、東南アジアのシュリーヴィジャヤにも遠征した。",
     "importance": 3,
@@ -1496,6 +1649,7 @@
     "end": 1345,
     "minor": true,
     "territory": [
+      { "year": 1251, "add": ["tamil"], "note": "ジャターヴァルマン=スンダラ=パーンディヤのとき南インドの強国になる" },
       { "year": 1279, "add": ["tamil"], "note": "チョーラ朝を滅ぼす" }
     ],
     "desc": "南インドの王朝。チョーラ朝ののちタミル地方を支配した。",
@@ -1504,6 +1658,83 @@
     "memo": "",
     "descVerified": false,
     "color": "#9DB83A"
+  },
+  {
+    "id": "kakatiya",
+    "name": "カーカティーヤ朝",
+    "region": "sa",
+    "start": 1163,
+    "end": 1323,
+    "color": "#5B8FD0",
+    "minor": true,
+    "territory": [
+      { "year": 1163, "add": ["telangana"], "note": "後期チャールキヤ朝から自立（都ワランガル）" },
+      { "year": 1199, "add": ["andhra"], "note": "東海岸に広がる" }
+    ],
+    "desc": "デカン高原東部の王朝。ワランガルを都とし、インド東海岸まで広げた。1323年にトゥグルク朝に滅ぼされた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "yadava",
+    "name": "ヤーダヴァ朝",
+    "region": "sa",
+    "start": 1187,
+    "end": 1317,
+    "color": "#B07CC6",
+    "minor": true,
+    "territory": [
+      { "year": 1187, "add": ["maharashtra"], "note": "後期チャールキヤ朝から自立（都デーヴァギリ）" }
+    ],
+    "desc": "デカン高原西部の王朝。デーヴァギリを都とした。14世紀初めにハルジー朝に従わされ、1317年ごろ滅ぼされた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "hoysala",
+    "name": "ホイサラ朝",
+    "region": "sa",
+    "start": 1026,
+    "end": 1343,
+    "color": "#C8609A",
+    "minor": true,
+    "territory": [
+      { "year": 1190, "add": ["karnataka"], "note": "後期チャールキヤ朝の滅亡後、南インド西部の強国になる" }
+    ],
+    "desc": "南インド西部（カルナータカ南部）の王朝。ドーラサムドラを都とし、細かな彫刻の寺院を残した。14世紀にデリー=スルタン朝の遠征で衰え、1343年ごろ滅んだ。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "年は目安",
+    "descVerified": false
+  },
+  {
+    "id": "madurai-s",
+    "name": "マドゥライ=スルタン国",
+    "region": "sa",
+    "start": 1335,
+    "end": 1378,
+    "color": "#E0A040",
+    "minor": true,
+    "territory": [
+      { "year": 1335, "add": ["tamil"], "note": "トゥグルク朝の総督が自立" }
+    ],
+    "desc": "南インドのマドゥライにあったイスラーム王国。トゥグルク朝の総督が自立して建て、1378年ごろヴィジャヤナガル王国に滅ぼされた。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
+    "uncertain": true,
+    "memo": "年は目安",
+    "descVerified": false
   },
   {
     "id": "ghaznavid",
@@ -1515,6 +1746,7 @@
     "territory": [
       { "year": 977, "add": ["afg-kabul", "afg-kandahar"] },
       { "year": 999, "add": ["khorasan", "afg-herat", "afg-balkh", "sistan"], "note": "サーマーン朝からホラーサーンを奪う" },
+      { "year": 1001, "add": ["nwfp"], "note": "ペシャワールでシャーヒー朝を破る" },
       { "year": 1010, "add": ["punjab"], "contested": ["sindh"], "note": "マフムードのインド侵入" },
       { "year": 1040, "remove": ["khorasan", "afg-herat", "afg-balkh"], "note": "ダンダーナカーンの戦いでセルジューク朝に敗れる" },
       { "year": 1151, "remove": ["afg-kabul", "afg-kandahar", "sistan"], "note": "ゴール朝にガズナを焼かれる" }
@@ -1534,8 +1766,9 @@
     "color": "#A9BF8C",
     "territory": [
       { "year": 1150, "add": ["afg-herat", "afg-kabul", "afg-kandahar", "sistan"], "note": "ガズナ朝を破る" },
+      { "year": 1179, "add": ["nwfp"], "note": "ペシャワールを奪う" },
       { "year": 1186, "add": ["punjab"], "note": "ラホールを奪いガズナ朝を滅ぼす" },
-      { "year": 1192, "add": ["hindustan", "punjab-e"], "note": "タラーインの戦い" },
+      { "year": 1192, "add": ["hindustan", "punjab-e"], "contested": ["rajputana"], "note": "タラーインの戦い" },
       { "year": 1202, "add": ["bihar"], "contested": ["bengal-w"] }
     ],
     "desc": "アフガニスタンのイラン系イスラーム王朝。ガズナ朝を倒し、北インドに進出した。",
@@ -1571,9 +1804,12 @@
     "color": "#C88E5E",
     "territory": [
       { "year": 1290, "add": ["hindustan", "punjab-e", "punjab", "bihar", "bengal-w"] },
+      { "year": 1296, "vassal": ["maharashtra"], "note": "デーヴァギリのヤーダヴァ朝を従える" },
       { "year": 1298, "add": ["gujarat"] },
       { "year": 1305, "add": ["malwa"], "contested": ["rajputana"] },
-      { "year": 1310, "contested": ["maharashtra", "telangana", "karnataka", "tamil"], "note": "南インドへの遠征" }
+      { "year": 1310, "vassal": ["telangana", "karnataka"], "contested": ["tamil"], "note": "南インドへの遠征（マリク=カーフール）" },
+      { "year": 1316, "remove": ["karnataka", "tamil"], "note": "アラー=ウッディーンの死後、南の国々が離れる", "uncertain": true },
+      { "year": 1318, "add": ["maharashtra"], "note": "デーヴァギリを併合" }
     ],
     "desc": "デリー=スルタン朝の第2の王朝。アラー=ウッディーン=ハルジーがモンゴルの侵入を防ぎ、南インドまで遠征した。",
     "importance": 3,
@@ -1590,11 +1826,15 @@
     "end": 1414,
     "color": "#C38A60",
     "territory": [
-      { "year": 1320, "add": ["hindustan", "punjab-e", "punjab", "bihar", "bengal-w", "gujarat", "malwa"], "contested": ["maharashtra", "telangana", "rajputana"] },
-      { "year": 1336, "remove": ["karnataka"], "note": "ヴィジャヤナガル王国が自立" },
+      { "year": 1320, "add": ["hindustan", "punjab-e", "punjab", "bihar", "bengal-w", "gujarat", "malwa", "maharashtra"], "contested": ["telangana", "rajputana"] },
+      { "year": 1323, "add": ["telangana"], "contested": ["andhra", "tamil"], "note": "ワランガルを落としカーカティーヤ朝を滅ぼす" },
+      { "year": 1327, "contested": ["karnataka"], "note": "ムハンマド=ビン=トゥグルクのとき最大となる" },
+      { "year": 1335, "remove": ["tamil"], "note": "マドゥライ=スルタン国が自立" },
+      { "year": 1336, "remove": ["karnataka", "andhra"], "note": "ヴィジャヤナガル王国が自立" },
       { "year": 1347, "remove": ["maharashtra", "telangana"], "note": "バフマニー朝が自立" },
+      { "year": 1351, "remove": ["rajputana"], "note": "ムハンマド=ビン=トゥグルクの死後、ラージプートの王たちが自立", "uncertain": true },
       { "year": 1352, "remove": ["bengal-w"], "note": "ベンガルが自立" },
-      { "year": 1392, "remove": ["malwa", "gujarat"], "note": "地方の自立が続く" },
+      { "year": 1392, "contested": ["malwa", "gujarat"], "note": "地方の自立が続く" },
       { "year": 1398, "contested": ["hindustan", "punjab"], "note": "ティムールのデリー攻略" }
     ],
     "desc": "デリー=スルタン朝の第3の王朝。ムハンマド=ビン=トゥグルクの時代に最大となったが、各地の自立で衰え、ティムールのデリー攻略で崩れた。",
@@ -1616,6 +1856,26 @@
     ],
     "desc": "デリー=スルタン朝の第4の王朝。デリー周辺だけを支配した。",
     "importance": 2,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "sharqi",
+    "name": "シャルキー朝",
+    "aliases": ["ジャウンプル=スルタン国"],
+    "region": "sa",
+    "start": 1394,
+    "end": 1479,
+    "color": "#D7A43F",
+    "minor": true,
+    "territory": [
+      { "year": 1394, "add": ["bihar"], "contested": ["hindustan"], "note": "トゥグルク朝の総督がジャウンプルで自立" }
+    ],
+    "desc": "北インドのジャウンプルを都としたイスラーム王朝。トゥグルク朝の衰えの中で自立し、1479年にロディー朝に併合された。",
+    "hideInCards": true,
+    "noQuiz": true,
+    "importance": 1,
     "uncertain": false,
     "memo": "",
     "descVerified": false
@@ -1646,6 +1906,7 @@
     "minor": true,
     "territory": [
       { "year": 1352, "add": ["bengal-w", "bengal-e"] },
+      { "year": 1557, "add": ["bihar"], "note": "スール朝のあと、ベンガルのアフガン系の王がビハールも治める（1564年からカッラーニー朝）" },
       { "year": 1568, "add": ["orissa"], "note": "カッラーニー朝がオリッサを征服" }
     ],
     "desc": "ベンガル地方のイスラーム王朝。この時代にベンガル東部でイスラーム教徒が増えた。",
@@ -1682,6 +1943,7 @@
     "names": [
       [-377, "アヌラーダプラ王国"],
       [1070, "ポロンナルワ王国"],
+      [1232, "シンハラ王国"],
       [1412, "コーッテ王国"]
     ],
     "territory": [
@@ -3797,19 +4059,19 @@
     "id": "kashmir-k",
     "name": "カシミールの王国",
     "region": "sa",
-    "start": 1000,
+    "start": 625,
     "end": 1586,
     "color": "#6E9FD6",
     "minor": true,
     "territory": [
-      { "year": 1000, "add": ["kashmir"], "note": "ローハラ朝、のちシャー=ミール朝（カシミール=スルタン国）" }
+      { "year": 625, "add": ["kashmir"], "note": "カールコータ朝、のちウトパラ朝・ローハラ朝・シャー=ミール朝（カシミール=スルタン国）" }
     ],
-    "desc": "カシミール地方の王国。11世紀のローハラ朝、14世紀からのイスラーム教徒のシャー=ミール朝などが続き、1586年にムガル帝国に併合された。",
+    "desc": "カシミール地方の王国。7世紀からのカールコータ朝・ウトパラ朝、11世紀からのローハラ朝、14世紀からのイスラーム教徒のシャー=ミール朝などが続き、1586年にムガル帝国に併合された。",
     "hideInCards": true,
     "noQuiz": true,
     "importance": 1,
-    "uncertain": false,
-    "memo": "",
+    "uncertain": true,
+    "memo": "はじまりの年は目安",
     "descVerified": false
   },
   {
@@ -3835,19 +4097,20 @@
     "id": "rajput",
     "name": "ラージプート諸国",
     "region": "sa",
-    "start": 1037,
+    "start": 950,
     "end": 1818,
-    "color": "#E5B84C",
+    "color": "#6F95C8",
     "minor": true,
     "territory": [
-      { "year": 1037, "add": ["rajputana"], "note": "ラージプートの諸王国（メーワールなど）" }
+      { "year": 950, "add": ["rajputana"], "note": "ラージプートの諸王国（チャーハマーナ朝・メーワールなど）" },
+      { "year": 1707, "add": ["rajputana"], "note": "ムガル帝国の衰えで自立を強める" }
     ],
-    "desc": "インド北西部のラージャスターン地方にあったラージプートの諸王国（メーワールなど）。ムガル帝国に従い、1818年にイギリスの保護下に入った。",
+    "desc": "10世紀ごろからインド北西部のラージャスターン地方にあったラージプートの諸王国（チャーハマーナ朝・メーワールなど）。ムガル帝国に従い、18世紀にはマラーターに貢ぎ物を納め、1818年にイギリスの保護下に入った。",
     "hideInCards": true,
     "noQuiz": true,
     "importance": 1,
-    "uncertain": false,
-    "memo": "",
+    "uncertain": true,
+    "memo": "はじまりの年は目安",
     "descVerified": false
   },
   {
@@ -3859,7 +4122,8 @@
     "color": "#D97A8A",
     "minor": true,
     "territory": [
-      { "year": 1078, "add": ["orissa"], "note": "東ガンガ朝、のちガジャパティ朝" }
+      { "year": 1078, "add": ["orissa"], "note": "東ガンガ朝、のちガジャパティ朝" },
+      { "year": 1450, "contested": ["andhra"], "note": "ガジャパティ朝が南へ広がる" }
     ],
     "desc": "インド東部のオリッサ地方の王国（東ガンガ朝・ガジャパティ朝）。コナーラクの太陽寺院を建てた。16世紀にベンガルのムスリム政権に滅ぼされた。",
     "hideInCards": true,
@@ -3953,7 +4217,7 @@
     "color": "#9C7BC4",
     "minor": true,
     "territory": [
-      { "year": 1500, "add": ["malwa"], "note": "インド中部のイスラーム王国" }
+      { "year": 1401, "add": ["malwa"], "note": "マールワーの総督が自立（都マーンドゥ）" }
     ],
     "desc": "インド中部のマールワー地方のイスラーム王国（都マーンドゥ）。1562年にムガル帝国のアクバルに併合された。",
     "hideInCards": true,

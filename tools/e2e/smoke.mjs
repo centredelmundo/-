@@ -14,6 +14,12 @@ for (const [name, vp] of [['desk', { width: 1280, height: 900 }], ['phone', { wi
   ok(await pg.$$eval('#view *', x => x.length) > 50, `${name}: ヨコ年表`);
   await pg.goto(U + '#map', { waitUntil: 'networkidle' }); await wait(pg, 1200);
   ok(await pg.$('.map-pane svg') != null, `${name}: 勢力図`);
+  // 「南アジア」の範囲ボタン（第29版）：インドの東のベンガルまで入る
+  await pg.goto(U + '#map/1200', { waitUntil: 'networkidle' }); await wait(pg, 800);
+  await pg.click('#mpViews .chip[data-v="southasia"]'); await wait(pg, 500);
+  const labels = await pg.$$eval('#mpLegend [data-p]', xs => xs.map(x => x.textContent.trim()));
+  ok(['セーナ朝', 'ヤーダヴァ朝', 'ホイサラ朝', 'カーカティーヤ朝'].every(n => labels.some(l => l.includes(n))), `${name}: 南アジアの範囲で1200年の王朝が凡例に出る`);
+  await pg.click('#mpViews .chip[data-v="eurasia"]'); await wait(pg, 300); // 設定に残る範囲を戻す
   // ふつうのクイズ
   await pg.goto(U + '#quiz', { waitUntil: 'networkidle' }); await wait(pg);
   if (await pg.$('#qzQuit')) { await pg.click('#qzQuit'); await wait(pg); }

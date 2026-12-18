@@ -495,6 +495,7 @@ export const VIEWS = {
   eurasia: [-15, -8, 150, 70],
   europe: [-11, 33, 45, 62],
   westasia: [24, 8, 82, 46],
+  southasia: [60, 5, 98, 37],
   eastasia: [72, 8, 150, 56],
   africa: [-20, -36, 55, 38],
   americas: [-128, -57, -32, 58]
