@@ -130,16 +130,24 @@ export function heatmap(groups, centuries) {
  */
 export function todayAnswers(now = Date.now()) {
   const d = new Date(now), start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const rows = new Map(), misses = new Map();
+  const rows = new Map(), misses = missCounter();
   for (const x of P.log) {
-    if (!x.ok) misses.set(x.k, (misses.get(x.k) || 0) + 1);
     if (x.t < start || x.t > now) continue;
     const r = rows.get(x.k) || { key: x.k, mode: x.m || x.k.split(':')[0], y: x.y, regions: x.r || [], n: 0, right: 0, t: x.t };
     r.n++; if (x.ok) r.right++; r.ok = !!x.ok; r.last = x.t;
     rows.set(x.k, r);
   }
-  // 解答の履歴は古いものから消えるので、まちがえた回数は復習の記録（lapses）とくらべて多いほう
-  return [...rows.values()].map(r => ({ ...r, misses: Math.max(misses.get(r.key) || 0, P.items[r.key]?.lapses || 0) })).sort((a, b) => a.t - b.t);
+  return [...rows.values()].map(r => ({ ...r, misses: misses(r.key) })).sort((a, b) => a.t - b.t);
+}
+
+/**
+ * 問題（key）をこれまでにまちがえた回数を返す関数を作る。
+ * 解答の履歴は古いものから消えるので、復習の記録（lapses）とくらべて多いほう
+ */
+function missCounter() {
+  const n = new Map();
+  for (const x of P.log) if (!x.ok) n.set(x.k, (n.get(x.k) || 0) + 1);
+  return key => Math.max(n.get(key) || 0, P.items[key]?.lapses || 0);
 }
 
 /**
@@ -160,16 +168,26 @@ export function refreshIchimonYears(yearOf) {
   return n;
 }
 
+/** 最近まちがえた問題（まちがえた新しい順・同じ問題は1つ）を n 問まで。t はその問題を最後にまちがえた時刻、misses はこれまでにまちがえた回数 */
 export function recentMistakes(n = 12) {
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), misses = missCounter();
   for (let i = P.log.length - 1; i >= 0 && out.length < n; i--) {
     const x = P.log[i];
     if (x.ok || seen.has(x.k)) continue;
     seen.add(x.k);
     const it = P.items[x.k];
-    out.push({ key: x.k, t: x.t, title: it?.title || x.k, y: x.y, misses: P.log.filter(l => l.k === x.k && !l.ok).length, item: it });
+    out.push({ key: x.k, t: x.t, title: it?.title || x.k, y: x.y, regions: x.r || it?.regions || [], misses: misses(x.k), item: it });
   }
   return out;
+}
+
+/** ★ 苦手に追加した問題（追加した新しい順）。形は recentMistakes と同じ。t は追加した時刻 */
+export function starredRows() {
+  const misses = missCounter();
+  return Object.entries(P.stars).map(([key, s]) => {
+    const it = P.items[key];
+    return { key, t: s.t, title: s.title, y: it?.y, regions: it?.regions || [], misses: misses(key), item: it };
+  }).sort((a, b) => b.t - a.t);
 }
 
 /**

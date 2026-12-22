@@ -53,9 +53,9 @@ export function groupsOf(groups, regions) {
 }
 
 /**
- * 並べ替え。by：time（解いた順）・region（地域）・year（年代）・level（難易度）・miss（まちがえた回数）。
- * それぞれのふつうの向き：解いた順は古い順、地域はデータの地域の順、年代は古い順、難易度はむずかしい順、まちがえた回数は多い順。desc で逆にする。
- * 年・地域・難易度がわからない問題は、向きにかかわらず最後
+ * 並べ替え。by：time（解いた順）・region（地域）・year（年代）・level（難易度）・stars（★の数）・miss（まちがえた回数）。
+ * それぞれのふつうの向き：解いた順は古い順、地域はデータの地域の順、年代は古い順、難易度はむずかしい順、★とまちがえた回数は多い順。desc で逆にする。
+ * 年・地域・難易度・★がわからない問題は、向きにかかわらず最後
  */
 export function sortRows(rows, by = 'time', desc = false) {
   const key = {
@@ -63,6 +63,7 @@ export function sortRows(rows, by = 'time', desc = false) {
     region: r => r.groupOrder,
     year: r => r.y,
     level: r => (r.level == null ? null : -r.level),
+    stars: r => (r.stars == null ? null : -r.stars),
     miss: r => -r.misses
   }[by] || (r => r.t);
   const s = desc ? -1 : 1;

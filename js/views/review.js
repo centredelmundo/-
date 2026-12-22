@@ -1,12 +1,13 @@
 // 復習の画面：期限の来た問題、苦手マップ、学習記録の書き出し
 import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, centuriesText, nextCentury, shuffle } from '../core/util.js';
 import { load, save } from '../core/store.js';
-import { getProgress, stats, heatmap, recentMistakes, forget, unstar, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
+import { getProgress, stats, heatmap, recentMistakes, forget, unstar, starredRows, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
 import { describe, groupsOf, sortRows, LEVELS, facetOptions, filterRows } from '../core/today.js';
 import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability } from '../core/srs.js';
 import { build, makeSession } from '../core/quizgen.js';
 import { startWith } from './quiz.js';
-import { ichYearHtml } from './common.js';
+import { ichYearHtml, openIchimon, openSheet, closeSheet, yokoPanel } from './common.js';
+import { tt } from './terms.js';
 
 // 一覧の年。一問一答の問題は今の問題の年（文に年が書いていなくて推測の年なら、年の下に小さく「推測」）
 function yearCell(db, key, y) {
@@ -14,17 +15,21 @@ function yearCell(db, key, y) {
   return it ? ichYearHtml(it) : y != null ? fmtYear(y) : '';
 }
 
+/** 一覧の行に、問題の説明・★・地域のまとまりを足す（並べ替えと表示に使う） */
+function withDetail(db, row, title) {
+  const x = describe(db, row, title), g = groupsOf(db.groups, x.regions);
+  return { ...x, groupNames: g.names, groupIdx: g.idx, groupOrder: g.order };
+}
+
 export function render(app, el) {
   const db = app.db, P = getProgress(), st = stats();
-  const todayRows = todayAnswers().map(r => { const x = describe(db, r, P.items[r.key]?.title), g = groupsOf(db.groups, x.regions); return { ...x, groupNames: g.names, groupIdx: g.idx, groupOrder: g.order }; });
+  const todayRows = todayAnswers().map(r => withDetail(db, r, P.items[r.key]?.title));
   const due = dueItems(P.items);
   const [a, b] = db.range;
   const cents = []; for (let c = centuryOf(a); c <= centuryOf(b); c = nextCentury(c)) cents.push(c); // 前1世紀の次は1世紀（0世紀はない）
   const groups = db.groups.filter(g => !g.optional);
   const hm = heatmap(groups, cents);
   const lvl = c => (!c.n ? 0 : c.ok / c.n >= 0.85 ? 1 : c.ok / c.n >= 0.65 ? 2 : c.ok / c.n >= 0.4 ? 3 : 4);
-  const stars = Object.entries(P.stars).sort((x, y) => y[1].t - x[1].t);
-  const mistakes = recentMistakes(12);
   const upcoming = Object.values(P.items).filter(x => x.due != null && x.due > Date.now()).sort((x, y) => x.due - y.due).slice(0, 5);
   el.innerHTML = `
   <div class="page">
@@ -52,12 +57,7 @@ export function render(app, el) {
         </div>
         <div class="heat-key">得意 <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 苦手 ・ <i class="l0"></i> 未学習 ・ マスを押すとその地域・世紀だけで練習</div>
       </div>
-      <div class="stack">
-        <div class="sec-title"><span>最近まちがえた問題</span></div>
-        <ul class="list">${mistakes.map(m => `<li><span class="y">${yearCell(db, m.key, m.y)}</span><span>${esc(m.title)}</span><span class="x">×${m.misses}</span></li>`).join('') || '<li><span></span><span class="muted small">まだありません</span><span></span></li>'}</ul>
-        <div class="sec-title"><span>★ 苦手に追加した問題</span></div>
-        <ul class="list">${stars.map(([k, s]) => `<li><span class="y">${yearCell(db, k, P.items[k]?.y)}</span><span>${esc(s.title)}</span><button class="btn small ghost" type="button" data-unstar="${esc(k)}">外す</button></li>`).join('') || '<li><span></span><span class="muted small">年表のカードやクイズから追加できます</span><span></span></li>'}</ul>
-      </div>
+      ${listsPanel(app)}
     </div>
     ${P.extra.length ? `<div class="panel stack"><div class="sec-title"><span>データに足す候補（自分で正解にした答え）</span><button class="btn small ghost" type="button" id="rvClearCand">消す</button></div>
       <ul class="list">${P.extra.slice(0, 30).map(x => `<li><span class="y">${x.y != null ? fmtYear(x.y) : ''}</span><span>${esc(x.text)} <span class="small muted">— ${esc(x.q)}</span></span><span></span></li>`).join('')}</ul>
@@ -80,6 +80,7 @@ export function render(app, el) {
   wireMiss(app, root);
   wireForget(app, root);
   wireToday(app, root, todayRows);
+  wireLists(app, root, () => render(app, el));
   $('#rvStart', root).addEventListener('click', () => {
     const qs = dueItems(getProgress().items).slice(0, 30).map(it => build(db, it.spec)).filter(Boolean);
     if (!qs.length) { toast('復習できる問題がありません（データが変わった可能性があります）'); return; }
@@ -95,8 +96,6 @@ export function render(app, el) {
       if (!qs.length) { toast('この地域・世紀ではまだ問題を作れません'); return; }
       startWith(app, qs, { title: `${g.name}・${centuryText(c)}`, again: opt });
     }
-    const un = e.target.closest('[data-unstar]');
-    if (un) { unstar(un.dataset.unstar); render(app, el); }
   });
   $('#rvClearCand', root)?.addEventListener('click', () => { clearCandidates(); render(app, el); });
   $('#rvExport', root).addEventListener('click', () => { download(`yokogushi-record-${today()}.json`, exportAll()); toast('学習記録を書き出しました'); });
@@ -398,6 +397,85 @@ function wireForget(app, root) {
     startWith(app, qs, { title: `忘却曲線：段階${m.stages.join('・')}` });
   });
   refresh();
+}
+
+// ---- 最近まちがえた問題・★ 苦手に追加した問題（たためる・並べ替え・タップで問題のシート）
+const LIST_ORDERS = [['year', false, '年代の古い順'], ['year', true, '年代の新しい順'], ['region', false, '地域の順'], ['stars', false, '★の多い順'], ['stars', true, '★の少ない順'], ['miss', false, 'まちがえた回数の多い順'], ['miss', true, 'まちがえた回数の少ない順']];
+const RECENT_COUNTS = [12, 30, 100, 300];
+// id：要素の id の頭と、設定・閉じ具合の名前。first：はじめの並び
+const LISTS = [
+  { id: 'rvRecent', fold: 'recent', title: '最近まちがえた問題', first: '最近まちがえた順', empty: 'まだありません', counts: true },
+  { id: 'rvStars', fold: 'stars', title: '★ 苦手に追加した問題', first: '追加した新しい順', empty: '年表のカードやクイズから追加できます' }
+];
+const listOrders = l => [['time', true, l.first], ...LIST_ORDERS];
+/** 覚えている並びと問題の数。設定の reviewLists = { recent: { by, desc, count }, stars: { by, desc } } */
+const listSetting = (app, l) => ({ by: 'time', desc: true, count: RECENT_COUNTS[0], ...(app.settings.reviewLists?.[l.fold] || {}) });
+const listRows = (app, l) => (l.fold === 'recent' ? recentMistakes(listSetting(app, l).count) : starredRows()).map(r => withDetail(app.db, r, r.title));
+
+function listsPanel(app) {
+  const fold = load('listFold', {}) || {};
+  return `<div class="stack" id="rvLists">${LISTS.map(l => {
+    const so = listSetting(app, l);
+    return `
+        <details class="fold q-fold" id="${l.id}" data-fold="${l.fold}"${fold[l.fold] === false ? '' : ' open'}><summary><span class="label">${l.title}</span><span class="fold-sum" id="${l.id}Sum"></span></summary>
+          <div class="row q-bar" id="${l.id}Bar">
+            ${l.counts ? `<label class="today-order small"><span class="muted">出す数</span><select id="${l.id}Count">${RECENT_COUNTS.map(n => `<option value="${n}"${so.count === n ? ' selected' : ''}>最近の${n}問</option>`).join('')}</select></label>` : ''}
+            <label class="today-order small"><span class="muted">並び</span><select id="${l.id}Order">${listOrders(l).map(([by, desc, n], k) => `<option value="${k}"${so.by === by && !!so.desc === desc ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          </div>
+          <ul class="list q-list" id="${l.id}List"></ul>
+        </details>`;
+  }).join('')}
+      </div>`;
+}
+
+function wireLists(app, root, rerender) {
+  const box = $('#rvLists', root), db = app.db;
+  const change = (l, x) => { app.settings.reviewLists = { ...(app.settings.reviewLists || {}), [l.fold]: { ...listSetting(app, l), ...x } }; app.saveSettings(); };
+  for (const l of LISTS) {
+    const draw = () => {
+      const so = listSetting(app, l), rows = sortRows(listRows(app, l), so.by, so.desc);
+      $(`#${l.id}Sum`, box).textContent = rows.length ? `${rows.length}問` : '';
+      $(`#${l.id}Bar`, box).hidden = !rows.length;
+      $(`#${l.id}List`, box).innerHTML = rows.map(r => `<li data-q="${esc(r.key)}"><span class="y">${yearCell(db, r.key, r.y) || '—'}</span>
+        <span class="td-main"><button type="button" class="q-open">${esc(r.title)}</button>
+          <span class="td-meta"><span>${esc(r.groupNames.join('・') || '地域なし')}</span>${r.stars != null ? `<span>${r.stars ? '★'.repeat(r.stars) : '★なし'}</span>` : ''}<span class="q-miss${r.misses ? '' : ' none'}">${r.misses ? `×${r.misses}回` : 'まちがいなし'}</span></span></span>
+        ${l.fold === 'stars' ? `<button class="btn small ghost" type="button" data-unstar="${esc(r.key)}">外す</button>` : '<span></span>'}</li>`).join('')
+        || `<li><span></span><span class="muted small">${l.empty}</span><span></span></li>`;
+    };
+    $(`#${l.id}Order`, box).addEventListener('change', e => { const [by, desc] = listOrders(l)[Number(e.target.value)] || listOrders(l)[0]; change(l, { by, desc }); draw(); });
+    $(`#${l.id}Count`, box)?.addEventListener('change', e => { change(l, { count: Number(e.target.value) }); draw(); });
+    draw();
+  }
+  rememberFolds(box, 'listFold');
+  box.addEventListener('click', e => {
+    const un = e.target.closest('[data-unstar]');
+    if (un) { unstar(un.dataset.unstar); rerender(); return; }
+    const li = e.target.closest('[data-q]');
+    if (li) openQuestion(app, li.dataset.q);
+  });
+}
+
+/** 一覧の問題を開く。一問一答は問題のシート（答えの入った文）、ほかの形式の問題は名前と「この問題を解く」のシート */
+function openQuestion(app, key) {
+  const db = app.db, P = getProgress();
+  if (key.startsWith('ichimon:')) {
+    const it = db.ichimon?.byId.get(key.slice('ichimon:'.length));
+    if (it) openIchimon(app, it); else toast('この問題は、いま読み込んでいる一問一答にありません（設定 → 一問一答）');
+    return;
+  }
+  const spec = P.items[key]?.spec || P.stars[key]?.spec, q = spec && build(db, spec);
+  if (!q) { toast('この問題は、いまのデータでは出せません'); return; }
+  const r = withDetail(db, { key, y: q.y, regions: q.regions }, P.items[key]?.title || P.stars[key]?.title);
+  const evs = q.events || [q.event || q.anchor].filter(Boolean);
+  const [a, b] = db.range;
+  openSheet(`
+    <div class="muted small">${esc(r.groupNames.join('・'))} ・ ${esc(r.modeName)}</div>
+    <h2>${esc(r.title)}</h2>
+    ${evs.length ? `<p>${evs.map(e => `${tt(e)}（${fmtYear(e.year)}年）`).join('、')}</p>` : ''}
+    ${q.y != null && q.y >= a && q.y <= b ? yokoPanel(app, q.y, 5, q.regions) : ''}
+    <div class="q-actions"><button class="btn primary" type="button" data-act="quiz">この問題を解く</button></div>`, sheet => {
+    $('[data-act="quiz"]', sheet).addEventListener('click', () => { closeSheet(); startWith(app, [q], { title: r.modeName }); });
+  });
 }
 
 export function destroy() {}

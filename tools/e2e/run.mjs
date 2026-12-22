@@ -36,6 +36,7 @@ const checks = [
   ['known', 'known.mjs', [fake, U]],          // 「分かるからスキップ」
   ['share', 'share.mjs', [fake, U, out]],     // 学習記録の共有
   ['today', 'today.mjs', [fake, U, out]],     // 復習の「今日といた問題」
+  ['lists', 'lists.mjs', [fake, U, out]],     // 復習の「最近まちがえた問題」「苦手に追加した問題」
   ['forget', 'forget.mjs', [out, fake, U]],   // 忘却曲線で復習
   ['refit', 'refit.mjs', [U]],                // ホーム画面に追加したときの表示
   ['fullword', 'fullword.mjs', [full, U, out]], // 【ローマ】条約 → ローマ条約の概要
