@@ -4,7 +4,7 @@ import { $, $$, esc, fmtYear, fmtSpan, yearText, hasYear, hideYear, hideAnswers,
 import { MODES, CULTURE_MODES, ORDER_GAPS, build, makeSession, doneSet, eventPool, quizGroups, ichimonPool, lastingPolities, rulersIn, workPool } from '../core/quizgen.js';
 import { parts as ichParts, gradeItem, NUM, clock, isDateAnswer, imageOf, yearLabel } from '../core/ichimon.js';
 import { gradeCross, gradeRuler, gradeTerm, gradeYear, CLS_TEXT } from '../core/grade.js';
-import { recordWithUndo, changeJudgement, star, isStarred, addCandidate, getUndo, setUndo, getProgress } from '../core/progress.js';
+import { recordWithUndo, changeJudgement, star, isStarred, missCounter, addCandidate, getUndo, setUndo, getProgress } from '../core/progress.js';
 import { load, save, remove } from '../core/store.js';
 import { yokoPanel, badges, ICON, noteHtml } from './common.js';
 import { tt, fillImage, itemName, ichWord } from './terms.js';
@@ -272,6 +272,7 @@ function show(restore = false) {
     <div class="progressbar"><i style="width:${S.i / n * 100}%"></i></div>
     <div class="q-card" id="qzCard">
       <div class="q-meta"><span>${esc(q.title)}</span><span id="qzEra">${q.mode === 'year' ? '' : esc(eraText(q))}</span></div>
+      <div class="q-record" id="qzRecord"></div>
       ${body(q)}
       <div class="q-actions" id="qzActs"><button class="btn primary" type="button" id="qzGrade">採点する</button><button class="btn" type="button" id="qzSkip">わからない</button><button class="btn" type="button" id="qzKnown" title="答えを書かずに、正解として記録します">分かるからスキップ</button></div>
       <div id="qzAfter"></div>
@@ -286,6 +287,7 @@ function show(restore = false) {
     S.cur.inputs[e.target.id] = e.target.value;
     saveSession();
   });
+  showRecord(q);
   wireBody(q);
   fillImages(false);
   if (restore) restoreCur(q);
@@ -297,6 +299,13 @@ function show(restore = false) {
     e.preventDefault();
     if (S.graded) next(); else grade();
   };
+}
+
+/** この問題をこれまでにまちがえた回数と、苦手に追加してあれば「★ 苦手」の印（採点・判定の変更・苦手への追加のあとは新しい数に） */
+function showRecord(q) {
+  const box = $('#qzRecord', S.el); if (!box) return;
+  const n = missCounter()(q.key);
+  box.innerHTML = `<span class="rec-miss${n ? '' : ' none'}">これまでのまちがい <b>${n}</b>回</span>${isStarred(q.key) ? `<span class="rec-star">${ICON.star.replace('<svg', '<svg width="13" height="13" aria-hidden="true"').replace('fill="none"', 'fill="currentColor"')}苦手</span>` : ''}`;
 }
 
 /** 保存しておいた入力・選択・採点結果を戻す */
@@ -605,6 +614,7 @@ function examples(db, regions, y, w) {
 
 function after(q, ok) {
   const { app, el } = S;
+  showRecord(q);
   $('#qzActs', el).innerHTML = `
     <button class="btn primary" type="button" id="qzNext">${S.i + 1 < S.questions.length ? '次へ' : '結果を見る'}</button>
     <button class="btn" type="button" id="qzFlip">${ok ? 'まちがいにする' : '正解にする'}</button>
@@ -626,7 +636,7 @@ function after(q, ok) {
   if (q.mode === 'work') fillImages(true);
   $('#qzNext', el).addEventListener('click', next);
   $('#qzFlip', el).addEventListener('click', () => flip(q));
-  $('#qzStar', el).addEventListener('click', e => { star(q); e.currentTarget.lastChild.textContent = '苦手に登録済み'; });
+  $('#qzStar', el).addEventListener('click', e => { star(q); e.currentTarget.lastChild.textContent = '苦手に登録済み'; showRecord(q); });
   el.querySelectorAll('[data-self]').forEach(b => b.addEventListener('click', () => {
     addCandidate(b.dataset.text, q);
     b.closest('div').innerHTML = '<span class="v">○ 自分で正解にした</span>データに足す候補として「復習」画面に記録しました。';
@@ -653,6 +663,7 @@ function flip(q, quiet = false) {
   changeJudgement(q, S.ok);
   S.cur.ok = S.ok; S.cur.snap = getUndo();
   saveSession();
+  showRecord(q);
   const b = $('#qzFlip', S.el); if (b) b.textContent = S.ok ? 'まちがいにする' : '正解にする';
   if (!quiet) toast(S.ok ? '正解として記録しました' : 'まちがいとして記録し、復習リストに入れました');
 }

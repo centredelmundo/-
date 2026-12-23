@@ -144,7 +144,7 @@ export function todayAnswers(now = Date.now()) {
  * 問題（key）をこれまでにまちがえた回数を返す関数を作る。
  * 解答の履歴は古いものから消えるので、復習の記録（lapses）とくらべて多いほう
  */
-function missCounter() {
+export function missCounter() {
   const n = new Map();
   for (const x of P.log) if (!x.ok) n.set(x.k, (n.get(x.k) || 0) + 1);
   return key => Math.max(n.get(key) || 0, P.items[key]?.lapses || 0);
@@ -190,21 +190,36 @@ export function starredRows() {
   }).sort((a, b) => b.t - a.t);
 }
 
+const lapsesOf = it => it.lapses || 0;
 /**
  * まちがえた回数で問題を取り出す（復習の「○回まちがえた問題をとく」）。items は学習記録の items。
  *   n … まちがえた回数、exact … true ならちょうど n 回、false なら n 回以上
+ *   count … 記録からまちがえた回数を返す関数（なければ lapses。画面では missCounter で、一覧や解いている画面の回数とそろえる）
  *   from / to … 年の範囲（null ならしぼらない。年のわからない問題は、範囲をしぼったときは出さない）
  *   cents … 世紀の集まり（いくつでもえらべる。null ならしぼらない。年のわからない問題は出さない）
  *   regions … 地域IDの集まり（null ならしぼらない）
  *   stars / starOf … 一問一答の★の集まりと、記録から★を返す関数（★は一問一答の問題だけにかかる）
- * まちがえた回数（lapses）の多い順。同じなら最近まちがえた順
+ * まちがえた回数の多い順。同じなら最近まちがえた順
  */
-export function missedItems(items, { n = 1, exact = false, ...f } = {}) {
+export function missedItems(items, { n = 1, exact = false, count = lapsesOf, ...f } = {}) {
   return Object.values(items || {}).filter(it => {
-    const m = it.lapses || 0;
+    const m = count(it);
     if (exact ? m !== n : m < n) return false;
     return matches(it, f);
-  }).sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (b.last || 0) - (a.last || 0));
+  }).sort((a, b) => count(b) - count(a) || (b.last || 0) - (a.last || 0));
+}
+
+/**
+ * 苦手に追加した問題を、missedItems と同じ条件（時代・地域・★・最後に解いた日）でしぼって取り出す
+ * （復習の「苦手問題も含める」）。まちがえた回数は問わない。p は学習記録（items・stars・recall）
+ *   detail … spec から { y, regions } を返す関数。復習の記録（items）がない問題の年と地域に使う
+ * 追加した新しい順
+ */
+export function starredItems(p, f = {}, detail = null) {
+  return Object.entries(p?.stars || {}).filter(([key, s]) => p.items?.[key]?.spec || s?.spec).sort((a, b) => (b[1]?.t || 0) - (a[1]?.t || 0))
+    .map(([key, s]) => p.items?.[key]?.spec ? p.items[key]
+      : { key, spec: s.spec, title: s.title, regions: [], ...detail?.(s.spec), lapses: 0, last: p.recall?.[key]?.t ?? s.t ?? 0 })
+    .filter(it => matches(it, f));
 }
 
 /**
@@ -249,9 +264,9 @@ export function recallItems(recall, itemOf, f = {}, now = Date.now()) {
 }
 
 /** まちがえた回数ごとの問題の数（[[1, 40], [2, 12], …]） */
-export function missCounts(items) {
+export function missCounts(items, count = lapsesOf) {
   const c = new Map();
-  for (const it of Object.values(items || {})) if (it.lapses) c.set(it.lapses, (c.get(it.lapses) || 0) + 1);
+  for (const it of Object.values(items || {})) { const n = count(it); if (n) c.set(n, (c.get(n) || 0) + 1); }
   return [...c].sort((a, b) => a[0] - b[0]);
 }
 

@@ -1,7 +1,7 @@
 // 復習の画面：期限の来た問題、苦手マップ、学習記録の書き出し
 import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, centuriesText, nextCentury, shuffle } from '../core/util.js';
 import { load, save } from '../core/store.js';
-import { getProgress, stats, heatmap, recentMistakes, forget, unstar, starredRows, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
+import { getProgress, stats, heatmap, recentMistakes, forget, unstar, starredRows, exportAll, importAll, clearCandidates, missedItems, missCounts, missCounter, starredItems, recallItems, todayAnswers } from '../core/progress.js';
 import { describe, groupsOf, sortRows, LEVELS, facetOptions, filterRows } from '../core/today.js';
 import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability, idleBefore } from '../core/srs.js';
 import { build, makeSession } from '../core/quizgen.js';
@@ -236,7 +236,8 @@ const countSeg = (id, count) => `<div class="field"><span class="label">問題�
 const idleTitle = m => (m.days ? `（${m.days}日以上解いていない）` : '');
 
 // ---- まちがえた回数でとく
-const MISS_DEFAULT = { n: 2, exact: false, days: null, from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
+// weak … 「苦手問題も含める」。まちがえた回数が合わなくても、苦手に追加した問題を（下の時代・地域などの条件に合えば）いっしょに出す
+const MISS_DEFAULT = { n: 2, exact: false, weak: false, days: null, from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
 const missSettings = app => withCents(app.db, { ...MISS_DEFAULT, ...(app.settings.missQuiz || {}) });
 
 /** 「○回まちがえた問題をとく」のパネル。下の時代・地域・一問一答の★は閉じておける（開いたかどうかは覚えておく） */
@@ -251,6 +252,7 @@ function missPanel(app, cents) {
         <span class="miss-label">まちがえた問題をとく</span>
         <button class="btn primary" type="button" id="rvMissGo">とく</button>
       </div>
+      <div class="weak-row"><button type="button" class="chip" id="rvMissWeak" aria-pressed="${!!m.weak}" aria-describedby="rvMissWeakNote">苦手問題も含める</button><span class="small muted" id="rvMissWeakNote"></span></div>
       <p class="small muted" id="rvMissInfo"></p>
       ${filterFolds(app, cents, 'rvMiss', m, fold, '★は一問一答の問題だけにかかります（ほかの形式の問題は★に関係なく出ます）。選ばなければすべて。')}
       ${countSeg('rvMissCount', m.count)}
@@ -263,14 +265,28 @@ function wireMiss(app, root) {
   const read = () => ({
     n: Math.max(1, Math.min(99, Math.round(Number($('#rvMissN', box).value) || 1))),
     exact: $('#rvMissMode .on', box)?.dataset.v === 'exact',
+    weak: $('#rvMissWeak', box).getAttribute('aria-pressed') === 'true',
     ...readFilters(box, 'rvMiss', db.range),
     count: Number($('#rvMissCount .on', box)?.dataset.v ?? 20)
   });
-  const list = m => missedItems(getProgress().items, { n: m.n, exact: m.exact, ...filterOpt(db, m) }).filter(it => build(db, it.spec));
+  const can = it => build(db, it.spec);
+  const counter = () => { const n = missCounter(); return it => n(it.key); }; // 一覧や解いている画面に出る回数と同じ数え方
+  const detail = spec => { const q = build(db, spec); return q ? { y: q.y, regions: q.regions || [] } : {}; };
+  // miss … まちがえた回数が合う問題、weak … 苦手に追加した問題（どちらも下の条件でしぼる）、hits … とく問題（同じ問題は1つ）
+  const list = m => {
+    const f = filterOpt(db, m), P = getProgress();
+    const miss = missedItems(P.items, { n: m.n, exact: m.exact, count: counter(), ...f }).filter(can), weak = starredItems(P, f, detail).filter(can);
+    const has = new Set(miss.map(x => x.key));
+    return { miss, weak, hits: m.weak ? [...miss, ...weak.filter(x => !has.has(x.key))] : miss };
+  };
+  const countText = m => `${m.n}回${m.exact ? 'ちょうど' : '以上'}まちがえた問題`;
   const refresh = () => {
-    const m = read(), hits = list(m), take = m.count ? Math.min(m.count, hits.length) : hits.length;
-    const dist = missCounts(getProgress().items);
-    $('#rvMissInfo', box).textContent = `${m.n}回${m.exact ? 'ちょうど' : '以上'}まちがえた問題：${hits.length}問${dist.length ? `（まちがえた回数ごと：${dist.slice(0, 6).map(([k, v]) => `${k}回 ${v}問`).join('・')}${dist.length > 6 ? '・…' : ''}）` : '（まだまちがえた問題はありません）'}`;
+    const m = read(), { miss, weak, hits } = list(m), take = m.count ? Math.min(m.count, hits.length) : hits.length;
+    const dist = missCounts(getProgress().items, counter());
+    $('#rvMissInfo', box).textContent = `${countText(m)}：${miss.length}問${m.weak ? `、ほかに苦手問題：${hits.length - miss.length}問、合わせて${hits.length}問` : ''}${dist.length ? `（まちがえた回数ごと：${dist.slice(0, 6).map(([k, v]) => `${k}回 ${v}問`).join('・')}${dist.length > 6 ? '・…' : ''}）` : '（まだまちがえた問題はありません）'}`;
+    $('#rvMissWeak', box).classList.toggle('on', m.weak);
+    $('#rvMissWeakNote', box).textContent = Object.keys(getProgress().stars).length
+      ? `自分で苦手に追加した問題のうち、下の条件に合うのは${weak.length}問` : '苦手に追加した問題はまだありません（クイズの「苦手に追加」で入ります）';
     const go = $('#rvMissGo', box);
     go.textContent = take ? `とく（${take}問）` : 'とく';
     go.disabled = !take;
@@ -281,15 +297,17 @@ function wireMiss(app, root) {
   box.addEventListener('change', refresh);
   box.addEventListener('click', e => {
     if (filterClick(e, box, 'rvMiss')) { refresh(); return; }
+    const wk = e.target.closest('#rvMissWeak');
+    if (wk) { wk.setAttribute('aria-pressed', wk.getAttribute('aria-pressed') !== 'true'); refresh(); return; }
     const sg = e.target.closest('#rvMissMode button, #rvMissCount button');
     if (sg) { $$('button', sg.parentElement).forEach(x => x.classList.toggle('on', x === sg)); refresh(); }
   });
   rememberFolds(box, 'missFold');
   $('#rvMissGo', box).addEventListener('click', () => {
-    const m = read(), hits = list(m);
+    const m = read(), { hits } = list(m);
     const qs = shuffle(hits).slice(0, m.count || hits.length).map(it => build(db, it.spec)).filter(Boolean);
-    if (!qs.length) { toast('この条件に合う、まちがえた問題がありません'); return; }
-    startWith(app, qs, { title: `${m.n}回${m.exact ? 'ちょうど' : '以上'}まちがえた問題${idleTitle(m)}` });
+    if (!qs.length) { toast(m.weak ? 'この条件に合う問題がありません' : 'この条件に合う、まちがえた問題がありません'); return; }
+    startWith(app, qs, { title: `${countText(m)}${m.weak ? '＋苦手問題' : ''}${idleTitle(m)}` });
   });
   refresh();
 }

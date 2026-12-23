@@ -82,6 +82,60 @@ for (const [name, vp, scheme] of [['desk', { width: 1280, height: 900 }, 'light'
   await pg.click('#rvRecentList li:has-text("テスト王国2") .q-open >> nth=0'); await wait(pg);
   await pg.click('.sheet [data-act="quiz"]'); await wait(pg);
   ok(pg.url().includes('#quiz') && (await pg.textContent('#view')).includes('年ごろ'), `${name}: 一問一答のシートから解く`);
+  // 「苦手問題も含める」（第33版）：3回以上は t-005 だけ。苦手は t-005（前4世紀・★なし）、t-009（前3世紀・★なし・まちがえていない）、t-040（7世紀・★3・復習の記録がない）
+  await pg.evaluate(() => {
+    const P = JSON.parse(localStorage.getItem('yokogushi.progress')), t = Date.now() - 3600e3, sp = id => ({ mode: 'ichimon', id });
+    P.stars = { 'ichimon:t-005': { spec: sp('t-005'), title: '一問一答：テスト王国5', t }, 'ichimon:t-009': { spec: sp('t-009'), title: '一問一答：テスト王国9', t }, 'ichimon:t-040': { spec: sp('t-040'), title: '一問一答：テスト王国40', t } };
+    P.items['ichimon:t-009'] = { key: 'ichimon:t-009', spec: sp('t-009'), title: '一問一答：テスト王国9', y: -260, regions: [], box: 0, due: t, lapses: 0, last: t };
+    localStorage.setItem('yokogushi.progress', JSON.stringify(P)); localStorage.removeItem('yokogushi.quizSession');
+  });
+  await pg.reload({ waitUntil: 'networkidle' }); await review();
+  const info = () => pg.textContent('#rvMissInfo'), go = () => pg.textContent('#rvMissGo'), weakOn = () => pg.$eval('#rvMissWeak', x => x.getAttribute('aria-pressed') === 'true' && x.classList.contains('on'));
+  await pg.fill('#rvMissN', '3'); await wait(pg, 150);
+  ok(!(await weakOn()) && (await info()).startsWith('3回以上まちがえた問題：1問（') && (await go()) === 'とく（1問）' && (await pg.textContent('#rvMissWeakNote')).includes('3問'), `${name}: はじめは苦手問題を含めない（${await pg.textContent('#rvMissWeakNote')}）`);
+  await pg.click('#rvMissWeak'); await wait(pg, 150);
+  ok(await weakOn() && (await info()).includes('1問、ほかに苦手問題：2問、合わせて3問') && (await go()) === 'とく（3問）', `${name}: 苦手問題も含める（${await info()}）`);
+  if (!(await pg.isVisible('#rvMissFrom'))) await pg.click('#rvMiss details[data-fold="range"] summary');
+  await pg.click('#rvMissCents [data-cent="-3"]'); await wait(pg, 150);
+  ok((await info()).includes('0問、ほかに苦手問題：1問') && (await go()) === 'とく（1問）', `${name}: 時代のしぼりこみは苦手問題にもかかる（前3世紀：${await go()}）`);
+  await pg.click('#rvMissCents [data-all]'); await wait(pg, 150);
+  if (!(await pg.isVisible('#rvMissStars'))) await pg.click('#rvMiss details[data-fold="stars"] summary');
+  await pg.click('#rvMissStars [data-st="3"]'); await wait(pg, 150);
+  ok((await go()) === 'とく（1問）', `${name}: 一問一答の★も苦手問題にかかる（★★★：${await go()}）`);
+  await pg.click('#rvMissStars [data-st="3"]'); await wait(pg, 150);
+  await pg.reload({ waitUntil: 'networkidle' }); await wait(pg);
+  ok(await weakOn() && (await go()) === 'とく（3問）', `${name}: 押したままを覚えている`);
+  ok((await pg.evaluate(() => document.documentElement.scrollWidth)) <= vp.width, `${name}: ボタンを足しても横にはみ出さない`);
+  await pg.$eval('#rvMiss', x => x.scrollIntoView()); await pg.screenshot({ path: `${out}/weak-${name}.png` });
+  await pg.click('#rvMissGo'); await wait(pg, 500);
+  const specs = await pg.evaluate(() => JSON.parse(localStorage.getItem('yokogushi.quizSession')).specs.map(s => s.id));
+  ok([...specs].sort().join(' ') === 't-005 t-009 t-040' && (await pg.textContent('.page')).includes('3回以上まちがえた問題＋苦手問題'), `${name}: 苦手問題もいっしょに出る。同じ問題は1回だけ（${specs.join(' ')}）`);
+  // 解いている画面に、まちがえた回数と苦手の印
+  const rec = async () => (await pg.textContent('#qzRecord')).replace(/\s+/g, ' ').trim(), seen = {};
+  for (let i = 0; i < 3; i++) {
+    const id = specs[i], before = await rec();
+    if (i === 0) await pg.screenshot({ path: `${out}/record-${name}.png` });
+    await pg.click('#qzSkip'); await wait(pg, 150);
+    seen[id] = [before, await rec()];
+    if (i === 0) {
+      await pg.reload({ waitUntil: 'networkidle' }); await wait(pg);
+      ok((await rec()) === seen[id][1], `${name}: 再開しても同じ回数（${await rec()}）`);
+      await pg.click('#qzFlip'); await wait(pg, 150);
+      ok((await rec()) === before, `${name}: 正解に変えると回数が戻る（${await rec()}）`);
+      await pg.click('#qzFlip'); await wait(pg, 150);
+    }
+    await pg.click('#qzNext'); await wait(pg, 200);
+  }
+  ok(seen['t-005'].join('/') === 'これまでのまちがい 3回苦手/これまでのまちがい 4回苦手' && seen['t-009'].join('/') === 'これまでのまちがい 0回苦手/これまでのまちがい 1回苦手', `${name}: 解いている画面に回数と苦手の印（${JSON.stringify(seen)}）`);
+  // 苦手でない問題は印なし。「苦手に追加」で印が出る
+  await review();
+  await pg.click('#rvRecentList li:has-text("テスト王国20") .q-open'); await wait(pg);
+  await pg.click('.sheet [data-act="quiz"]'); await wait(pg);
+  ok((await rec()) === 'これまでのまちがい 2回', `${name}: 苦手でない問題は回数だけ（${await rec()}）`);
+  await pg.click('#qzKnown'); await wait(pg, 150);
+  ok((await rec()) === 'これまでのまちがい 2回', `${name}: 正解なら回数はそのまま`);
+  await pg.click('#qzStar'); await wait(pg, 150);
+  ok((await rec()) === 'これまでのまちがい 2回苦手', `${name}: 苦手に追加すると印が出る`);
   await ctx.close();
 }
 ok(!errs.length, `エラーなし ${errs.join(' / ')}`);
