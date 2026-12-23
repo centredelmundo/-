@@ -20,6 +20,21 @@ for (const [name, vp] of [['desk', { width: 1280, height: 900 }], ['phone', { wi
   const labels = await pg.$$eval('#mpLegend [data-p]', xs => xs.map(x => x.textContent.trim()));
   ok(['セーナ朝', 'ヤーダヴァ朝', 'ホイサラ朝', 'カーカティーヤ朝'].every(n => labels.some(l => l.includes(n))), `${name}: 南アジアの範囲で1200年の王朝が凡例に出る`);
   await pg.click('#mpViews .chip[data-v="eurasia"]'); await wait(pg, 300); // 設定に残る範囲を戻す
+  // 国の名前（第32版）：東南アジアのボタン、国のページから勢力図へ、属国の名前（元の下の高麗）
+  await pg.goto(U + '#map/700', { waitUntil: 'networkidle' }); await wait(pg, 800);
+  await pg.click('#mpViews .chip[data-v="seasia"]'); await wait(pg, 500);
+  ok((await pg.$$eval('#mpLegend [data-p]', xs => xs.map(x => x.textContent.trim()))).includes('ドヴァーラヴァティー'), `${name}: 東南アジアの範囲で700年のドヴァーラヴァティーが凡例に出る`);
+  await pg.click('#mpViews .chip[data-v="eurasia"]'); await wait(pg, 300);
+  await pg.goto(U + '#map/800/state:dvaravati', { waitUntil: 'networkidle' }); await wait(pg, 800);
+  ok((await pg.$$eval('.mapbox .lbl', xs => xs.map(x => x.textContent))).includes('ドヴァーラヴァティー') && (await pg.textContent('#mpInfo h3')).includes('ドヴァーラヴァティー'), `${name}: 国を指定して開くと、その国が選ばれて名前が出る`);
+  await pg.goto(U + '#map/1300/state:goryeo', { waitUntil: 'networkidle' }); await wait(pg, 800);
+  ok((await pg.$$eval('.mapbox .lbl.sub', xs => xs.map(x => x.textContent))).includes('高麗'), `${name}: 元の下の高麗の名前が小さい字で出る`);
+  ok((await pg.textContent('#mpInfo h3')).includes('元') && (await pg.textContent('.sub-here')).includes('高麗'), `${name}: 欄は元で、「この場所」に高麗`);
+  await pg.click('.sub-here [data-term]'); await wait(pg, 500);
+  ok((await pg.textContent('.sheet h2')).includes('高麗'), `${name}: 「ページを見る」で高麗のページ`);
+  await pg.click('.sheet [data-act="state"]'); await wait(pg, 700);
+  ok(!(await pg.$('.sheet h2')) || !(await pg.isVisible('.sheet h2')), `${name}: 「勢力図で見る」でページが閉じる`);
+  ok((await pg.textContent('#mpInfo h3')).includes('高麗') && pg.url().includes('state:goryeo'), `${name}: 高麗がいちばん広い年の勢力図へ移る`);
   // ふつうのクイズ
   await pg.goto(U + '#quiz', { waitUntil: 'networkidle' }); await wait(pg);
   if (await pg.$('#qzQuit')) { await pg.click('#qzQuit'); await wait(pg); }

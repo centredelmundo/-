@@ -5,7 +5,7 @@ import { badges, holdRepeat, openEvent, ICON } from './common.js';
 import { toast } from '../core/util.js';
 import { resolveFocus, nameAtYear, nearestYear, PLACE_KIND } from '../core/places.js';
 import { wireSearch } from './search.js';
-import { ywLink } from './terms.js';
+import { ywLink, openTerm } from './terms.js';
 
 let state = null;
 
@@ -40,10 +40,10 @@ export function render(app, el, focusSpec) {
       </div>
     </div>
   </div>`;
-  state = { app, el, selected: null };
+  state = { app, el, selected: null, zone: null };
   state.map = new ZoneMap(app, $('#mpMap', el), {
     view, fontSize: isMobile ? 11 : 12.5,
-    onSelect: p => { state.selected = p; showInfo(); },
+    onSelect: (p, z) => { state.selected = p; state.zone = z?.id || null; showInfo(); },
     onBattle: ev => openEvent(app, ev),
     onHint: msg => toast(msg),
     onRender: () => drawLegend()
@@ -59,7 +59,12 @@ export function render(app, el, focusSpec) {
   $('#mpLegend', el).addEventListener('click', e => {
     const id = e.target.closest('[data-p]')?.dataset.p;
     if (!id) return;
-    state.selected = db.polityById.get(id); state.map.select(id); showInfo();
+    state.selected = db.polityById.get(id); state.zone = null; state.map.select(id); showInfo();
+  });
+  // タップした場所にある、ほかの国の下の国のページ
+  $('#mpInfo', el).addEventListener('click', e => {
+    const key = e.target.closest('[data-term]')?.dataset.term;
+    if (key) openTerm(app, key);
   });
   // 地名で探す（スマホでは虫めがねのボタンで開く）
   const find = $('#mpFind', el), input = $('#mpSearch', el);
@@ -94,6 +99,7 @@ export function render(app, el, focusSpec) {
  */
 export function focusOn(spec, year) {
   if (!state) return false;
+  if (String(spec).startsWith('state:')) return showState(String(spec).slice(6), year);
   const f = resolveFocus(state.app.db, spec);
   if (!f) return false;
   state.focus = f;
@@ -101,6 +107,21 @@ export function focusOn(spec, year) {
   state.map.setFocus(f);
   drawLegend(); // 凡例を拡大したあとの範囲の国にする
   showFocus();
+  return true;
+}
+
+/** 国のページの「勢力図で見る」：その年の地図で、その国が真ん中に入るように見せて選ぶ */
+function showState(id, year) {
+  const { app, map } = state, db = app.db, p = db.polityById.get(id);
+  if (!p) return false;
+  if (year != null) app.setYear(year);
+  const zones = db.zonesOf(p, app.year);
+  if (!zones.length) return false;
+  map.focusZones(zones);
+  // 属国などは、上に立つ国を選び、「この場所」にその名前を出す
+  const own = db.ownersAt(app.year).get(zones[0]);
+  state.selected = db.polityById.get(own.p); state.zone = own.p === p.id ? null : zones[0];
+  map.select(own.p); showInfo(); drawLegend();
   return true;
 }
 
@@ -167,7 +188,7 @@ function drawLegend() {
   if (!state?.map?.clusters) return;
   const m = state.map, box = $('#mpLegend', state.el);
   box.innerHTML = m.visiblePolities().slice(0, 24).map(p => `<button type="button" data-p="${esc(p.id)}"><i style="background:${esc(polityColor(p))}"></i>${esc(m.db.nameAt(p, m.year))}</button>`).join('') +
-    '<span class="sym"><i class="v"></i>淡い色＝属国・従属地域</span><span class="sym"><i class="h"></i>斜線＝範囲が不確か・係争中</span>';
+    '<span class="sym"><i class="v"></i>淡い色＝属国・従属地域</span><span class="sym"><b class="sub">小さい字</b>＝属国・植民地などの名前</span><span class="sym"><i class="h"></i>斜線＝範囲が不確か・係争中</span>';
 }
 
 function showInfo() {
@@ -180,11 +201,17 @@ function showInfo() {
   const rulers = db.rulers.filter(r => ids.includes(r.polity) && r.from <= y && y <= r.to);
   const evs = db.events.filter(e => e.regions.includes(p.region) && Math.abs(e.year - y) <= 5).slice(0, 6);
   const changes = (p.territory || []).filter(t => t.note && t.year <= y && t.year >= y - 40).slice(-3);
+  // その年に、この国の下にある国・植民地（タップした場所のものは、説明とページへのボタンも出す）
+  const subs = (state.map.subs || []).filter(s => s.by === p.id);
+  const here = subs.filter(s => state.zone && s.zones.includes(state.zone)), rest = subs.filter(s => !here.includes(s));
+  const hereHtml = here.length ? `<div class="sub-here"><b>この場所：</b>${here.map(s => `<span>${esc(s.name)}${s.of ? `<small>（${esc(s.of)}）</small>` : ''}${s.p ? `<button class="btn small" type="button" data-term="${esc(s.p.key)}">ページを見る</button>` : ''}</span>`).join('')}</div>` : '';
   box.innerHTML = `
     <h3>${esc(db.nameAt(p, y))}${badges(child || p)}</h3>
     <div class="meta">${p.periods.map(([a, b]) => `${fmtYear(a)}〜${fmtYear(b)}年`).join('、')}${child ? ` ・ ${esc(child.name)}` : ''}</div>
+    ${hereHtml}
     ${rulers.length ? `<p><b>${yearText(y)}：</b>${rulers.map(r => `${esc(r.name)}（${fmtSpan(r.from, r.to)}）`).join('、')}</p>` : ''}
     ${p.desc ? `<p class="small">${esc(p.desc)}</p>` : ''}
+    ${rest.length ? `<p class="small"><b>この国の下にある国・植民地など：</b>${rest.map(s => esc(s.name)).join('、')}</p>` : ''}
     ${changes.length ? `<p class="small"><b>最近の領土の変化：</b>${changes.map(t => `${fmtYear(t.year)} ${esc(t.note)}`).join('／')}</p>` : ''}
     ${evs.length ? `<p class="small"><b>前後5年の出来事：</b>${evs.map(e => `${fmtYear(e.year)} ${esc(e.title)}`).join('、')}</p>` : ''}`;
 }

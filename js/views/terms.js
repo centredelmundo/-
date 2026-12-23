@@ -185,6 +185,7 @@ export function openTerm(app, key, { info = null, words = [], self = null, note 
     when = x.periods.map(([a, b]) => `${fmtYear(a)}〜${fmtYear(b)}年`).join('、');
   }
   const src = safeUrl(x.source), hasMap = isEv && placesOf(x).length > 0;
+  const mapYear = x.kind === 'polity' ? db.mapYearOf(x) : null;
   const html = `
     <div class="muted small">${KIND_LABEL[x.kind]}${meta ? ` ・ ${esc(meta)}` : ''}</div>
     <h2>${esc(itemName(x))}${badges(x)}</h2>
@@ -205,6 +206,7 @@ export function openTerm(app, key, { info = null, words = [], self = null, note 
       <button class="btn" type="button" data-act="quiz">この出来事で練習</button>
       <button class="btn" type="button" data-act="star">${ICON.star.replace('<svg', '<svg width="16" height="16"')}苦手に追加</button>` : ''}
       ${hasMap ? `<button class="btn" type="button" data-act="map">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で場所を見る</button>` : ''}
+      ${mapYear != null ? `<button class="btn primary" type="button" data-act="state">${ICON.pin.replace('<svg', '<svg width="16" height="16" aria-hidden="true"')}勢力図で見る（${yearText(mapYear)}）</button>` : ''}
       <a class="btn" href="${ywLink(itemName(x))}" target="_blank" rel="noopener">世界史の窓で調べる</a>
       ${src ? `<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">参照ページ</a>` : ''}
       <a class="btn ghost" href="#data/${encodeURIComponent(x.key)}">データ確認で開く</a>
@@ -213,6 +215,7 @@ export function openTerm(app, key, { info = null, words = [], self = null, note 
     const fig = sheet.querySelector('[data-fill-img]');
     if (fig) fillImage(fig, x, { reveal: true });
     wireIchSection(app, sheet);
+    if (mapYear != null) sheet.querySelector('[data-act="state"]').addEventListener('click', () => { closeSheet(); app.showOnMap(`state:${x.id}`, mapYear); });
     if (isEv) sheet.addEventListener('click', ev => {
       const act = ev.target.closest('[data-act]')?.dataset.act;
       if (act === 'go') { closeSheet(); app.setYear(x.year); if (!location.hash.startsWith('#timeline') && !location.hash.startsWith('#map')) location.hash = '#timeline'; }

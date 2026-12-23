@@ -9,12 +9,12 @@
     "color": "#E8C46B",
     "territory": [
       { "year": 1368, "contested": ["qinghai"] },
-      { "year": 1368, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-hn", "cn-sd", "cn-n", "cn-sx", "cn-sn", "cn-fj", "cn-gd", "cn-gx", "cn-hi"], "note": "朱元璋（洪武帝）が南京で即位し、大都を落とす" },
+      { "year": 1368, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-hn", "cn-hs", "cn-sd", "cn-sds", "cn-n", "cn-sx", "cn-sn", "cn-fj", "cn-gd", "cn-gx", "cn-hi"], "note": "朱元璋（洪武帝）が南京で即位し、大都を落とす" },
       { "year": 1371, "add": ["cn-sc", "cn-gs"] },
       { "year": 1382, "add": ["cn-yn", "cn-gz"], "note": "雲南を平定" },
       { "year": 1387, "add": ["manchuria-s"], "note": "遼東を得る" },
       { "year": 1407, "add": ["tonkin", "annam-n", "annam"], "note": "ベトナムを占領（〜1427年）" },
-      { "year": 1500, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-hi", "cn-sc", "cn-gz", "cn-yn", "manchuria-s"] }
+      { "year": 1500, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-hi", "cn-sc", "cn-gz", "cn-yn", "manchuria-s"] }
     ],
     "desc": "朱元璋（洪武帝）が南京で建てた漢人の王朝。永楽帝が北京に遷都した。北虜南倭に苦しみ、李自成の乱で滅亡した。",
     "importance": 3,
@@ -53,7 +53,7 @@
     "territory": [
       { "year": 1636, "contested": ["primorye"] },
       { "year": 1636, "add": ["manchuria", "manchuria-s"], "vassal": ["mongolia-in"], "note": "国号を清と改める（内モンゴルのチャハル部は1635年に服属）" },
-      { "year": 1644, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs"], "note": "李自成を破り北京に入る" },
+      { "year": 1644, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs"], "note": "李自成を破り北京に入る" },
       { "year": 1645, "add": ["cn-jn", "cn-zj", "cn-jx"], "contested": ["cn-hg", "cn-sc"], "note": "南京を占領" },
       { "year": 1646, "add": ["cn-fj"], "note": "福州を占領" },
       { "year": 1650, "add": ["cn-gd", "cn-gx", "cn-hi", "cn-hg"], "note": "広州・桂林を占領" },
@@ -142,9 +142,9 @@
       [1949, "中華民国（台湾）"]
     ],
     "territory": [
-      { "year": 1912, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-hi", "cn-sc", "cn-gz", "cn-yn", "manchuria", "manchuria-s", "mongolia-in", "qinghai", "dzungaria", "tarim"], "note": "清の滅亡" },
+      { "year": 1912, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-hi", "cn-sc", "cn-gz", "cn-yn", "manchuria", "manchuria-s", "mongolia-in", "qinghai", "dzungaria", "tarim"], "note": "清の滅亡" },
       { "year": 1945, "add": ["taiwan"], "note": "日本の降伏で台湾を回復" },
-      { "year": 1949, "remove": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-sc", "cn-gz", "cn-yn", "manchuria", "manchuria-s", "mongolia-in", "qinghai", "dzungaria", "tarim"], "note": "国共内戦に敗れ、台湾へ移る" },
+      { "year": 1949, "remove": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-sc", "cn-gz", "cn-yn", "manchuria", "manchuria-s", "mongolia-in", "qinghai", "dzungaria", "tarim"], "note": "国共内戦に敗れ、台湾へ移る" },
       { "year": 1950, "remove": ["cn-hi"], "note": "海南島を失う" }
     ],
     "desc": "辛亥革命で成立。孫文が臨時大総統、のち袁世凱が大総統となった。1928年に国民党の南京国民政府が全国をほぼ統一。1949年に台湾へ移った。",
@@ -206,7 +206,7 @@
     "end": 2000,
     "color": "#E07A62",
     "territory": [
-      { "year": 1949, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-sc", "cn-gz", "cn-yn", "manchuria", "manchuria-s", "mongolia-in", "qinghai", "dzungaria", "tarim"], "note": "建国" },
+      { "year": 1949, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-sc", "cn-gz", "cn-yn", "manchuria", "manchuria-s", "mongolia-in", "qinghai", "dzungaria", "tarim"], "note": "建国" },
       { "year": 1950, "add": ["cn-hi"], "contested": ["tibet"], "note": "海南島を占領し、チベットに進軍" },
       { "year": 1951, "add": ["tibet"], "note": "チベットを併合" }
     ],
@@ -229,8 +229,8 @@
       [1897, "大韓帝国"]
     ],
     "territory": [
-      { "year": 1392, "add": ["korea-n", "korea-c", "korea-s", "korea-sw"], "note": "李成桂が建国" },
-      { "year": 1500, "add": ["korea-n", "korea-s", "korea-c", "korea-sw"] }
+      { "year": 1392, "add": ["korea-n", "korea-c", "korea-s", "korea-gaya", "korea-sw"], "note": "李成桂が建国" },
+      { "year": 1500, "add": ["korea-n", "korea-s", "korea-gaya", "korea-c", "korea-sw"] }
     ],
     "desc": "李成桂が建てた王朝。両班が支配層。16世紀末に豊臣秀吉の侵攻（壬辰・丁酉倭乱）、17世紀に後金・清の侵攻を受け、清の属国となった。",
     "importance": 3,
@@ -273,9 +273,9 @@
     "end": 2000,
     "color": "#6FB6C9",
     "territory": [
-      { "year": 1948, "add": ["korea-s", "korea-c", "korea-sw"], "note": "建国" },
-      { "year": 1950, "contested": ["korea-s", "korea-c", "korea-sw"], "note": "朝鮮戦争（〜1953年）" },
-      { "year": 1953, "add": ["korea-s", "korea-c", "korea-sw"], "note": "休戦協定" }
+      { "year": 1948, "add": ["korea-s", "korea-gaya", "korea-c", "korea-sw"], "note": "建国" },
+      { "year": 1950, "contested": ["korea-s", "korea-gaya", "korea-c", "korea-sw"], "note": "朝鮮戦争（〜1953年）" },
+      { "year": 1953, "add": ["korea-s", "korea-gaya", "korea-c", "korea-sw"], "note": "休戦協定" }
     ],
     "desc": "朝鮮半島の南部に成立。李承晩が初代大統領。",
     "importance": 3,
@@ -317,17 +317,17 @@
       { "year": 1869, "add": ["ezo"], "note": "蝦夷地を北海道と改称" },
       { "year": 1879, "add": ["ryukyu"], "note": "琉球処分（沖縄県を設置）" },
       { "year": 1895, "colony": ["taiwan"], "note": "下関条約" },
-      { "year": 1905, "vassal": ["korea-n", "korea-s", "korea-c", "korea-sw"], "contested": ["sakhalin"], "note": "ポーツマス条約で樺太南部を得る。第2次日韓協約で韓国を保護国化" },
-      { "year": 1910, "colony": ["korea-n", "korea-s", "korea-c", "korea-sw"], "note": "韓国併合" },
+      { "year": 1905, "vassal": ["korea-n", "korea-s", "korea-gaya", "korea-c", "korea-sw"], "contested": ["sakhalin"], "note": "ポーツマス条約で樺太南部を得る。第2次日韓協約で韓国を保護国化" },
+      { "year": 1910, "colony": ["korea-n", "korea-s", "korea-gaya", "korea-c", "korea-sw"], "note": "韓国併合" },
       { "year": 1914, "colony": ["x-mnp", "x-plw", "x-fsm", "x-mhl"], "note": "ドイツ領の南洋諸島を占領（のち委任統治）" },
-      { "year": 1937, "contested": ["cn-n", "cn-sd", "cn-sx", "cn-jn", "cn-zj"], "note": "日中戦争。北京・上海・南京を占領" },
-      { "year": 1938, "contested": ["cn-hn", "cn-hg", "cn-gd"], "note": "武漢・広州を占領" },
+      { "year": 1937, "contested": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-jn", "cn-zj"], "note": "日中戦争。北京・上海・南京を占領" },
+      { "year": 1938, "contested": ["cn-hn", "cn-hs", "cn-hg", "cn-gd"], "note": "武漢・広州を占領" },
       { "year": 1940, "contested": ["tonkin"], "note": "北部仏印進駐" },
       { "year": 1941, "contested": ["x-gum"] },
       { "year": 1941, "contested": ["annam-n", "annam", "cochinchina", "cambodia", "laos"], "note": "南部仏印進駐" },
-      { "year": 1942, "contested": ["malaya", "singapore", "malacca", "penang", "sabah", "sarawak", "brunei", "luzon", "visayas", "mindanao", "burma-l", "burma-u", "arakan", "tenasserim", "shan", "java-w", "java-c", "java-e", "sumatra", "aceh", "kalimantan", "sulawesi", "moluccas", "lesser-sunda", "papua-w", "timor-e"], "note": "東南アジアを占領" },
+      { "year": 1942, "contested": ["malaya", "singapore", "malacca", "penang", "sabah", "sarawak", "brunei", "luzon", "visayas", "mindanao", "burma-l", "burma-u", "arakan", "tenasserim", "shan", "java-w", "banten", "java-c", "java-e", "sumatra", "aceh", "kalimantan", "sulawesi", "moluccas", "lesser-sunda", "papua-w", "timor-e"], "note": "東南アジアを占領" },
       { "year": 1944, "remove": ["x-mnp", "x-plw", "x-fsm", "x-mhl", "x-gum"] },
-      { "year": 1945, "remove": ["taiwan", "korea-n", "korea-s", "korea-c", "korea-sw", "sakhalin", "ryukyu", "cn-n", "cn-sd", "cn-sx", "cn-jn", "cn-zj", "cn-hn", "cn-hg", "cn-gd", "tonkin", "annam-n", "annam", "cochinchina", "cambodia", "laos", "malaya", "singapore", "malacca", "penang", "sabah", "sarawak", "brunei", "luzon", "visayas", "mindanao", "burma-l", "burma-u", "arakan", "tenasserim", "shan", "java-w", "java-c", "java-e", "sumatra", "aceh", "kalimantan", "sulawesi", "moluccas", "lesser-sunda", "papua-w", "timor-e"], "note": "敗戦" },
+      { "year": 1945, "remove": ["taiwan", "korea-n", "korea-s", "korea-gaya", "korea-c", "korea-sw", "sakhalin", "ryukyu", "cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-jn", "cn-zj", "cn-hn", "cn-hs", "cn-hg", "cn-gd", "tonkin", "annam-n", "annam", "cochinchina", "cambodia", "laos", "malaya", "singapore", "malacca", "penang", "sabah", "sarawak", "brunei", "luzon", "visayas", "mindanao", "burma-l", "burma-u", "arakan", "tenasserim", "shan", "java-w", "banten", "java-c", "java-e", "sumatra", "aceh", "kalimantan", "sulawesi", "moluccas", "lesser-sunda", "papua-w", "timor-e"], "note": "敗戦" },
       { "year": 1972, "add": ["ryukyu"], "note": "沖縄返還" }
     ],
     "desc": "参考として表示。",
@@ -405,6 +405,25 @@
     "descVerified": false,
     "desc": "日本国憲法のもとでの第二次世界大戦後の日本。",
     "color": "#8A5AA8"
+  },
+  {
+    "id": "sanzan",
+    "name": "三山（北山・中山・南山）",
+    "aliases": ["三山時代", "北山", "中山", "南山"],
+    "region": "jp",
+    "start": 1322,
+    "end": 1428,
+    "color": "#C98A5B",
+    "minor": true,
+    "noQuiz": true,
+    "territory": [
+      { "year": 1322, "add": ["ryukyu"], "note": "沖縄島に北山・中山・南山の3つの勢力が並び立つ" }
+    ],
+    "desc": "14世紀から15世紀初めの沖縄島に並び立った3つの勢力。それぞれ明に朝貢した。1429年に中山の尚巴志が統一し、琉球王国となった。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "始まりは14世紀初めごろ。1322年は北山の王が立ったとされる年",
+    "descVerified": false
   },
   {
     "id": "ryukyu-k",
@@ -558,7 +577,7 @@
   {
     "id": "bukhara",
     "name": "ブハラ=ハン国",
-    "aliases": ["ブハラ"],
+    "aliases": ["ブハラ", "ボハラ=ハン国"],
     "region": "ia",
     "start": 1500,
     "end": 1920,
@@ -664,13 +683,15 @@
       [1939, "タイ"]
     ],
     "territory": [
-      { "year": 1351, "add": ["siam"], "note": "ラーマティボディ1世がアユタヤを都に即位" },
+      { "year": 1351, "add": ["siam", "siam-s"], "note": "ラーマティボディ1世がアユタヤを都に即位" },
+      { "year": 1438, "add": ["siam-n"], "note": "スコータイ朝を併合" },
       { "year": 1460, "add": ["tenasserim"], "note": "テナセリムを支配" },
-      { "year": 1500, "add": ["siam"], "vassal": ["pattani"] },
+      { "year": 1500, "add": ["siam", "siam-n", "siam-s"], "vassal": ["pattani"] },
       { "year": 1765, "remove": ["tenasserim"] },
       { "year": 1775, "vassal": ["lanna"], "note": "ラーンナーをビルマから奪う" },
-      { "year": 1779, "vassal": ["laos"], "note": "ラオスの諸王国を従える" },
+      { "year": 1779, "vassal": ["laos", "isan"], "note": "ラオスの諸王国を従える" },
       { "year": 1785, "add": ["pattani"], "note": "パタニを征服", "uncertain": true },
+      { "year": 1828, "add": ["isan"], "note": "ヴィエンチャンの王の反乱をおさえ、東北部を直接治める" },
       { "year": 1893, "remove": ["laos"], "note": "フランスにメコン川左岸を割譲" },
       { "year": 1899, "add": ["lanna"], "note": "ラーンナーを併合" }
     ],
@@ -739,13 +760,13 @@
       { "year": 1539, "add": ["burma-l"], "note": "ペグーを占領" },
       { "year": 1555, "add": ["shan"], "note": "アヴァを占領し上ビルマを統一" },
       { "year": 1558, "vassal": ["lanna"], "note": "チェンマイ（ラーンナー）を服属させる" },
-      { "year": 1564, "vassal": ["siam"], "note": "アユタヤを服属させる", "uncertain": true },
-      { "year": 1584, "remove": ["siam"], "note": "アユタヤがナレースエン王のもとで独立を回復" },
+      { "year": 1564, "vassal": ["siam", "siam-n", "siam-s"], "note": "アユタヤを服属させる", "uncertain": true },
+      { "year": 1584, "remove": ["siam", "siam-n", "siam-s"], "note": "アユタヤがナレースエン王のもとで独立を回復" },
       { "year": 1752, "contested": ["burma-u", "burma-l"], "note": "タウングー朝が滅び、コンバウン朝が再統一へ" },
       { "year": 1757, "add": ["burma-u", "burma-l"], "note": "コンバウン朝が下ビルマを平定" },
       { "year": 1765, "add": ["tenasserim"], "note": "コンバウン朝がテナセリムを奪う" },
-      { "year": 1767, "contested": ["siam"], "note": "アユタヤ朝を滅ぼす" },
-      { "year": 1770, "remove": ["siam"], "note": "シャムのタークシンが回復" },
+      { "year": 1767, "contested": ["siam", "siam-n"], "note": "アユタヤ朝を滅ぼす" },
+      { "year": 1770, "remove": ["siam", "siam-n"], "note": "シャムのタークシンが回復" },
       { "year": 1775, "remove": ["lanna"] },
       { "year": 1785, "add": ["arakan"], "note": "アラカン王国を併合" },
       { "year": 1948, "add": ["burma-u", "burma-l", "arakan", "tenasserim", "shan"], "note": "イギリスから独立" }
@@ -822,10 +843,11 @@
       { "year": 1471, "contested": ["champa"], "note": "チャンパーの都ヴィジャヤを落とす" },
       { "year": 1500, "add": ["tonkin", "annam-n", "annam"], "vassal": ["champa"] },
       { "year": 1527, "contested": ["tonkin", "annam-n", "annam"], "note": "莫登庸が帝位を奪う（南北に分裂）" },
-      { "year": 1592, "add": ["tonkin", "annam-n", "annam"], "note": "黎朝が回復（実権は北の鄭氏・南の阮氏）" },
-      { "year": 1698, "add": ["cochinchina"], "note": "阮氏がメコン川下流（サイゴン）に進出", "uncertain": true },
-      { "year": 1773, "contested": ["tonkin", "annam-n", "annam", "cochinchina"], "note": "西山の乱" },
-      { "year": 1802, "add": ["tonkin", "annam-n", "annam", "cochinchina"], "note": "阮福暎が全土を統一" },
+      { "year": 1592, "add": ["tonkin", "annam-n", "annam"], "note": "黎朝が回復（実権は北の鄭氏）" },
+      { "year": 1773, "contested": ["annam"], "note": "西山（タイソン）の乱" },
+      { "year": 1777, "contested": ["cochinchina"], "vassal": ["champa"], "note": "西山の軍が広南の阮氏を滅ぼす" },
+      { "year": 1786, "contested": ["tonkin", "annam-n"], "note": "西山の軍が北部に入り、鄭氏を倒す" },
+      { "year": 1802, "add": ["tonkin", "annam-n", "annam", "cochinchina"], "note": "阮福暎が全土を統一", "vassal": ["champa"] },
       { "year": 1832, "add": ["champa"], "note": "チャンパーを併合" }
     ],
     "desc": "ベトナム人の国。黎朝のもとで南のチャンパーを圧迫し、阮朝が全土を統一した。19世紀後半にフランスの保護国となった。",
@@ -837,6 +859,27 @@
       [939, 1407],
       [1428, 1945]
     ]
+  },
+  {
+    "id": "nguyen-lords",
+    "name": "広南王国（阮氏）",
+    "aliases": ["広南王国", "広南国", "広南", "広南阮氏", "阮氏"],
+    "region": "sea",
+    "start": 1558,
+    "end": 1777,
+    "color": "#D8A24A",
+    "territory": [
+      { "year": 1600, "contested": ["annam"], "note": "阮潢が順化（フエ）で自立に向かう" },
+      { "year": 1627, "add": ["annam"], "note": "北の鄭氏との戦いが始まり、南北に分かれる" },
+      { "year": 1693, "vassal": ["champa"], "note": "チャンパーを従える" },
+      { "year": 1698, "contested": ["cochinchina"], "note": "メコン川下流（サイゴン）に進出" },
+      { "year": 1757, "add": ["cochinchina"], "note": "メコン川下流をほぼおさめる", "uncertain": true }
+    ],
+    "desc": "ベトナム中部のフエを中心に、黎朝の家臣の阮氏が事実上の独立国として治めた政権。北の鄭氏と争いながら南のメコン川下流まで広がり、西山の乱で滅んだ。一族の阮福暎が、のちに阮朝を建てた。",
+    "importance": 2,
+    "uncertain": true,
+    "memo": "始まりは阮潢が順化に入った1558年とした。鄭氏との境はザイン川（北緯17.7度ごろ）で、地図では北緯17度の線で近似している。名目では黎朝の一部だった",
+    "descVerified": false
   },
   {
     "id": "le",
@@ -883,6 +926,7 @@
   {
     "id": "champa-k",
     "name": "チャンパー",
+    "aliases": ["林邑", "環王", "占城"],
     "region": "sea",
     "start": 192,
     "end": 1832,
@@ -910,8 +954,10 @@
     "color": "#D6A6B4",
     "names": [
       [1953, "カンボジア王国"],
+      [1970, "クメール共和国"],
       [1975, "民主カンプチア"],
-      [1979, "カンボジア"]
+      [1979, "カンボジア人民共和国"],
+      [1989, "カンボジア"]
     ],
     "territory": [
       { "year": 1431, "add": ["cambodia", "cochinchina"], "note": "アンコールを放棄し、都を南へ移す" },
@@ -938,7 +984,7 @@
       [1975, "ラオス人民民主共和国"]
     ],
     "territory": [
-      { "year": 1353, "add": ["laos"], "note": "ファーグムがラーンサーン王国を建てる" },
+      { "year": 1353, "add": ["laos"], "note": "ファーグムがラーンサーン王国を建てる。東北タイの高原にも勢力をのばす", "contested": ["isan"] },
       { "year": 1500, "add": ["laos"] },
       { "year": 1953, "add": ["laos"], "note": "フランスから独立" }
     ],
@@ -993,7 +1039,7 @@
     "end": 1903,
     "minor": true,
     "territory": [
-      { "year": 1500, "add": ["aceh"], "contested": ["sumatra"] }
+      { "year": 1524, "add": ["aceh"], "contested": ["sumatra"], "note": "パサイを併合し、スマトラ北部をまとめる" }
     ],
     "desc": "スマトラ北端のイスラーム国家。オランダとのアチェ戦争（1873〜1904年ごろ）で征服された。",
     "importance": 1,
@@ -1027,7 +1073,7 @@
     "end": 1813,
     "minor": true,
     "territory": [
-      { "year": 1527, "add": ["java-w"] }
+      { "year": 1527, "add": ["java-w", "banten"] }
     ],
     "desc": "ジャワ西部のイスラーム国家。胡椒貿易で栄えた。",
     "importance": 1,
@@ -1108,8 +1154,8 @@
     "end": 2000,
     "color": "#E3A0A0",
     "territory": [
-      { "year": 1945, "contested": ["java-w", "java-c", "java-e", "sumatra"], "note": "スカルノが独立を宣言" },
-      { "year": 1949, "add": ["java-w", "java-c", "java-e", "sumatra", "aceh", "kalimantan", "sulawesi", "moluccas", "lesser-sunda"], "note": "ハーグ協定で独立を承認される" },
+      { "year": 1945, "contested": ["java-w", "banten", "java-c", "java-e", "sumatra"], "note": "スカルノが独立を宣言" },
+      { "year": 1949, "add": ["java-w", "banten", "java-c", "java-e", "sumatra", "aceh", "kalimantan", "sulawesi", "moluccas", "lesser-sunda"], "note": "ハーグ協定で独立を承認される" },
       { "year": 1962, "contested": ["papua-w"], "note": "国連の暫定統治を経て翌年に編入" },
       { "year": 1963, "add": ["papua-w"], "note": "西イリアンを編入" },
       { "year": 1975, "contested": ["timor-e"], "note": "東ティモールに侵攻" },
@@ -1234,7 +1280,8 @@
     "color": "#C9A889",
     "territory": [
       { "year": 1451, "add": ["hindustan", "punjab-e", "punjab"], "note": "バフルール=ローディーが即位" },
-      { "year": 1500, "add": ["hindustan", "punjab-e", "bihar"], "contested": ["punjab"] }
+      { "year": 1479, "add": ["awadh"], "note": "シャルキー朝を滅ぼしジャウンプルを併合" },
+      { "year": 1500, "add": ["hindustan", "awadh", "punjab-e", "bihar"], "contested": ["punjab"] }
     ],
     "desc": "デリー=スルタン朝の最後の王朝（アフガン系）。パーニーパットの戦いでバーブルに敗れた。",
     "importance": 2,
@@ -1253,9 +1300,9 @@
     ],
     "color": "#E58867",
     "territory": [
-      { "year": 1526, "add": ["hindustan", "punjab", "punjab-e", "afg-kabul"], "note": "パーニーパットの戦いでロディー朝を破る" },
+      { "year": 1526, "add": ["hindustan", "awadh", "punjab", "punjab-e", "afg-kabul"], "note": "パーニーパットの戦いでロディー朝を破る" },
       { "year": 1529, "add": ["bihar"] },
-      { "year": 1555, "add": ["hindustan", "punjab", "punjab-e", "afg-kabul"], "note": "フマーユーンがデリーを回復" },
+      { "year": 1555, "add": ["hindustan", "awadh", "punjab", "punjab-e", "afg-kabul"], "note": "フマーユーンがデリーを回復" },
       { "year": 1562, "add": ["malwa"], "vassal": ["rajputana"], "note": "アクバルがマールワーを併合し、ラージプート諸侯を従える" },
       { "year": 1573, "add": ["gujarat"], "note": "グジャラートを征服" },
       { "year": 1576, "contested": ["orissa"] },
@@ -1290,7 +1337,7 @@
     "end": 1555,
     "color": "#D8B48C",
     "territory": [
-      { "year": 1540, "add": ["hindustan", "punjab", "punjab-e", "bihar", "bengal-w", "bengal-e", "malwa"] }
+      { "year": 1540, "add": ["hindustan", "awadh", "punjab", "punjab-e", "bihar", "bengal-w", "bengal-e", "malwa"] }
     ],
     "desc": "アフガン系のシェール=シャーがフマーユーンを追い出して建てた王朝。",
     "importance": 1,
@@ -1380,6 +1427,23 @@
     "memo": "",
     "descVerified": false,
     "desc": "ムガル帝国の総督（ニザーム）がデカン高原に建てた国。インドの独立後にインドに併合された。"
+  },
+  {
+    "id": "awadh-n",
+    "name": "アワド王国",
+    "aliases": ["アワド", "アワド藩王国", "アワド太守"],
+    "region": "sa",
+    "start": 1722,
+    "end": 1856,
+    "color": "#9DC3E6",
+    "territory": [
+      { "year": 1722, "add": ["awadh"], "note": "ムガル帝国の太守が自立" }
+    ],
+    "desc": "18世紀、ムガル帝国の太守がガンジス川中流域で自立した国。都はファイザーバード、のちラクナウ。1801年にイギリスに従い、1856年に併合されたことが、翌年のインド大反乱の一因となった。",
+    "importance": 2,
+    "uncertain": false,
+    "memo": "1801年の条約で領地の半分ほど（ガンジス川とヤムナー川の間の下流やゴーラクプルなど）をイギリスに割譲した。地図では1856年まで同じ範囲で示す",
+    "descVerified": false
   },
   {
     "id": "mysore",
@@ -1536,13 +1600,13 @@
   {
     "id": "india",
     "name": "インド",
-    "aliases": ["インド連邦"],
+    "aliases": ["インド連邦", "インド共和国"],
     "region": "sa",
     "start": 1947,
     "end": 2000,
     "color": "#F0A35E",
     "territory": [
-      { "year": 1947, "add": ["punjab-e", "hindustan", "rajputana", "gujarat", "malwa", "bengal-w", "bihar", "orissa", "gondwana", "maharashtra", "andhra", "karnataka", "kerala", "tamil", "assam", "andaman"], "contested": ["kashmir"], "note": "インド・パキスタンが分離独立" },
+      { "year": 1947, "add": ["punjab-e", "hindustan", "awadh", "rajputana", "gujarat", "malwa", "bengal-w", "bihar", "orissa", "gondwana", "maharashtra", "andhra", "karnataka", "kerala", "tamil", "assam", "andaman"], "contested": ["kashmir"], "note": "インド・パキスタンが分離独立" },
       { "year": 1948, "add": ["telangana"], "note": "ハイデラバードを併合" },
       { "year": 1961, "add": ["goa"], "note": "ゴアを併合" }
     ],
@@ -1805,6 +1869,7 @@
   {
     "id": "qajar",
     "name": "カージャール朝",
+    "aliases": ["ガージャール朝"],
     "region": "wa",
     "start": 1796,
     "end": 1925,
@@ -1867,6 +1932,7 @@
     "names": [
       [1744, "ワッハーブ王国"],
       [1902, "サウード家（リヤド）"],
+      [1926, "ヒジャーズ=ネジド王国"],
       [1932, "サウジアラビア王国"]
     ],
     "territory": [
@@ -2198,21 +2264,81 @@
     "name": "湾岸の首長国",
     "region": "wa",
     "start": 1720,
-    "end": 2000,
+    "end": 1971,
     "minor": true,
     "territory": [
       { "year": 1720, "add": ["uae"], "note": "休戦海岸のカワーシム家などの首長国" },
       { "year": 1752, "add": ["kuwait"], "note": "サバーフ家がクウェートの首長になる" },
       { "year": 1783, "add": ["bahrain", "qatar"], "note": "ハリーファ家がバーレーンを治める" },
-      { "year": 1868, "add": ["qatar"], "note": "サーニー家がカタールを治める" },
-      { "year": 1971, "add": ["bahrain", "qatar", "uae"], "note": "イギリスから独立（バーレーン・カタール・アラブ首長国連邦）" }
+      { "year": 1868, "add": ["qatar"], "note": "サーニー家がカタールを治める" }
     ],
     "importance": 1,
     "uncertain": false,
     "memo": "",
     "descVerified": false,
-    "desc": "ペルシア湾岸の首長国（クウェート・バーレーン・カタール・休戦海岸）。19世紀からイギリスの保護下に入り、1961〜71年に独立した（地図ではまとめて表示。クウェートは1961年から別に表示）。",
+    "desc": "ペルシア湾岸の首長国（クウェート・バーレーン・カタール・休戦海岸）。19世紀からイギリスの保護下に入り、1961〜71年に独立した。独立したあとは国ごとに表示している。",
     "color": "#5A8FD8"
+  },
+  {
+    "id": "uae-r",
+    "name": "アラブ首長国連邦",
+    "aliases": ["UAE"],
+    "region": "wa",
+    "start": 1971,
+    "end": 2000,
+    "color": "#7F9BDB",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1971, "add": ["uae"], "note": "イギリスから独立" }
+    ],
+    "desc": "1971年に、休戦海岸とよばれた首長国がまとまって独立した国。首都はアブダビ。石油で豊かになった。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "qatar-r",
+    "name": "カタール",
+    "region": "wa",
+    "start": 1971,
+    "end": 2000,
+    "color": "#7F9BDB",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1971, "add": ["qatar"], "note": "イギリスから独立" }
+    ],
+    "desc": "1971年にイギリスから独立したペルシア湾岸の国。首都はドーハ。石油と天然ガスを産する。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "bahrain-r",
+    "name": "バーレーン",
+    "region": "wa",
+    "start": 1971,
+    "end": 2000,
+    "color": "#E9B44C",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1971, "add": ["bahrain"], "note": "イギリスから独立" }
+    ],
+    "desc": "1971年にイギリスから独立したペルシア湾の島国。首都はマナーマ。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
   },
   {
     "id": "cyprus-r",
@@ -2663,7 +2789,7 @@
   {
     "id": "britain",
     "name": "イギリス",
-    "aliases": ["イングランド", "グレートブリテン", "連合王国"],
+    "aliases": ["イングランド", "グレートブリテン", "連合王国", "グレートブリテン=アイルランド連合王国"],
     "region": "we",
     "start": 927,
     "end": 2000,
@@ -2727,9 +2853,10 @@
       { "year": 1800, "contested": ["malta"], "note": "マルタを占領" },
       { "year": 1800, "vassal": ["telangana"], "note": "ハイデラバードを保護下に" },
       { "year": 1801, "colony": ["tamil"], "note": "カルナティックを併合" },
+      { "year": 1801, "vassal": ["awadh"], "note": "アワド王国を従える" },
       { "year": 1802, "colony": ["trinidad"], "note": "アミアンの和約" },
       { "year": 1803, "contested": ["guyana"], "note": "オランダ領ギアナを占領" },
-      { "year": 1803, "vassal": ["hindustan"], "colony": ["orissa"], "note": "デリーを占領" },
+      { "year": 1803, "colony": ["hindustan", "orissa"], "note": "デリーを占領" },
       { "year": 1806, "colony": ["cape"] },
       { "year": 1808, "colony": ["sierra-leone"] },
       { "year": 1809, "vassal": ["punjab-e"], "note": "サトレジ川の東のシク諸侯を保護下に" },
@@ -2757,7 +2884,7 @@
       { "year": 1849, "vassal": ["kashmir"], "colony": ["punjab", "nwfp"], "note": "シク戦争" },
       { "year": 1852, "colony": ["burma-l"], "note": "第2次ビルマ戦争" },
       { "year": 1853, "colony": ["gondwana"], "note": "ナーグプル王国を併合" },
-      { "year": 1856, "colony": ["hindustan"], "note": "アワドを併合" },
+      { "year": 1856, "colony": ["awadh"], "note": "アワドを併合" },
       { "year": 1857, "colony": ["x-ioa"] },
       { "year": 1858, "colony": ["andaman", "bc"], "note": "アンダマン諸島に流刑地／ブリティッシュ・コロンビア植民地" },
       { "year": 1858, "colony": ["bihar", "bengal-w", "bengal-e"], "note": "インドを直接統治" },
@@ -2806,7 +2933,7 @@
       { "year": 1941, "contested": ["somalia"], "note": "イタリア領ソマリランドを占領" },
       { "year": 1943, "contested": ["tripolitania", "cyrenaica"], "note": "リビアを占領（軍政）" },
       { "year": 1946, "colony": ["sarawak", "sabah"] },
-      { "year": 1947, "remove": ["punjab-e", "hindustan", "rajputana", "gujarat", "malwa", "bengal-w", "bihar", "orissa", "gondwana", "maharashtra", "andhra", "karnataka", "kerala", "tamil", "assam", "andaman", "punjab", "sindh", "nwfp", "baluchistan", "bengal-e", "kashmir", "telangana", "karnataka", "rajputana"], "note": "インド・パキスタンの独立" },
+      { "year": 1947, "remove": ["punjab-e", "hindustan", "awadh", "rajputana", "gujarat", "malwa", "bengal-w", "bihar", "orissa", "gondwana", "maharashtra", "andhra", "karnataka", "kerala", "tamil", "assam", "andaman", "punjab", "sindh", "nwfp", "baluchistan", "bengal-e", "kashmir", "telangana", "karnataka", "rajputana"], "note": "インド・パキスタンの独立" },
       { "year": 1948, "remove": ["burma-u", "burma-l", "arakan", "tenasserim", "shan", "ceylon", "palestine"], "note": "ビルマ・セイロンの独立、パレスチナから撤退" },
       { "year": 1950, "remove": ["somalia"] },
       { "year": 1951, "remove": ["tripolitania", "cyrenaica"] },
@@ -3489,9 +3616,10 @@
       { "year": 1664, "remove": ["new-york"], "note": "イギリスに奪われる" },
       { "year": 1667, "colony": ["suriname"], "note": "スリナムを得る" },
       { "year": 1669, "contested": ["sulawesi"], "note": "マカッサルを攻略（ボンガヤ条約）" },
+      { "year": 1684, "vassal": ["banten"], "note": "バンテン王国を従える" },
       { "year": 1755, "vassal": ["java-c", "java-e"], "note": "マタラム王国を分割して従える" },
       { "year": 1796, "remove": ["ceylon"] },
-      { "year": 1800, "colony": ["java-w", "java-c", "java-e", "moluccas"], "note": "オランダ領東インド" },
+      { "year": 1800, "colony": ["java-w", "banten", "java-c", "java-e", "moluccas"], "note": "オランダ領東インド" },
       { "year": 1806, "remove": ["cape"] },
       { "year": 1814, "contested": ["belgium", "liege", "luxembourg"], "note": "南ネーデルラントを治める（翌年ネーデルラント連合王国）" },
       { "year": 1814, "remove": ["guyana"], "note": "イギリスに譲る" },
@@ -3503,7 +3631,7 @@
       { "year": 1873, "contested": ["aceh"], "note": "アチェ戦争" },
       { "year": 1903, "colony": ["aceh", "papua-w"], "note": "アチェを征服" },
       { "year": 1910, "colony": ["sumatra", "sulawesi", "kalimantan", "lesser-sunda"], "uncertain": true },
-      { "year": 1949, "remove": ["java-w", "java-c", "java-e", "moluccas", "sumatra", "sulawesi", "kalimantan", "lesser-sunda", "aceh"], "note": "インドネシアの独立" },
+      { "year": 1949, "remove": ["java-w", "banten", "java-c", "java-e", "moluccas", "sumatra", "sulawesi", "kalimantan", "lesser-sunda", "aceh"], "note": "インドネシアの独立" },
       { "year": 1962, "remove": ["papua-w"] },
       { "year": 1975, "remove": ["suriname"] }
     ],
@@ -3522,7 +3650,6 @@
     "color": "#F0C36A",
     "territory": [
       { "year": 1830, "add": ["belgium", "liege"], "note": "オランダから独立" },
-      { "year": 1885, "vassal": ["congo", "kongo"], "note": "コンゴ自由国（レオポルド2世の私有地）" },
       { "year": 1908, "colony": ["congo", "kongo"], "note": "ベルギー領コンゴ" },
       { "year": 1916, "vassal": ["rwanda-burundi", "burundi"], "note": "ルワンダ・ブルンジ", "uncertain": true },
       { "year": 1960, "remove": ["congo", "kongo"] },
@@ -3532,6 +3659,22 @@
     "importance": 2,
     "uncertain": false,
     "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "congo-free",
+    "name": "コンゴ自由国",
+    "region": "af",
+    "start": 1885,
+    "end": 1908,
+    "color": "#EFC28F",
+    "territory": [
+      { "year": 1885, "add": ["congo", "kongo"], "note": "ベルリン会議で、ベルギー王レオポルド2世の私有地として認められる" }
+    ],
+    "desc": "ベルリン会議で、ベルギー王レオポルド2世の私有地として認められた国。ゴムなどの採取で住民を苛酷に働かせたことが国際的に非難され、1908年にベルギーの植民地となった。",
+    "importance": 2,
+    "uncertain": false,
+    "memo": "国境を今のコンゴ民主共和国で近似している。奥地まで支配がおよんだのは1890年代",
     "descVerified": false
   },
   {
@@ -3724,7 +3867,7 @@
   {
     "id": "prussia",
     "name": "プロイセン",
-    "aliases": ["ブランデンブルク", "プロイセン王国", "ホーエンツォレルン家"],
+    "aliases": ["ブランデンブルク", "プロイセン王国", "ホーエンツォレルン家", "北ドイツ連邦"],
     "region": "ce",
     "start": 1157,
     "end": 1871,
@@ -3733,7 +3876,8 @@
       [1157, "ブランデンブルク辺境伯領"],
       [1415, "ブランデンブルク選帝侯国"],
       [1618, "ブランデンブルク=プロイセン"],
-      [1701, "プロイセン王国"]
+      [1701, "プロイセン王国"],
+      [1867, "北ドイツ連邦（プロイセン）"]
     ],
     "territory": [
       { "year": 1157, "add": ["brandenburg"], "note": "アルブレヒト熊公が辺境伯となる" },
@@ -4178,10 +4322,8 @@
     "start": 1991,
     "end": 2000,
     "minor": true,
-    "territory": [
-      { "year": 1991, "add": ["ukraine-lb", "ukraine-rb", "podolia", "volhynia", "galicia-e", "sloboda", "zaporozhia", "pontic", "crimea", "bukovina", "transcarpathia", "belarus", "belarus-w", "bessarabia", "georgia-e", "georgia-w", "armenia", "azerbaijan", "kazakh-n", "kazakh-w", "kazakh-s", "transoxiana", "fergana", "khwarazm", "turkmen", "tajik", "kyrgyz"], "note": "15の共和国が独立" }
-    ],
-    "desc": "ソ連の解体で1991年に独立したウクライナ・ベラルーシ・カフカス・中央アジアなどの国々。地図ではまとめて同じ色で表示している（バルト3国は国ごとに表示）。",
+    "territory": [],
+    "desc": "ソ連の解体で1991年に独立したウクライナ・ベラルーシ・カフカス・中央アジアなどの国々。勢力図では国ごとに分けて表示している。",
     "hideInCards": true,
     "noQuiz": true,
     "importance": 1,
@@ -4189,6 +4331,230 @@
     "memo": "",
     "descVerified": false,
     "color": "#9A4F8A"
+  },
+  {
+    "id": "ukraine-r",
+    "name": "ウクライナ",
+    "region": "ee",
+    "start": 1991,
+    "end": 2000,
+    "color": "#5FA873",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["ukraine-lb", "ukraine-rb", "podolia", "volhynia", "galicia-e", "sloboda", "zaporozhia", "pontic", "crimea", "bukovina", "transcarpathia"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した国。首都はキエフ（キーウ）。バルト3国をのぞく旧ソ連ではロシアに次ぐ人口をもち、1986年に事故を起こしたチェルノブイリ原子力発電所がある。",
+    "importance": 2,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "belarus-r",
+    "name": "ベラルーシ",
+    "aliases": ["白ロシア"],
+    "region": "ee",
+    "start": 1991,
+    "end": 2000,
+    "color": "#E9B44C",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["belarus", "belarus-w"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した国。首都はミンスク。ロシア・ウクライナとともに、独立国家共同体（CIS）の創設を決めた。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "moldova-r",
+    "name": "モルドヴァ",
+    "aliases": ["モルドバ"],
+    "region": "ee",
+    "start": 1991,
+    "end": 2000,
+    "color": "#9DC3E6",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["bessarabia"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した国。首都はキシナウ。ルーマニア語を話す人が多く、ほぼ昔のベッサラビアにあたる。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "georgia-r",
+    "name": "ジョージア",
+    "aliases": ["グルジア"],
+    "region": "wa",
+    "start": 1991,
+    "end": 2000,
+    "color": "#F2A04F",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["georgia-e", "georgia-w"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立したカフカスの国。首都はトビリシ。日本では長くグルジアと呼ばれた。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "armenia-r",
+    "name": "アルメニア",
+    "region": "wa",
+    "start": 1991,
+    "end": 2000,
+    "color": "#D8B9A0",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["armenia"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立したカフカスの国。首都はイェレヴァン。キリスト教徒が多く、ナゴルノ=カラバフをめぐってアゼルバイジャンと争った。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "azerbaijan-r",
+    "name": "アゼルバイジャン",
+    "region": "wa",
+    "start": 1991,
+    "end": 2000,
+    "color": "#D88FD0",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["azerbaijan"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立したカフカスの国。首都はカスピ海に面した油田の都市バクー。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "kazakhstan-r",
+    "name": "カザフスタン",
+    "region": "ia",
+    "start": 1991,
+    "end": 2000,
+    "color": "#5FA873",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["kazakh-n", "kazakh-w", "kazakh-s"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した中央アジアの国。旧ソ連でロシアに次ぐ広さをもつ。1997年に首都をアルマトイから北部のアスタナに移した。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "uzbekistan-r",
+    "name": "ウズベキスタン",
+    "region": "ia",
+    "start": 1991,
+    "end": 2000,
+    "color": "#9DC3E6",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["transoxiana", "fergana", "khwarazm"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した中央アジアの国。首都はタシケント。サマルカンドやブハラなど、昔のオアシス都市がある。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "turkmenistan-r",
+    "name": "トルクメニスタン",
+    "region": "ia",
+    "start": 1991,
+    "end": 2000,
+    "color": "#D88FD0",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["turkmen"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した中央アジアの国。首都はアシガバート。天然ガスを多く産する。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "tajikistan-r",
+    "name": "タジキスタン",
+    "region": "ia",
+    "start": 1991,
+    "end": 2000,
+    "color": "#5FA873",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["tajik"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した中央アジアの国。首都はドゥシャンベ。まわりのトルコ系の国々とちがい、イラン系のタジク人が多い。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "kyrgyzstan-r",
+    "name": "キルギス",
+    "aliases": ["キルギスタン"],
+    "region": "ia",
+    "start": 1991,
+    "end": 2000,
+    "color": "#B7C77E",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["kyrgyz"], "note": "1991年にソ連から独立" }
+    ],
+    "desc": "ソ連の解体で1991年に独立した中央アジアの山国。首都はビシュケク。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
   },
   {
     "id": "finland-r",
@@ -4211,6 +4577,7 @@
   {
     "id": "crimea-kh",
     "name": "クリミア=ハン国",
+    "aliases": ["クリム=ハン国", "クリミア（クリム）=ハン国"],
     "region": "ee",
     "start": 1441,
     "end": 1783,
@@ -4392,7 +4759,7 @@
   {
     "id": "papal",
     "name": "教皇領",
-    "aliases": ["教皇国家"],
+    "aliases": ["教皇国家", "ローマ教皇領"],
     "region": "ce",
     "start": 754,
     "end": 1870,
@@ -4582,6 +4949,7 @@
   {
     "id": "yugoslavia",
     "name": "ユーゴスラヴィア",
+    "aliases": ["新ユーゴスラヴィア連邦", "新ユーゴスラヴィア"],
     "region": "ee",
     "start": 1918,
     "end": 2000,
@@ -4612,17 +4980,56 @@
     "start": 1993,
     "end": 2000,
     "minor": true,
-    "territory": [
-      { "year": 1993, "add": ["bohemia", "slovakia"], "note": "チェコとスロヴァキアに分離" }
-    ],
+    "territory": [],
     "hideInCards": true,
     "noQuiz": true,
     "importance": 1,
     "uncertain": false,
     "memo": "",
     "descVerified": false,
-    "desc": "1993年にチェコスロヴァキアが分かれてできたチェコとスロヴァキア。",
+    "desc": "1993年にチェコスロヴァキアが分かれてできたチェコとスロヴァキア。勢力図では国ごとに分けて表示している。",
     "color": "#3FA07A"
+  },
+  {
+    "id": "czech-r",
+    "name": "チェコ",
+    "aliases": ["チェコ共和国"],
+    "region": "ce",
+    "start": 1993,
+    "end": 2000,
+    "color": "#5FA873",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1993, "add": ["bohemia"], "note": "チェコスロヴァキアから分離" }
+    ],
+    "desc": "1993年にチェコスロヴァキアが分かれてできた国。首都はプラハ。1999年にポーランド・ハンガリーとともにNATOに加わった。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "slovakia-r",
+    "name": "スロヴァキア",
+    "region": "ce",
+    "start": 1993,
+    "end": 2000,
+    "color": "#9DC3E6",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1993, "add": ["slovakia"], "note": "チェコスロヴァキアから分離" }
+    ],
+    "desc": "1993年にチェコスロヴァキアが分かれてできた国。首都はブラチスラヴァ。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
   },
   {
     "id": "ex-yugoslav",
@@ -4631,18 +5038,97 @@
     "start": 1991,
     "end": 2000,
     "minor": true,
-    "territory": [
-      { "year": 1991, "add": ["slovenia", "croatia", "slavonia", "dalmatia", "macedonia"] },
-      { "year": 1992, "add": ["bosnia"] }
-    ],
+    "territory": [],
     "hideInCards": true,
     "noQuiz": true,
     "importance": 1,
     "uncertain": false,
     "memo": "",
     "descVerified": false,
-    "desc": "ユーゴスラヴィアの解体で独立したスロヴェニア・クロアティア・ボスニア=ヘルツェゴヴィナなど。",
+    "desc": "ユーゴスラヴィアの解体で独立したスロヴェニア・クロアティア・マケドニア・ボスニア=ヘルツェゴヴィナ。勢力図では国ごとに分けて表示している。",
     "color": "#C8607A"
+  },
+  {
+    "id": "slovenia-r",
+    "name": "スロヴェニア",
+    "region": "ce",
+    "start": 1991,
+    "end": 2000,
+    "color": "#B08ACF",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["slovenia"], "note": "ユーゴスラヴィアから独立" }
+    ],
+    "desc": "1991年にユーゴスラヴィアからの独立を宣言した国。首都はリュブリャナ。連邦の中で最も工業が進んでいた。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "croatia-r",
+    "name": "クロアティア",
+    "region": "ee",
+    "start": 1991,
+    "end": 2000,
+    "color": "#5FA873",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["croatia", "slavonia", "dalmatia"], "note": "ユーゴスラヴィアから独立" }
+    ],
+    "desc": "1991年にユーゴスラヴィアからの独立を宣言した国。首都はザグレブ。カトリックが多く、独立をめぐって国内のセルビア人やユーゴスラヴィア軍と内戦になった。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "macedonia-r",
+    "name": "マケドニア",
+    "aliases": ["北マケドニア"],
+    "region": "ee",
+    "start": 1991,
+    "end": 2000,
+    "color": "#E0716F",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1991, "add": ["macedonia"], "note": "ユーゴスラヴィアから独立" }
+    ],
+    "desc": "1991年にユーゴスラヴィアから独立した国。首都はスコピエ。国名をめぐってギリシアと対立し、2019年に北マケドニアと改めた。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "bosnia-r",
+    "name": "ボスニア=ヘルツェゴヴィナ",
+    "aliases": ["ボスニア・ヘルツェゴヴィナ", "ボスニア"],
+    "region": "ee",
+    "start": 1992,
+    "end": 2000,
+    "color": "#E9B44C",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1992, "add": ["bosnia"], "note": "独立を宣言し、内戦が始まる" }
+    ],
+    "desc": "1992年にユーゴスラヴィアからの独立を宣言した国。首都はサライェヴォ。ムスリム・セルビア人・クロアティア人の間で内戦となり、1995年のデイトン合意で終わった。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
   },
   {
     "id": "montenegro-k",
@@ -4856,7 +5342,7 @@
   {
     "id": "new-france",
     "name": "ヌーヴェル=フランス",
-    "aliases": ["フランス領カナダ"],
+    "aliases": ["フランス領カナダ", "ニューフランス", "ニューフランス植民地"],
     "region": "am",
     "start": 1608,
     "end": 1763,
@@ -4892,9 +5378,9 @@
       { "year": 1900, "colony": ["x-asm"] },
       { "year": 1902, "remove": ["cuba"], "note": "キューバ独立（プラット条項）" },
       { "year": 1944, "colony": ["x-mnp", "x-plw", "x-fsm", "x-mhl"], "note": "日本の委任統治領を占領（のち信託統治）" },
-      { "year": 1945, "contested": ["korea-s", "korea-c", "korea-sw", "ryukyu"], "note": "朝鮮南部・沖縄を占領" },
+      { "year": 1945, "contested": ["korea-s", "korea-gaya", "korea-c", "korea-sw", "ryukyu"], "note": "朝鮮南部・沖縄を占領" },
       { "year": 1946, "remove": ["luzon", "visayas", "mindanao"], "note": "フィリピン独立" },
-      { "year": 1948, "remove": ["korea-s", "korea-c", "korea-sw"] },
+      { "year": 1948, "remove": ["korea-s", "korea-gaya", "korea-c", "korea-sw"] },
       { "year": 1972, "remove": ["ryukyu"], "note": "沖縄返還" },
       { "year": 1986, "remove": ["x-fsm", "x-mhl"] },
       { "year": 1994, "remove": ["x-plw"] }
@@ -5234,18 +5720,15 @@
   },
   {
     "id": "oceania-new",
-    "name": "オセアニアの国々",
+    "name": "オセアニアの島々の国",
     "region": "sea",
-    "start": 1901,
+    "start": 1962,
     "end": 2000,
     "minor": true,
     "territory": [
-      { "year": 1901, "add": ["australia"], "note": "オーストラリア連邦（イギリスの自治領）" },
-      { "year": 1907, "add": ["new-zealand"], "note": "ニュージーランド（自治領）" },
       { "year": 1962, "add": ["x-wsm"], "note": "西サモアが独立" },
       { "year": 1968, "add": ["x-nru"], "note": "ナウルが独立" },
       { "year": 1970, "add": ["x-fji", "x-ton"], "note": "フィジー・トンガが独立" },
-      { "year": 1975, "add": ["new-guinea-e"], "note": "パプアニューギニア" },
       { "year": 1978, "add": ["x-tuv", "x-slb"] },
       { "year": 1979, "add": ["x-kir"] },
       { "year": 1980, "add": ["x-vut"] },
@@ -5258,8 +5741,69 @@
     "uncertain": false,
     "memo": "",
     "descVerified": false,
-    "desc": "1901年に成立したオーストラリア連邦や、ニュージーランドなどのオセアニアの国々。",
+    "desc": "1960年代から独立した、サモア・ナウル・フィジー・トンガなどの太平洋の島々の国（地図ではまとめて表示）。オーストラリア・ニュージーランド・パプアニューギニアは別に表示している。",
     "color": "#8A5AA8"
+  },
+  {
+    "id": "australia-r",
+    "name": "オーストラリア",
+    "aliases": ["オーストラリア連邦"],
+    "region": "sea",
+    "start": 1901,
+    "end": 2000,
+    "color": "#E9B44C",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1901, "add": ["australia"], "note": "オーストラリア連邦（イギリスの自治領）" }
+    ],
+    "desc": "1901年に、イギリスの6つの植民地がまとまってできた自治領。白人だけの国をめざす白豪主義をとったが、1970年代に改め、多文化主義に転じた。",
+    "importance": 2,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "new-zealand-r",
+    "name": "ニュージーランド",
+    "region": "sea",
+    "start": 1907,
+    "end": 2000,
+    "color": "#E9B44C",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1907, "add": ["new-zealand"], "note": "イギリスの自治領となる" }
+    ],
+    "desc": "先住民マオリの地に1840年からイギリスが植民を進め、1907年に自治領となった国。1893年に世界で最初に女性の参政権を認めた。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
+  },
+  {
+    "id": "papua-new-guinea-r",
+    "name": "パプアニューギニア",
+    "region": "sea",
+    "start": 1975,
+    "end": 2000,
+    "color": "#5FA873",
+    "minor": true,
+    "hideInCards": true,
+    "noQuiz": true,
+    "noYear": true,
+    "territory": [
+      { "year": 1975, "add": ["new-guinea-e"], "note": "オーストラリアから独立" }
+    ],
+    "desc": "ニューギニア島の東半分の国。第一次世界大戦までは北をドイツ、南をイギリス（のちオーストラリア）が治め、1975年に独立した。",
+    "importance": 1,
+    "uncertain": false,
+    "memo": "",
+    "descVerified": false
   },
   {
     "id": "estonia-r",
@@ -5781,6 +6325,7 @@
   {
     "id": "zambia-r",
     "name": "ザンビア",
+    "aliases": ["ザンビア共和国"],
     "region": "af",
     "start": 1964,
     "end": 2000,

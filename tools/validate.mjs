@@ -57,6 +57,7 @@ export function readData(dir = DATA) {
   db.zones = read(manifest.zones);
   db.places = read(manifest.places);
   db.rivers = read(manifest.rivers);
+  db.subjects = read(manifest.subjects);
   db.polities = list(manifest.polities, 'polity');
   db.rulers = list(manifest.rulers, 'ruler');
   db.events = list(manifest.events, 'event');
@@ -203,6 +204,30 @@ export function validate(dir = DATA) {
         } else if (n.some((x, j) => j && x[0] <= n[j - 1][0])) errors.push(`${at}：n は年の順に並べます`);
       });
     }
+  }
+  // ---- ほかの国の下にある国・植民地など（map/subjects.json）
+  if (db.manifest.subjects) {
+    const zoneIds = new Set(asArray(db.zones?.zones).map(z => z.id)), L = db.subjects?.subjects;
+    if (!Array.isArray(L)) errors.push('map/subjects.json … subjects がありません');
+    else L.forEach((s, i) => {
+      const at = `map/subjects.json … ${i + 1}番目（${s.n || s.p || ''}）`, p = s.p ? db.polityById.get(s.p) : null;
+      const by = asArray(s.by), zs = asArray(s.z);
+      let bad = false;
+      const X = m => { errors.push(`${at}：${m}`); bad = true; };
+      if (!isInt(s.from) || !isInt(s.to) || s.from > s.to) X('from と to は整数で、from ≦ to にします');
+      if (!zs.length || !zs.every(z => zoneIds.has(z))) X(`z（ゾーン）に地図にないものがあります（${zs.filter(z => !zoneIds.has(z)).join('・') || '空'}）`);
+      if (!by.length || !by.every(b => db.polityById.has(b))) X('by（上に立つ国）が王朝・国家のデータにありません');
+      if (s.p && !p) X(`p「${s.p}」は王朝・国家のデータにありません`);
+      if (!s.p && !s.n) X('p（国の id）か n（名前）のどちらかが必要です');
+      if (typeof s.of !== 'string' || !s.of) X('of（どういう関係か）を書きます');
+      if (s.at != null && !lonLat(s.at)) X('at は [経度, 緯度] にします');
+      if (bad) return;
+      if (by.includes(s.p)) X('by に自分の国が入っています');
+      if (p && !s.n && ![s.from, s.to].every(y => db.isActive(p, y))) X(`${s.from}〜${s.to}年が「${p.name}」の期間の外です（国の期間の外の年に出すときは n に名前を書く）`);
+      // 初めと終わりの年に、上に立つ国がその場所を持っているか（途中の占領などは、その間だけ出なくなる）
+      for (const y of [s.from, s.to]) if (!zs.some(z => by.includes(db.ownersAt(y).get(z)?.p))) X(`${y}年に、どの区切りも「${by.join('・')}」のものではないので、名前が出ません`);
+      for (const z of zs) { let ok = false; for (let y = s.from; y <= s.to && !ok; y++) ok = by.includes(db.ownersAt(y).get(z)?.p); if (!ok) X(`区切り「${z}」は、その期間に「${by.join('・')}」のものになりません`); }
+    });
   }
   if (db.manifest.rivers) {
     const rv = db.rivers?.rivers;

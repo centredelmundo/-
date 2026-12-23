@@ -98,20 +98,23 @@ export class DB {
     const manifest = await fetchJson(base, 'manifest.json');
     this.manifest = manifest;
     const files = {
-      config: manifest.config, regions: manifest.regions, zones: manifest.zones, places: manifest.places, rivers: manifest.rivers,
+      config: manifest.config, regions: manifest.regions, zones: manifest.zones, places: manifest.places, rivers: manifest.rivers, subjects: manifest.subjects,
       polities: asArray(manifest.polities), rulers: asArray(manifest.rulers), events: asArray(manifest.events)
     };
     const get = async f => { try { return await fetchJson(base, f); } catch (e) { this.errors.push(e.message); return null; } };
-    const [config, regions, zones, polities, rulers, events, places, rivers] = await Promise.all([
+    const [config, regions, zones, polities, rulers, events, places, rivers, subjects] = await Promise.all([
       get(files.config), get(files.regions), files.zones ? get(files.zones) : null,
       Promise.all(files.polities.map(f => get(f).then(d => ({ f, d })))),
       Promise.all(files.rulers.map(f => get(f).then(d => ({ f, d })))),
       Promise.all(files.events.map(f => get(f).then(d => ({ f, d })))),
       // 拡大したときの地名と川（なくても動く）
-      files.places ? get(files.places) : null, files.rivers ? get(files.rivers) : null
+      files.places ? get(files.places) : null, files.rivers ? get(files.rivers) : null,
+      // ほかの国の下にある国・植民地の名前（なくても動く）
+      files.subjects ? get(files.subjects) : null
     ]);
     this.places = places;
     this.rivers = rivers;
+    this.subjects = subjects;
     this.config = config || { range: [1500, 2000], defaultYear: 1648, windows: [3, 5, 10, 25], defaultWindow: 5 };
     this.regions = (regions?.regions || []).map(r => ({ ...r }));
     this.groups = regions?.groups || [];
@@ -289,6 +292,56 @@ export class DB {
     if (this._owners.size > 60) this._owners.clear();
     this._owners.set(y, own);
     return own;
+  }
+
+  /**
+   * その年に、ほかの国の下にある国・植民地や、とても小さな国（data/map/subjects.json）。
+   * 勢力図の色は上に立つ国（by）のものなので、名前だけを別に出すために使う。
+   * [{ name, of, by, p: 国家または null, zones: [いま by が持っているゾーン], at: [経度, 緯度] または null }]
+   */
+  subjectsAt(y) {
+    const own = this.ownersAt(y), out = [];
+    for (const s of this.subjects?.subjects || []) {
+      if (y < s.from || y > s.to) continue;
+      const by = asArray(s.by), zones = asArray(s.z).filter(z => by.includes(own.get(z)?.p));
+      if (!zones.length) continue;
+      const p = (s.p && this.polityById.get(s.p)) || null;
+      out.push({ name: s.n || (p ? this.nameAt(p, y) : ''), of: s.of || '', by: own.get(zones[0]).p, p, zones, at: s.at || null });
+    }
+    return out;
+  }
+
+  /** その年に、その国が勢力図で占めるゾーン（持ち主として → 属国などとして → 王朝なら親の国として） */
+  zonesOf(p, y) {
+    if (!this.isActive(p, y)) return [];
+    const own = this.ownersAt(y), held = id => [...own].filter(([, o]) => o.p === id).map(([z]) => z);
+    const a = held(p.id);
+    if (a.length) return a;
+    const s = this.subjectsAt(y).filter(x => x.p === p).flatMap(x => x.zones);
+    return s.length || !p.parent ? s : held(p.parent);
+  }
+
+  /**
+   * 国を勢力図で見せるのにいちばんよい年（いちばん広く出る年。同じ広さが続くならそのまん中）。
+   * 地図に出ない国は null。長く続く国は、40ほどの年を選んで調べる
+   */
+  mapYearOf(p) {
+    const area = this._area ||= new Map((this.zones?.zones || []).map(z => [z.id, z.a || 1])), [lo, hi] = this.range;
+    let best = null;
+    for (const [s, e] of p.periods) {
+      const a = Math.max(s, lo), b = Math.min(e, hi), step = Math.max(1, Math.floor((b - a) / 40));
+      for (let y = a; y <= b; y += step) {
+        if (!y) continue;
+        const v = this.zonesOf(p, y).reduce((t, z) => t + (area.get(z) || 0), 0);
+        if (!v) continue;
+        if (!best || v > best.v) best = { v, from: y, to: y, open: true };
+        else if (v === best.v && best.open) best.to = y;
+        else best.open = false;
+      }
+    }
+    if (!best) return null;
+    const mid = Math.round((best.from + best.to) / 2);
+    return mid && this.zonesOf(p, mid).length ? mid : best.from;
   }
 
   /** 全項目（データ確認用） */

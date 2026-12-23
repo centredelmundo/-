@@ -126,6 +126,7 @@
   {
     "id": "macedonia-k",
     "name": "マケドニア王国",
+    "aliases": ["アンティゴノス朝マケドニア"],
     "region": "ee",
     "start": -800,
     "end": -168,
@@ -937,7 +938,7 @@
     ],
     "territory": [
       { "year": -600, "add": ["bihar"], "note": "ガンジス川中流域の十六大国の一つ" },
-      { "year": -490, "add": ["hindustan"], "note": "コーサラ国を併合" },
+      { "year": -490, "add": ["hindustan", "awadh"], "note": "コーサラ国を併合" },
       { "year": -345, "add": ["bengal-w", "orissa"], "contested": ["malwa"], "note": "ナンダ朝のもとでガンジス川流域を統一" }
     ],
     "desc": "ガンジス川中流域の王国。前6〜5世紀の十六大国の中で最も強くなり、ナンダ朝のときにガンジス川流域を統一した。",
@@ -954,7 +955,7 @@
     "end": -490,
     "minor": true,
     "territory": [
-      { "year": -600, "add": ["hindustan"], "note": "十六大国の一つ" }
+      { "year": -600, "add": ["awadh"], "note": "十六大国の一つ", "contested": ["hindustan"] }
     ],
     "desc": "ガンジス川中流域の十六大国の一つ。ガウタマ=シッダールタ（ブッダ）が活動した国の一つで、マガダ国に併合された。",
     "importance": 1,
@@ -971,10 +972,10 @@
     "end": -180,
     "color": "#E0A050",
     "territory": [
-      { "year": -317, "add": ["bihar", "hindustan", "bengal-w", "orissa", "punjab-e", "punjab", "sindh"], "note": "チャンドラグプタがナンダ朝を倒し、インダス川流域も支配" },
+      { "year": -317, "add": ["bihar", "hindustan", "awadh", "bengal-w", "punjab-e", "punjab", "sindh"], "note": "チャンドラグプタがナンダ朝を倒し、インダス川流域も支配" },
       { "year": -305, "add": ["nwfp", "afg-kabul", "afg-kandahar", "baluchistan"], "note": "セレウコス朝からアフガニスタン東部を得る" },
       { "year": -290, "add": ["rajputana", "gujarat", "malwa", "maharashtra", "gondwana", "telangana", "karnataka"], "note": "デカン高原に広がる" },
-      { "year": -261, "add": ["andhra"], "note": "アショーカ王がカリンガを征服" },
+      { "year": -261, "add": ["andhra", "orissa"], "note": "アショーカ王がカリンガを征服" },
       { "year": -232, "contested": ["maharashtra", "telangana", "andhra", "karnataka", "gujarat"], "note": "アショーカ王の死後、周辺の地域が離れていく", "uncertain": true },
       { "year": -200, "remove": ["nwfp", "afg-kabul", "afg-kandahar", "baluchistan", "punjab", "sindh"], "note": "北西部を失う" }
     ],
@@ -985,6 +986,23 @@
     "descVerified": false
   },
   {
+    "id": "kalinga",
+    "name": "カリンガ国",
+    "aliases": ["カリンガ", "カリンガ王国"],
+    "region": "sa",
+    "start": -317,
+    "end": -261,
+    "color": "#6FA0C8",
+    "territory": [
+      { "year": -317, "add": ["orissa"], "note": "ナンダ朝の滅亡で独立", "uncertain": true }
+    ],
+    "desc": "インド東海岸（今のオディシャのあたり）の国。前261年ごろアショーカ王が多くの犠牲を出して征服し、これを悔いた王は武力ではなくダルマ（法）による政治をめざした。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "マウリヤ朝の前のナンダ朝が一時支配し、その滅亡で独立したと考えられている。征服の年は前260年・前261年・前262年とも",
+    "descVerified": false
+  },
+  {
     "id": "shunga",
     "name": "シュンガ朝",
     "region": "sa",
@@ -992,7 +1010,7 @@
     "end": -73,
     "minor": true,
     "territory": [
-      { "year": -180, "add": ["bihar", "hindustan"], "contested": ["malwa"], "note": "マウリヤ朝を倒す" }
+      { "year": -180, "add": ["bihar", "hindustan", "awadh"], "contested": ["malwa"], "note": "マウリヤ朝を倒す" }
     ],
     "desc": "マウリヤ朝の将軍が建てた、ガンジス川流域の王朝。",
     "importance": 1,
@@ -1062,8 +1080,8 @@
     "territory": [
       { "year": 30, "add": ["afg-balkh", "tajik"], "note": "クジュラ=カドフィセスが大月氏の諸侯を統一" },
       { "year": 60, "add": ["afg-kabul", "nwfp", "punjab", "kashmir"], "note": "ガンダーラに進出" },
-      { "year": 127, "add": ["punjab-e", "hindustan", "sindh", "transoxiana"], "note": "カニシカ王のとき最大となる（都プルシャプラ）" },
-      { "year": 230, "remove": ["hindustan", "punjab-e"], "note": "ガンジス川流域を失う", "uncertain": true },
+      { "year": 127, "add": ["punjab-e", "hindustan", "awadh", "sindh", "transoxiana"], "note": "カニシカ王のとき最大となる（都プルシャプラ）" },
+      { "year": 230, "remove": ["hindustan", "awadh", "punjab-e"], "note": "ガンジス川流域を失う", "uncertain": true },
       { "year": 241, "remove": ["afg-balkh", "tajik", "afg-kabul", "transoxiana"], "note": "ササン朝に西部を奪われる" }
     ],
     "desc": "イラン系の人々がバクトリアからインド北西部に建てた王朝。カニシカ王のときに栄え、ガンダーラ美術が生まれ、大乗仏教が広まった。",
@@ -1176,7 +1194,7 @@
     "minor": true,
     "territory": [
       { "year": 93, "add": ["mongolia", "transbaikal"], "note": "北匈奴の地に広がる" },
-      { "year": 156, "add": ["mongolia-in", "manchuria"], "note": "檀石槐が統一" }
+      { "year": 156, "add": ["mongolia-in"], "note": "檀石槐が統一" }
     ],
     "desc": "モンゴル高原東部の遊牧民。2世紀に強大となり、4世紀以降は華北に北魏などの国を建てた。",
     "importance": 1,
@@ -1250,7 +1268,7 @@
       [-770, "周（東周）"]
     ],
     "territory": [
-      { "year": -800, "add": ["cn-sn", "cn-hn"], "note": "鎬京を都とし、封建制で諸侯を治める" },
+      { "year": -800, "add": ["cn-sn", "cn-hn", "cn-hs"], "note": "鎬京を都とし、封建制で諸侯を治める" },
       { "year": -770, "remove": ["cn-sn"], "note": "犬戎に攻められ、都を洛邑に移す（東周）" }
     ],
     "desc": "殷を倒して前11世紀に成立した王朝。封建制で諸侯を治めた。前770年に都を東の洛邑に移してからは王の力が衰え、春秋・戦国時代となった。前256年に秦に滅ぼされた。",
@@ -1275,9 +1293,10 @@
       { "year": -770, "add": ["cn-sn"], "note": "周の東遷ののち渭水流域を得る" },
       { "year": -316, "add": ["cn-sc"], "note": "巴・蜀を征服" },
       { "year": -278, "contested": ["cn-hg"], "note": "楚の都の郢を攻め落とす" },
-      { "year": -230, "add": ["cn-hn"], "note": "韓を滅ぼす（前225年に魏も滅ぼす）" },
+      { "year": -230, "add": ["cn-hs"], "note": "韓を滅ぼす" },
       { "year": -228, "add": ["cn-sx"], "note": "趙を滅ぼす" },
-      { "year": -223, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg"], "note": "楚を滅ぼす" },
+      { "year": -225, "add": ["cn-hn"], "note": "魏を滅ぼす" },
+      { "year": -223, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-sds"], "note": "楚を滅ぼす" },
       { "year": -222, "add": ["cn-n", "manchuria-s"], "note": "燕を滅ぼす" },
       { "year": -221, "add": ["cn-sd"], "note": "斉を滅ぼし、中国を統一（始皇帝）" },
       { "year": -215, "contested": ["mongolia-in"], "note": "蒙恬が匈奴を討ち、長城を築く" },
@@ -1330,7 +1349,8 @@
     "color": "#98C8A0",
     "territory": [
       { "year": -800, "add": ["cn-hg"], "note": "長江中流域の大国" },
-      { "year": -334, "add": ["cn-jn", "cn-zj", "cn-jx"], "note": "越を破り、長江下流域を得る" }
+      { "year": -334, "add": ["cn-jn", "cn-zj", "cn-jx"], "note": "越を破り、長江下流域を得る" },
+      { "year": -256, "add": ["cn-sds"], "note": "魯を滅ぼす", "uncertain": true }
     ],
     "desc": "長江中流域の大国。春秋時代に荘王が覇者となり、戦国の七雄の一つとなった。前223年に秦に滅ぼされた。",
     "importance": 2,
@@ -1417,7 +1437,7 @@
     "color": "#E0C890",
     "minor": true,
     "territory": [
-      { "year": -403, "add": ["cn-hn"], "note": "晋が分かれて成立（地図では河南を魏とする）" }
+      { "year": -403, "add": ["cn-hn"], "note": "晋が分かれて成立（地図では河南の北部を魏とする）" }
     ],
     "desc": "晋から分かれた戦国の七雄の一つ。前4世紀前半に最も強かった。前225年に秦に滅ぼされた。",
     "importance": 1,
@@ -1432,12 +1452,15 @@
     "start": -403,
     "end": -230,
     "minor": true,
-    "desc": "晋から分かれた戦国の七雄の一つで、七雄の中で最も小さかった（地図では河南を魏としている）。前230年に秦に最初に滅ぼされた。",
+    "desc": "晋から分かれた戦国の七雄の一つで、七雄の中で最も小さかった。前375年に鄭を滅ぼして新鄭（河南）に都を移し、前230年に秦に最初に滅ぼされた。",
     "importance": 1,
     "uncertain": false,
-    "memo": "",
+    "memo": "範囲は下田誠「戦国時代中原地域領域変遷図作成の試み」（『東洋文化研究』9、2007年）の図と見くらべて決めた。都市ごとに魏と入り組んでいたので、北緯34.7度で分けた近似。洛陽のまわりには周の王室の領地も残っていた",
     "descVerified": false,
-    "color": "#8A5AA8"
+    "color": "#E0716F",
+    "territory": [
+      { "year": -403, "add": ["cn-hs"], "note": "晋が分かれて成立（地図では河南の南部を韓とする）" }
+    ]
   },
   {
     "id": "lu",
@@ -1449,9 +1472,12 @@
     "desc": "周公旦の子孫が治めた山東の小国。孔子が生まれた国で、歴史書『春秋』は魯の記録をもとにしている。",
     "importance": 1,
     "uncertain": false,
-    "memo": "",
+    "memo": "地図では山東の南部（北緯36度より南）を魯とする近似。実際の魯は曲阜のまわりの小さな国で、西や東には曹・莒などの小国もあった。滅亡は前256年・前249年の2つの説がある",
     "descVerified": false,
-    "color": "#8A5AA8"
+    "color": "#5FA873",
+    "territory": [
+      { "year": -800, "add": ["cn-sds"], "note": "周公旦の子孫の国。都は曲阜" }
+    ]
   },
   {
     "id": "song-cq",
@@ -1482,7 +1508,7 @@
       [25, "後漢"]
     ],
     "territory": [
-      { "year": -202, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-sc", "manchuria-s"], "note": "劉邦（高祖）が項羽を破り、長安を都とする" },
+      { "year": -202, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-sc", "manchuria-s"], "note": "劉邦（高祖）が項羽を破り、長安を都とする" },
       { "year": -111, "add": ["cn-gd", "cn-gx", "cn-hi", "tonkin", "annam-n"], "note": "武帝が南越を滅ぼす" },
       { "year": -110, "add": ["cn-fj"], "note": "閩越を滅ぼす" },
       { "year": -109, "add": ["cn-yn", "cn-gz"], "note": "西南の諸民族を服属させる" },
@@ -1503,7 +1529,7 @@
     "end": 23,
     "color": "#C0C0A0",
     "territory": [
-      { "year": 8, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-sc", "manchuria-s", "cn-gd", "cn-gx", "cn-fj", "cn-yn", "cn-gz", "korea-n", "tonkin"], "note": "王莽が前漢の帝位を奪う" }
+      { "year": 8, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-sc", "manchuria-s", "cn-gd", "cn-gx", "cn-fj", "cn-yn", "cn-gz", "korea-n", "tonkin"], "note": "王莽が前漢の帝位を奪う" }
     ],
     "desc": "王莽が前漢の帝位を奪って建てた王朝。周の制度にならった復古的な政治が混乱を招き、赤眉の乱の中で滅んだ。",
     "importance": 2,
@@ -1571,7 +1597,7 @@
     "end": 265,
     "color": "#7FA8C8",
     "territory": [
-      { "year": 220, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "manchuria-s", "korea-n"], "note": "曹丕が後漢の献帝から帝位をゆずられる（都は洛陽）" },
+      { "year": 220, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "manchuria-s", "korea-n"], "note": "曹丕が後漢の献帝から帝位をゆずられる（都は洛陽）" },
       { "year": 263, "add": ["cn-sc", "cn-yn", "cn-gz"], "note": "蜀を滅ぼす" }
     ],
     "desc": "曹操の子の曹丕が後漢の帝位をゆずられて建てた王朝。九品中正を始め、屯田制を行った。263年に蜀を滅ぼしたが、265年に司馬炎に帝位を奪われた。",
@@ -1627,10 +1653,10 @@
       [317, "東晋"]
     ],
     "territory": [
-      { "year": 265, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "manchuria-s", "korea-n", "cn-sc", "cn-yn", "cn-gz"], "note": "司馬炎（武帝）が魏の帝位をゆずられる" },
+      { "year": 265, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "manchuria-s", "korea-n", "cn-sc", "cn-yn", "cn-gz"], "note": "司馬炎（武帝）が魏の帝位をゆずられる" },
       { "year": 280, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "tonkin"], "note": "呉を滅ぼして中国を統一" },
       { "year": 304, "remove": ["cn-sc"], "note": "四川で成漢が自立" },
-      { "year": 316, "remove": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "manchuria-s", "korea-n"], "note": "匈奴に洛陽・長安を奪われ、西晋が滅ぶ（永嘉の乱）" },
+      { "year": 316, "remove": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "manchuria-s", "korea-n"], "note": "匈奴に洛陽・長安を奪われ、西晋が滅ぶ（永嘉の乱）" },
       { "year": 347, "add": ["cn-sc"], "note": "桓温が成漢を滅ぼす" }
     ],
     "desc": "司馬炎が建てた王朝。280年に中国を統一したが八王の乱で乱れ、316年に匈奴に滅ぼされた（西晋）。翌年、一族の司馬睿が建康で即位し、江南に東晋を建てた。",
@@ -1648,7 +1674,7 @@
     "minor": true,
     "territory": [
       { "year": 304, "contested": ["cn-sx", "cn-sc"], "note": "匈奴の劉淵が自立する" },
-      { "year": 316, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "manchuria-s"], "note": "華北に五胡（匈奴・羯・鮮卑・氐・羌）の国々が興亡する" }
+      { "year": 316, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "manchuria-s"], "note": "華北に五胡（匈奴・羯・鮮卑・氐・羌）の国々が興亡する" }
     ],
     "desc": "4世紀初めから5世紀前半まで、華北に匈奴・羯・鮮卑・氐・羌の五胡などが建てた国々。地図ではまとめて表示している。",
     "importance": 1,
@@ -1666,8 +1692,8 @@
     "color": "#C8B090",
     "territory": [
       { "year": 351, "add": ["cn-sn", "cn-gs"], "note": "氐人の苻健が長安で建国" },
-      { "year": 370, "add": ["cn-hn", "cn-sx", "cn-n", "cn-sd", "manchuria-s"], "note": "苻堅が前燕を滅ぼし、華北を統一" },
-      { "year": 385, "remove": ["cn-hn", "cn-sx", "cn-n", "cn-sd", "manchuria-s"], "note": "淝水の戦いの敗北ののち、華北が再び分裂する" }
+      { "year": 370, "add": ["cn-hn", "cn-hs", "cn-sx", "cn-n", "cn-sd", "cn-sds", "manchuria-s"], "note": "苻堅が前燕を滅ぼし、華北を統一" },
+      { "year": 385, "remove": ["cn-hn", "cn-hs", "cn-sx", "cn-n", "cn-sd", "cn-sds", "manchuria-s"], "note": "淝水の戦いの敗北ののち、華北が再び分裂する" }
     ],
     "desc": "氐人の王朝。苻堅が華北を統一したが、383年の淝水の戦いで東晋に大敗し、崩れた。",
     "importance": 2,
@@ -1710,8 +1736,62 @@
     "color": "#9DB83A"
   },
   {
+    "id": "mahan",
+    "name": "馬韓",
+    "aliases": ["三韓"],
+    "region": "kr",
+    "start": -100,
+    "end": 368,
+    "color": "#7F9BDB",
+    "minor": true,
+    "territory": [
+      { "year": -100, "add": ["korea-sw"], "note": "朝鮮半島南西部の小国の集まり" }
+    ],
+    "desc": "三韓の一つで、朝鮮半島南西部にあった多くの小国の集まり。4世紀半ばに、その中の一国から大きくなった百済がまとめた。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "三韓は多くの小国の集まりで、境ははっきりしない。地図では今の道の境で分けた（世界史の窓「三韓」「加耶」と見くらべた）",
+    "descVerified": false
+  },
+  {
+    "id": "jinhan",
+    "name": "辰韓",
+    "region": "kr",
+    "start": -100,
+    "end": 355,
+    "color": "#7FB3A0",
+    "minor": true,
+    "territory": [
+      { "year": -100, "add": ["korea-s"], "note": "朝鮮半島南東部の小国の集まり" }
+    ],
+    "desc": "三韓の一つで、朝鮮半島南東部にあった12ほどの小国の集まり。4世紀半ばに、その中の一国（斯盧国）から大きくなった新羅がまとめた。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "三韓は多くの小国の集まりで、境ははっきりしない。地図では今の道の境で分けた（世界史の窓「三韓」「加耶」と見くらべた）",
+    "descVerified": false
+  },
+  {
+    "id": "byeonhan",
+    "name": "弁韓",
+    "aliases": ["弁辰"],
+    "region": "kr",
+    "start": -100,
+    "end": 299,
+    "color": "#B97FA8",
+    "minor": true,
+    "territory": [
+      { "year": -100, "add": ["korea-gaya"], "note": "朝鮮半島南部の小国の集まり" }
+    ],
+    "desc": "三韓の一つで、朝鮮半島南部（洛東江の下流）にあった小国の集まり。鉄の産地として知られ、のちに加耶（加羅）の国々となった。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "三韓は多くの小国の集まりで、境ははっきりしない。地図では今の道の境で分けた（世界史の窓「三韓」「加耶」と見くらべた）",
+    "descVerified": false
+  },
+  {
     "id": "wa",
     "name": "倭の国々",
+    "aliases": ["倭", "奴国", "邪馬台国"],
     "region": "jp",
     "start": -100,
     "end": 249,
@@ -1726,7 +1806,12 @@
     "uncertain": false,
     "memo": "",
     "descVerified": false,
-    "color": "#8A5AA8"
+    "color": "#8A5AA8",
+    "names": [
+      [-100, "倭の国々"],
+      [57, "倭（奴国など）"],
+      [239, "倭（邪馬台国など）"]
+    ]
   },
   {
     "id": "olmec",

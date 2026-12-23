@@ -310,7 +310,8 @@ function yearIndex(db) {
     if (k.length >= 3) { const h = k.slice(0, 2); if (!inText.has(h)) inText.set(h, []); inText.get(h).push({ k, e, name: n }); }
   }
   for (const r of db.rulers || []) for (const n of [r.name, ...(r.aliases || [])]) put(person, base(n), r);
-  for (const p of db.polities || []) for (const n of [p.name, ...(p.aliases || [])]) put(person, base(n), p);
+  // noYear … 名前が今の国名と同じで、答えに出てきても時代の手がかりにならない国（ウクライナなど）
+  for (const p of db.polities || []) if (!p.noYear) for (const n of [p.name, ...(p.aliases || [])]) put(person, base(n), p);
   const out = { ev, person, inText };
   yearIdx.set(db, out);
   return out;

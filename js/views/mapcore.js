@@ -2,6 +2,7 @@
 // 国境は「隣り合うゾーンの持ち主がちがう境目」だけを線で引く。
 import { esc, fmtYear } from '../core/util.js';
 import { nameAtYear } from '../core/places.js';
+import { project } from '../core/projection.js';
 import { riverLayer, drawGeo, linesPath, GEO_LEVELS } from './mapgeo.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -124,6 +125,20 @@ export class ZoneMap {
     this._pulse = !!this.focus; // 印をつけた直後だけ、波紋で場所を知らせる
     if (this.focus && zoom && this.svg) this.focusView(this.focus);
     this.drawLabels();
+  }
+
+  /** その区切りの集まりが、まわりも少し見えるくらいの大きさで入るように移る */
+  focusZones(ids) {
+    const zs = ids.map(id => this.Z.zones[this.P.index.get(id)]).filter(Boolean);
+    if (!zs.length || !this.svg) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const z of zs) {
+      const r = Math.sqrt((z.a || 1) / 178) * 0.75;
+      x0 = Math.min(x0, z.p[0] - r); y0 = Math.min(y0, z.p[1] - r); x1 = Math.max(x1, z.p[0] + r); y1 = Math.max(y1, z.p[1] + r);
+    }
+    const [W, H] = this.size(), s = Math.min(W / Math.max((x1 - x0) * 1.7, 90), H / Math.max((y1 - y0) * 1.7, 90 * H / W));
+    this.vb = [(x0 + x1) / 2 - W / 2 / s, (y0 + y1) / 2 - H / 2 / s, W / s, H / s];
+    this.applyView(); this.drawLabels();
   }
 
   /** 印の場所へ移る。都市・出来事の場所は地方が見えるくらい、地方・海は少し広く、川は全体が入るように */
@@ -261,6 +276,7 @@ export class ZoneMap {
     this.pBorder.setAttribute('d', border);
     const yl = this.box.querySelector('.map-year'); if (yl) yl.textContent = `${y < 0 ? '前' + -y : y}年`;
     this.computeClusters();
+    this.computeSubjects();
     this.drawLabels();
     this.drawSelection();
     this.opt.onRender?.(this);
@@ -289,6 +305,41 @@ export class ZoneMap {
     this.clusters = clusters.sort((a, b) => b.area - a.area);
   }
 
+  /** ほかの国の下にある国・植民地などの名前（data/map/subjects.json）の、面積と名前を置く場所 */
+  computeSubjects() {
+    const Z = this.Z.zones;
+    this.subs = this.db.subjectsAt(this.year).map(s => {
+      const ms = s.zones.map(id => Z[this.P.index.get(id)]);
+      if (s.at) { const [x, y] = project(s.at[0], s.at[1]); return { ...s, x, y, area: 0 }; }
+      let area = 0, cx = 0, cy = 0;
+      for (const m of ms) { const a = m.a || 1; area += a; cx += m.p[0] * a; cy += m.p[1] * a; }
+      cx /= area; cy /= area;
+      const near = ms.reduce((b, m) => { const sc = Math.sqrt(m.a || 1) - 3 * Math.hypot(m.p[0] - cx, m.p[1] - cy); return !b || sc > b.sc ? { sc, m } : b; }, null).m;
+      return { ...s, x: near.p[0], y: near.p[1], area };
+    }).sort((a, b) => b.area - a.area);
+  }
+
+  /** 上の国の名前のあとに、空いている所へ小さい字で置く（重なるときは上下に1行ずらす） */
+  subjectLabels(s, placed) {
+    const v = this.vb, fpx = (this.opt.fontSize || 12) * 0.86, fs = fpx / s, hpx = fpx * 1.3;
+    let out = '';
+    for (const c of this.subs || []) {
+      if (c.x < v[0] || c.x > v[0] + v[2] || c.y < v[1] || c.y > v[1] + v[3]) continue;
+      const wpx = c.name.length * fpx * 1.02;
+      // 1つの点で示すもの（とても小さな国など）は、地名が出るくらい拡大したときだけ
+      if (c.at ? s < GEO_LEVELS[1] : c.area / 178 * s * s < wpx * hpx * 1.2) continue;
+      for (const k of [0, 1, -1, 2]) {
+        const y = c.y + k * hpx * 1.1 / s;
+        const bx = [c.x - wpx / 2 / s, y - hpx / 2 / s, c.x + wpx / 2 / s, y + hpx / 2 / s];
+        if (placed.some(q => !(bx[2] < q[0] || bx[0] > q[2] || bx[3] < q[1] || bx[1] > q[3]))) continue;
+        placed.push(bx);
+        out += `<text class="lbl sub" x="${c.x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(2)}" text-anchor="middle" dominant-baseline="central" style="stroke-width:${(2.4 / s).toFixed(2)}">${esc(c.name)}</text>`;
+        break;
+      }
+    }
+    return out;
+  }
+
   drawLabels() {
     if (!this.clusters) return;
     const s = this.scale(), fpx = this.opt.fontSize || 12, fs = fpx / s, placed = [], v = this.vb;
@@ -312,7 +363,7 @@ export class ZoneMap {
       placed.push(bx); seenIn.set(c.key, n + 1);
       out += `<text class="lbl" x="${c.x}" y="${c.y}" font-size="${fs.toFixed(2)}" text-anchor="middle" dominant-baseline="central" style="stroke-width:${(2.8 / s).toFixed(2)}">${esc(name)}</text>`;
     }
-    this.gLabels.innerHTML = out;
+    this.gLabels.innerHTML = out + this.subjectLabels(s, placed);
     // 拡大したときの地名（都市・地方・海・川）と、前後5年の戦いの場所
     if (this.opt.geo !== false) {
       const g = drawGeo(this.db, { year: this.year, vb: v, scale: s, placed, on: this.geoOn(), focus: this.focus });

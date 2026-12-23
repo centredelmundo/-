@@ -11,9 +11,9 @@
 export const ZONES = [
   // ── 中国・東アジア
   ['cn-n', '華北（北京・河北）', 'CHN:CN-HE,CN-BJ,CN-TJ'],
-  ['cn-sd', '山東', 'CHN:CN-SD'],
+  ['cn-sd', '山東北部（斉の地）', 'CHN:CN-SD'],
   ['cn-sx', '山西', 'CHN:CN-SX'],
-  ['cn-hn', '河南', 'CHN:CN-HA'],
+  ['cn-hn', '河南北部（開封・安陽）', 'CHN:CN-HA'],
   ['cn-sn', '陝西', 'CHN:CN-SN'],
   ['cn-gs', '甘粛・寧夏', 'CHN:CN-GS,CN-NX'],
   ['cn-zj', '浙江', 'CHN:CN-ZJ'],
@@ -36,7 +36,8 @@ export const ZONES = [
   ['korea-n', '朝鮮北部', 'PRK'],
   ['korea-c', '朝鮮中部（漢江流域）', 'KOR:KR-11,KR-28,KR-41,KR-42'],
   ['korea-sw', '朝鮮南西部（百済の地）', 'KOR:KR-43,KR-44,KR-30,KR-50,KR-45,KR-46,KR-29,KR-49'],
-  ['korea-s', '朝鮮南東部（新羅の地）', 'KOR'],
+  ['korea-gaya', '朝鮮南部（弁韓・加耶の地）', 'KOR:KR-48,KR-26'],
+  ['korea-s', '朝鮮南東部（辰韓・新羅の地）', 'KOR'],
   ['ezo', '蝦夷地（北海道）', 'JPN:JP-01'],
   ['ryukyu', '琉球', 'JPN:JP-47'],
   ['japan', '日本（本州・四国・九州）', 'JPN'],
@@ -317,9 +318,12 @@ export const ZONES = [
   ['burma-l', '下ビルマ（ペグー・ラングーン）', 'MMR:MM-07,MM-06,MM-02,MM-15,MM-13'],
   ['shan', 'シャン高原', 'MMR:MM-17,MM-12'],
   ['burma-u', '上ビルマ（マンダレー）', 'MMR'],
+  ['isan', '東北タイ（コーラート高原）', 'THA:TH-30,TH-31,TH-32,TH-33,TH-34,TH-35,TH-36,TH-37,TH-38,TH-39,TH-40,TH-41,TH-42,TH-43,TH-44,TH-45,TH-46,TH-47,TH-48,TH-49'],
+  ['siam-n', 'タイ中北部（スコータイ・ピッサヌローク）', 'THA:TH-53,TH-62,TH-63,TH-64,TH-65,TH-66'],
+  ['siam-s', 'タイ南部（ナコンシータマラート）', 'THA:TH-80,TH-81,TH-82,TH-83,TH-84,TH-85,TH-86,TH-90,TH-91,TH-92,TH-93'],
   ['lanna', 'ラーンナー（チェンマイ）', 'THA?p.latitude>17.9'],
   ['pattani', 'パタニ', 'THA:TH-94,TH-95,TH-96'],
-  ['siam', 'シャム（アユタヤ・バンコク）', 'THA'],
+  ['siam', 'シャム（チャオプラヤ川流域。アユタヤ・バンコク）', 'THA'],
   ['laos', 'ラオス', 'LAO'],
   ['cambodia', 'カンボジア', 'KHM'],
   ['champa', 'チャンパー（ベトナム南中部）', 'VNM?/Ninh Thu|Bình Thu|Binh Thu/.test(String(p.name) + String(p.name_alt))'],
@@ -335,7 +339,8 @@ export const ZONES = [
   ['singapore', 'シンガポール', 'SGP'],
   ['brunei', 'ブルネイ', 'BRN'],
   ['aceh', 'アチェ', 'IDN:ID-AC'],
-  ['java-w', 'ジャワ西部（バタヴィア・バンテン）', 'IDN:ID-JK,ID-BT,ID-JB'],
+  ['banten', 'ジャワ西端（バンテン）', 'IDN:ID-BT'],
+  ['java-w', 'ジャワ西部（バタヴィア・スンダ）', 'IDN:ID-JK,ID-JB'],
   ['java-c', 'ジャワ中部（マタラム）', 'IDN:ID-JT,ID-YO'],
   ['java-e', 'ジャワ東部', 'IDN:ID-JI'],
   ['lesser-sunda', 'バリ・小スンダ列島', 'IDN:ID-BA,ID-NB,ID-NT'],
@@ -483,10 +488,13 @@ export const ZONES = [
   ['brazil-cw', 'マットグロッソ・ゴイアス', 'BRA']
 ];
 
-// 1つの州・県を緯度で2つのゾーンに分ける（州の範囲が広すぎる所）
+// 1つの州・県を、緯度（lat）か経度（lon）で2つのゾーンに分ける（州の範囲が広すぎる所）
 export const SPLITS = [
   { rule: 'CAN:CA-QC,CA-ON', lat: 48.5, south: ['laurentia', 'セントローレンス川流域（ケベック・オンタリオ南部）'], north: 'rupertsland' },
-  { rule: 'CHN:CN-XJ', lat: 43, south: ['tarim', 'タリム盆地（東トルキスタン）'], north: ['dzungaria', 'ジュンガル盆地'] }
+  { rule: 'CHN:CN-XJ', lat: 43, south: ['tarim', 'タリム盆地（東トルキスタン）'], north: ['dzungaria', 'ジュンガル盆地'] },
+  { rule: 'CHN:CN-HA', lat: 34.7, south: ['cn-hs', '河南南部（洛陽・新鄭・南陽）'], north: 'cn-hn' },
+  { rule: 'CHN:CN-SD', lat: 36, south: ['cn-sds', '山東南部（魯の地）'], north: 'cn-sd' },
+  { rule: 'IND:IN-UP', lon: 79.8, east: ['awadh', 'アワド（ラクナウ・ベナレス）'], west: 'hindustan' }
 ];
 
 // 地域ボタンの表示範囲（経度・緯度の範囲）
@@ -496,6 +504,7 @@ export const VIEWS = {
   europe: [-11, 33, 45, 62],
   westasia: [24, 8, 82, 46],
   southasia: [60, 5, 98, 37],
+  seasia: [90, -11, 130, 27],
   eastasia: [72, 8, 150, 56],
   africa: [-20, -36, 55, 38],
   americas: [-128, -57, -32, 58]

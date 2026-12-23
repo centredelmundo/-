@@ -38,7 +38,9 @@ function parseRule(s) {
 }
 const zoneDefs = ZONES.map(([id, name, ...rules]) => ({ id, name, rules: rules.map(parseRule) }));
 const names = new Map(zoneDefs.map(z => [z.id, z.name]));
-const splitDefs = SPLITS.map(s => {
+// lat で南北に、lon で東西に分ける（中では south＝西側・north＝東側として扱う）
+const splitDefs = SPLITS.map(d => {
+  const s = d.lon == null ? { ...d } : { ...d, south: d.west, north: d.east };
   for (const side of ['south', 'north']) if (Array.isArray(s[side])) { names.set(s[side][0], s[side][1]); s[side] = s[side][0]; }
   return { ...s, r: parseRule(s.rule) };
 });
@@ -77,7 +79,8 @@ const inputs = [write('main.json', main)];
 const clipArgs = [];
 splitDefs.forEach((s, i) => {
   inputs.push(write(`s${i}s.json`, splitParts[i].south), write(`s${i}n.json`, splitParts[i].north));
-  clipArgs.push('-clip', `bbox=-180,-90,180,${s.lat}`, `target=s${i}s`, '-clip', `bbox=-180,${s.lat},180,90`, `target=s${i}n`);
+  const [lo, hi] = s.lon == null ? [`-180,-90,180,${s.lat}`, `-180,${s.lat},180,90`] : [`-180,-90,${s.lon},90`, `${s.lon},-90,180,90`];
+  clipArgs.push('-clip', `bbox=${lo}`, `target=s${i}s`, '-clip', `bbox=${hi}`, `target=s${i}n`);
 });
 const req = createRequire(import.meta.url);
 const msBin = path.join(path.dirname(req.resolve('mapshaper/package.json')), 'bin', 'mapshaper');

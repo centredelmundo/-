@@ -10,8 +10,8 @@
     "territory": [
       { "year": 386, "add": ["mongolia-in"], "contested": ["cn-sx"], "note": "鮮卑の拓跋珪が建国" },
       { "year": 398, "add": ["cn-sx", "cn-n"], "note": "平城を都とする" },
-      { "year": 439, "add": ["cn-sd", "cn-hn", "cn-sn", "cn-gs"], "note": "太武帝が華北を統一" },
-      { "year": 500, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs"], "contested": ["cn-jn", "mongolia-in"], "note": "孝文帝の改革ののち（494年に洛陽へ遷都）" }
+      { "year": 439, "add": ["cn-sd", "cn-sds", "cn-hn", "cn-hs", "cn-sn", "cn-gs"], "note": "太武帝が華北を統一" },
+      { "year": 500, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs"], "contested": ["cn-jn", "mongolia-in"], "note": "孝文帝の改革ののち（494年に洛陽へ遷都）" }
     ],
     "desc": "鮮卑の拓跋氏が建て、華北を統一した王朝。孝文帝が均田制を行い、洛陽に都を移して漢化政策を進めた。",
     "importance": 3,
@@ -27,7 +27,7 @@
     "end": 550,
     "color": "#B7925A",
     "territory": [
-      { "year": 534, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn"], "note": "北魏が東西に分裂" }
+      { "year": 534, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs"], "note": "北魏が東西に分裂" }
     ],
     "desc": "北魏が東西に分かれてできた東の国。550年に北斉にかわった。",
     "importance": 1,
@@ -43,7 +43,7 @@
     "end": 577,
     "color": "#B08A55",
     "territory": [
-      { "year": 550, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn"], "note": "東魏から位をゆずられる" }
+      { "year": 550, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs"], "note": "東魏から位をゆずられる" }
     ],
     "desc": "東魏にかわって華北の東部を支配した王朝。577年に北周に滅ぼされた。",
     "importance": 2,
@@ -77,7 +77,7 @@
     "color": "#84A06A",
     "territory": [
       { "year": 557, "add": ["cn-sn", "cn-gs", "cn-sc"], "note": "西魏から位をゆずられる" },
-      { "year": 577, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn"], "note": "北斉を滅ぼし華北を統一" }
+      { "year": 577, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs"], "note": "北斉を滅ぼし華北を統一" }
     ],
     "desc": "西魏にかわった王朝。577年に北斉を滅ぼして華北を統一したが、外戚の楊堅（隋の文帝）に位を奪われた。",
     "importance": 2,
@@ -118,7 +118,7 @@
     "end": 618,
     "color": "#E3B062",
     "territory": [
-      { "year": 581, "add": ["cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-sc"], "note": "北周から位をゆずられる" },
+      { "year": 581, "add": ["cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-sc"], "note": "北周から位をゆずられる" },
       { "year": 589, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-fj", "cn-gd", "cn-gx", "cn-hi"], "note": "陳を滅ぼし統一" },
       { "year": 602, "add": ["tonkin"], "note": "ベトナム北部を取り戻す" }
     ],
@@ -138,7 +138,7 @@
     "color": "#E8A34E",
     "territory": [
       { "year": 618, "add": ["cn-sn", "cn-gs", "cn-sx"], "note": "李淵が長安で即位" },
-      { "year": 621, "add": ["cn-n", "cn-sd", "cn-hn", "cn-sc", "cn-hg", "cn-jn", "cn-zj", "cn-jx"], "note": "群雄を平定" },
+      { "year": 621, "add": ["cn-n", "cn-sd", "cn-sds", "cn-hn", "cn-hs", "cn-sc", "cn-hg", "cn-jn", "cn-zj", "cn-jx"], "note": "群雄を平定" },
       { "year": 622, "add": ["cn-fj", "cn-gd", "cn-gx", "cn-hi", "tonkin"] },
       { "year": 630, "vassal": ["mongolia", "mongolia-in"], "note": "東突厥を服属させる" },
       { "year": 640, "add": ["tarim"], "note": "高昌を滅ぼし安西都護府を置く" },
@@ -176,7 +176,7 @@
       [951, "後周"]
     ],
     "territory": [
-      { "year": 907, "add": ["cn-n", "cn-sd", "cn-hn", "cn-sn"], "contested": ["cn-sx"], "note": "朱全忠が後梁を建てる" },
+      { "year": 907, "add": ["cn-n", "cn-sd", "cn-sds", "cn-hn", "cn-hs", "cn-sn"], "contested": ["cn-sx"], "note": "朱全忠が後梁を建てる" },
       { "year": 923, "add": ["cn-sx"], "note": "後唐が後梁を滅ぼす" },
       { "year": 925, "add": ["cn-sc"], "note": "後唐が前蜀を滅ぼす" },
       { "year": 934, "remove": ["cn-sc"], "note": "後蜀の成立" },
@@ -358,14 +358,14 @@
       [1127, "南宋"]
     ],
     "territory": [
-      { "year": 960, "add": ["cn-hn", "cn-sd", "cn-sn"], "note": "趙匡胤が開封で即位" },
+      { "year": 960, "add": ["cn-hn", "cn-hs", "cn-sd", "cn-sds", "cn-sn"], "note": "趙匡胤が開封で即位" },
       { "year": 963, "add": ["cn-hg"], "note": "荊南・湖南を平定" },
       { "year": 965, "add": ["cn-sc"], "note": "後蜀を滅ぼす" },
       { "year": 971, "add": ["cn-gd", "cn-gx", "cn-hi"], "note": "南漢を滅ぼす" },
       { "year": 975, "add": ["cn-jn", "cn-jx"], "note": "南唐を滅ぼす" },
       { "year": 978, "add": ["cn-zj", "cn-fj"], "note": "呉越が降る" },
       { "year": 979, "add": ["cn-sx"], "note": "北漢を滅ぼし統一を完成" },
-      { "year": 1127, "remove": ["cn-hn", "cn-sd", "cn-sn", "cn-sx"], "note": "靖康の変：金に華北を奪われ南宋となる" }
+      { "year": 1127, "remove": ["cn-hn", "cn-hs", "cn-sd", "cn-sds", "cn-sn", "cn-sx"], "note": "靖康の変：金に華北を奪われ南宋となる" }
     ],
     "desc": "趙匡胤（太祖）が建てた王朝。文治主義をとり、科挙に殿試を加えた。1127年に金に華北を奪われて南宋となり、1279年に元に滅ぼされた。",
     "importance": 3,
@@ -436,7 +436,7 @@
       { "year": 1115, "add": ["manchuria"], "note": "完顔阿骨打が皇帝となる" },
       { "year": 1122, "add": ["manchuria-s", "mongolia-in"], "note": "遼の都を次々に落とす" },
       { "year": 1125, "add": ["cn-n"], "note": "遼を滅ぼす" },
-      { "year": 1127, "add": ["cn-hn", "cn-sd", "cn-sn", "cn-sx"], "note": "靖康の変（北宋の滅亡）" },
+      { "year": 1127, "add": ["cn-hn", "cn-hs", "cn-sd", "cn-sds", "cn-sn", "cn-sx"], "note": "靖康の変（北宋の滅亡）" },
       { "year": 1215, "remove": ["cn-n", "manchuria-s", "mongolia-in"], "note": "モンゴル軍が中都（北京）を落とす" }
     ],
     "desc": "女真（ジュシェン）人の完顔阿骨打が建てた国。遼を滅ぼし、靖康の変で北宋を倒して華北を支配した。猛安・謀克という軍事・行政制度をしいた。",
@@ -455,10 +455,10 @@
     "color": "#A992C9",
     "territory": [
       { "year": 1271, "add": ["qinghai"] },
-      { "year": 1271, "add": ["mongolia", "mongolia-in", "manchuria", "manchuria-s", "cn-n", "cn-sd", "cn-sx", "cn-hn", "cn-sn", "cn-gs", "cn-yn"], "vassal": ["tibet", "korea-n", "korea-c", "korea-s", "korea-sw"], "note": "フビライが国号を元とする" },
+      { "year": 1271, "add": ["mongolia", "mongolia-in", "manchuria", "manchuria-s", "cn-n", "cn-sd", "cn-sds", "cn-sx", "cn-hn", "cn-hs", "cn-sn", "cn-gs", "cn-yn"], "vassal": ["tibet", "korea-n", "korea-c", "korea-s", "korea-gaya", "korea-sw"], "note": "フビライが国号を元とする" },
       { "year": 1276, "add": ["cn-jn", "cn-zj", "cn-jx", "cn-hg", "cn-sc"], "note": "南宋の都・臨安を占領" },
       { "year": 1279, "add": ["cn-fj", "cn-gd", "cn-gx", "cn-hi", "cn-gz"], "note": "南宋を滅ぼす（厓山の戦い）" },
-      { "year": 1356, "remove": ["korea-n", "korea-c", "korea-s", "korea-sw"], "note": "高麗が元から離れる" }
+      { "year": 1356, "remove": ["korea-n", "korea-c", "korea-s", "korea-gaya", "korea-sw"], "note": "高麗が元から離れる" }
     ],
     "desc": "フビライ=ハンが国号を元とした王朝。大都（北京）を都とし、1279年に南宋を滅ぼした。モンゴル人を第一とする身分制度で中国を治め、紅巾の乱で北に退いた。",
     "importance": 3,
@@ -494,8 +494,8 @@
     "end": 660,
     "color": "#D9B38F",
     "territory": [
-      { "year": -18, "add": ["korea-c"], "note": "漢城（今のソウル）を都に建国したと伝わる" },
-      { "year": 369, "add": ["korea-sw"], "note": "近肖古王が馬韓の地を統一" },
+      { "year": -18, "note": "漢城（今のソウル）を都に建国したと伝わる", "contested": ["korea-c"] },
+      { "year": 369, "add": ["korea-c", "korea-sw"], "note": "近肖古王が馬韓の地を統一" },
       { "year": 500, "add": ["korea-sw"] },
       { "year": 551, "contested": ["korea-c"], "note": "漢江下流を取り戻す（553年に新羅が奪う）" }
     ],
@@ -513,16 +513,38 @@
     "end": 935,
     "color": "#9CC79A",
     "territory": [
-      { "year": -57, "add": ["korea-s"], "note": "慶州（金城）を都に建国したと伝わる" },
+      { "year": 356, "add": ["korea-s"], "note": "辰韓の地をまとめて国家となる", "uncertain": true },
       { "year": 500, "add": ["korea-s"] },
       { "year": 553, "add": ["korea-c"], "note": "漢江流域を得る" },
+      { "year": 562, "add": ["korea-gaya"], "note": "加耶（大加耶）を併合" },
       { "year": 660, "add": ["korea-sw"], "note": "百済を滅ぼす" },
       { "year": 676, "contested": ["korea-n"], "note": "唐の勢力を追い出し半島を統一" }
     ],
     "desc": "朝鮮半島南東部の国。唐と結んで百済・高句麗を滅ぼし、676年に半島を統一した。骨品制がしかれ、慶州の仏国寺など仏教文化が栄えた。",
     "importance": 3,
     "uncertain": false,
-    "memo": "",
+    "memo": "建国は伝承では前57年。地図では、辰韓の地をまとめた4世紀半ばから示す（それまでは辰韓）",
+    "descVerified": false
+  },
+  {
+    "id": "gaya",
+    "name": "加耶",
+    "aliases": ["加羅", "任那", "加耶諸国"],
+    "region": "kr",
+    "start": 300,
+    "end": 562,
+    "color": "#B97FA8",
+    "minor": true,
+    "names": [
+      [300, "加耶（加羅）"]
+    ],
+    "territory": [
+      { "year": 300, "add": ["korea-gaya"], "note": "弁韓の地の小国群。倭と結びつきが深い" }
+    ],
+    "desc": "弁韓の地にあった小国の集まり。鉄を産し、倭（日本）と結びつきが深かった。百済と新羅にはさまれ、532年に金官加耶、562年に大加耶が新羅に併合された。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "三韓は多くの小国の集まりで、境ははっきりしない。地図では今の道の境で分けた（世界史の窓「三韓」「加耶」と見くらべた）",
     "descVerified": false
   },
   {
@@ -585,10 +607,10 @@
     "color": "#7FB0A8",
     "territory": [
       { "year": 918, "add": ["korea-c"], "note": "王建が建国" },
-      { "year": 935, "add": ["korea-s"], "note": "新羅が降る" },
+      { "year": 935, "add": ["korea-s", "korea-gaya"], "note": "新羅が降る" },
       { "year": 936, "add": ["korea-sw"], "note": "後百済を滅ぼし統一" },
       { "year": 993, "add": ["korea-n"], "note": "契丹との交渉で鴨緑江下流まで北に広がる", "uncertain": true },
-      { "year": 1356, "add": ["korea-n", "korea-c", "korea-s", "korea-sw"], "note": "恭愍王が元の支配から離れる" }
+      { "year": 1356, "add": ["korea-n", "korea-c", "korea-s", "korea-gaya", "korea-sw"], "note": "恭愍王が元の支配から離れる" }
     ],
     "desc": "王建が建てた王朝。開城を都とし、936年に半島を再統一した。高麗青磁や金属活字、大蔵経の版木で知られる。13世紀にモンゴルに服属した。",
     "importance": 3,
@@ -844,7 +866,7 @@
     "end": 1335,
     "minor": true,
     "territory": [
-      { "year": 866, "contested": ["tarim"], "note": "天山方面に移ったウイグルの国" }
+      { "year": 866, "contested": ["tarim"], "note": "天山方面に移ったウイグルの国", "add": ["dzungaria"] }
     ],
     "desc": "ウイグルの崩壊後、天山山脈の東部（トゥルファン）に移った人々の国。タリム盆地のトルコ化を進めた。",
     "importance": 1,
@@ -964,11 +986,11 @@
       { "year": 1227, "contested": ["qinghai"], "note": "西夏を滅ぼす" },
       { "year": 1227, "add": ["cn-gs"], "note": "西夏を滅ぼす" },
       { "year": 1231, "contested": ["iran-nw", "iran-n", "iran-c", "iran-w", "azerbaijan"], "note": "イランに遠征" },
-      { "year": 1234, "add": ["cn-hn", "cn-sd", "cn-sx", "cn-sn", "manchuria"], "note": "金を滅ぼす" },
+      { "year": 1234, "add": ["cn-hn", "cn-hs", "cn-sd", "cn-sds", "cn-sx", "cn-sn", "manchuria"], "note": "金を滅ぼす" },
       { "year": 1240, "add": ["kazan", "kazakh-w", "kazakh-n", "astrakhan", "don", "kuban", "crimea", "pontic", "zaporozhia", "ukraine-lb", "ukraine-rb"], "vassal": ["muscovy", "chernozem", "smolensk", "volhynia", "galicia-e"], "note": "バトゥの遠征（キエフが陥落）" },
       { "year": 1243, "vassal": ["anatolia-c", "anatolia-e", "georgia-e", "georgia-w", "armenia"], "note": "ルーム=セルジューク朝を服属させる" },
       { "year": 1253, "add": ["cn-yn"], "vassal": ["tibet"], "note": "大理を滅ぼす" },
-      { "year": 1259, "vassal": ["korea-n", "korea-c", "korea-s", "korea-sw"], "note": "高麗が服属" }
+      { "year": 1259, "vassal": ["korea-n", "korea-c", "korea-s", "korea-gaya", "korea-sw"], "note": "高麗が服属" }
     ],
     "desc": "チンギス=ハンが1206年のクリルタイで即位して建てた国。子や孫の代にユーラシアの大部分を征服し、駅伝制（ジャムチ）で結んだ。",
     "importance": 3,
@@ -1122,6 +1144,44 @@
     "descVerified": false
   },
   {
+    "id": "dvaravati",
+    "name": "ドヴァーラヴァティー",
+    "aliases": ["ドヴァーラヴァティー王国", "ドヴァーラヴァティ"],
+    "region": "sea",
+    "start": 600,
+    "end": 1022,
+    "color": "#5FA873",
+    "territory": [
+      { "year": 600, "contested": ["siam"], "note": "チャオプラヤ川流域にモン人の国ができる", "uncertain": true },
+      { "year": 638, "add": ["siam"], "note": "唐に使いを送る（中国の記録に名が現れる）" },
+      { "year": 950, "contested": ["siam"], "note": "しだいに衰え、東からアンコール朝の力がおよぶ", "uncertain": true }
+    ],
+    "desc": "7〜11世紀ごろ、チャオプラヤ川の流域（今のタイ中部）にモン人が建てた国。ナコンパトムなどを中心に上座部仏教が栄え、のちにアンコール朝の支配に入った。",
+    "importance": 2,
+    "uncertain": true,
+    "memo": "範囲は論文集『Defining Dvāravatī』（2019年）をもとに、確かなチャオプラヤ川流域だけにした。同じ様式の仏像や法輪は東北タイや半島でも見つかるが、そこまで治めていた証拠はないとされる。1つの王国ではなく、都市国家の集まりとみる説もある。滅亡は10世紀とも11世紀ともいわれる",
+    "descVerified": false
+  },
+  {
+    "id": "hariphunchai",
+    "name": "ハリプンチャイ王国",
+    "aliases": ["ハリプンジャヤ", "ハリプンジャヤ王国"],
+    "region": "sea",
+    "start": 750,
+    "end": 1291,
+    "color": "#B08ACF",
+    "minor": true,
+    "noQuiz": true,
+    "territory": [
+      { "year": 750, "add": ["lanna"], "note": "今のランプーンを都とするモン人の国", "uncertain": true }
+    ],
+    "desc": "今のタイ北部のランプーンを都としたモン人の国。上座部仏教が栄え、13世紀末にラーンナーのマンラーイ王に征服された。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "建国は7世紀とも8世紀ともいわれる。征服は1281年・1292年の2つの説がある",
+    "descVerified": false
+  },
+  {
     "id": "angkor",
     "name": "アンコール朝",
     "aliases": ["クメール王国", "カンボジア（アンコール朝）"],
@@ -1131,15 +1191,17 @@
     "color": "#C9A15B",
     "territory": [
       { "year": 802, "add": ["cambodia", "cochinchina"], "contested": ["laos"], "note": "ジャヤヴァルマン2世が即位" },
-      { "year": 1113, "add": ["siam"], "contested": ["lanna", "laos"], "note": "スールヤヴァルマン2世の時代" },
+      { "year": 1000, "add": ["isan"], "note": "コーラート高原（ピマーイなど）を組みこむ", "uncertain": true },
+      { "year": 1022, "add": ["siam"], "note": "スールヤヴァルマン1世がチャオプラヤ川流域（ロッブリー）を従える", "uncertain": true },
+      { "year": 1113, "contested": ["siam-n", "laos"], "note": "スールヤヴァルマン2世の時代。このあとジャヤヴァルマン7世のときに最も広がる" },
       { "year": 1203, "add": ["champa"], "note": "チャンパーを一時併合" },
       { "year": 1220, "remove": ["champa"] },
-      { "year": 1238, "remove": ["siam", "lanna"], "note": "スコータイ朝が自立" }
+      { "year": 1238, "remove": ["siam", "siam-n"], "note": "スコータイ朝が自立" }
     ],
     "desc": "ジャヤヴァルマン2世が建てたクメール人の王朝。アンコール=ワットやアンコール=トムを築き、インドシナ半島の大部分を支配した。",
     "importance": 3,
     "uncertain": false,
-    "memo": "",
+    "memo": "東北タイを組みこんだのは1000年ごろ（Welch 1998、ピマーイの調査）、チャオプラヤ川流域は11世紀初め（ロッブリーの碑文）。タイ北部のハリプンチャイは支配していない",
     "descVerified": false
   },
   {
@@ -1190,7 +1252,9 @@
     "end": 1377,
     "color": "#B79ACB",
     "territory": [
-      { "year": 670, "add": ["sumatra"], "contested": ["malaya"] }
+      { "year": 670, "add": ["sumatra"], "contested": ["malaya"] },
+      { "year": 775, "contested": ["siam-s"], "note": "マレー半島の東岸に碑文（リゴール碑文）を残す", "uncertain": true },
+      { "year": 1230, "remove": ["siam-s"], "note": "半島の国々が自立", "uncertain": true }
     ],
     "desc": "スマトラ島のパレンバンを中心とした港市国家。マラッカ海峡の交易をおさえ、大乗仏教が栄えた（唐の義浄が滞在した）。",
     "importance": 3,
@@ -1235,6 +1299,25 @@
     "color": "#8A5AA8"
   },
   {
+    "id": "pyu",
+    "name": "ピューの都市国家",
+    "aliases": ["ピュー", "ピュー人の国", "驃", "驃国"],
+    "region": "sea",
+    "start": -200,
+    "end": 900,
+    "color": "#5FB0C4",
+    "territory": [
+      { "year": -200, "contested": ["burma-u"], "note": "エーヤワディー川の流域に都市ができはじめる", "uncertain": true },
+      { "year": 400, "add": ["burma-u"], "contested": ["burma-l"], "note": "シュリークシェートラなどの城壁をもつ都市が栄える", "uncertain": true },
+      { "year": 832, "contested": ["burma-u"], "remove": ["burma-l"], "note": "南詔に攻められて衰える" }
+    ],
+    "desc": "エーヤワディー（イラワディ）川の流域にピュー人が築いた都市国家の集まり。インドの文化と仏教を受け入れて栄えたが、9世紀に南詔に攻められて衰え、ビルマ人のパガン朝にかわった。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "期間は、世界遺産「ピュー古代都市群」の説明（前200年ごろ〜後900年ごろ）にそろえた。1つの国ではなく、都市国家の集まり",
+    "descVerified": false
+  },
+  {
     "id": "kediri",
     "name": "クディリ朝",
     "region": "sea",
@@ -1277,7 +1360,7 @@
     "color": "#C49B7B",
     "territory": [
       { "year": 1293, "add": ["java-e", "java-c"], "note": "元軍を利用して建国" },
-      { "year": 1350, "add": ["java-w", "lesser-sunda"], "contested": ["kalimantan", "sulawesi"], "note": "ハヤム=ウルクの時代" },
+      { "year": 1350, "add": ["java-w", "banten", "lesser-sunda"], "contested": ["kalimantan", "sulawesi"], "note": "ハヤム=ウルクの時代" },
       { "year": 1377, "add": ["sumatra"], "note": "シュリーヴィジャヤを滅ぼす" },
       { "year": 1400, "remove": ["sumatra", "kalimantan", "sulawesi"] }
     ],
@@ -1288,12 +1371,30 @@
     "descVerified": false
   },
   {
+    "id": "samudra-pasai",
+    "name": "サムドゥラ=パサイ王国",
+    "aliases": ["サムドゥラ=パサイ", "サムドラ=パサイ", "サムドラ=パサイ王国", "パサイ"],
+    "region": "sea",
+    "start": 1267,
+    "end": 1524,
+    "color": "#6FAE8E",
+    "minor": true,
+    "territory": [
+      { "year": 1267, "add": ["aceh"], "note": "スマトラ島北部の港にイスラームの国ができる", "uncertain": true }
+    ],
+    "desc": "スマトラ島北部の港町サムドゥラとパサイにできた、東南アジアで最も早い時期のイスラーム国家。こしょうの交易で栄え、16世紀にアチェ王国に併合された。",
+    "importance": 1,
+    "uncertain": true,
+    "memo": "建国を1267年とするのは伝承による。最初の王とされるマリク=アッサーリフの墓は1297年のもの。地図ではアチェの全体を塗っているが、実際は北東の海岸のあたり",
+    "descVerified": false
+  },
+  {
     "id": "pagan",
     "name": "パガン朝",
     "region": "sea",
     "start": 1044,
     "end": 1287,
-    "color": "#C7A27D",
+    "color": "#EFC28F",
     "territory": [
       { "year": 1044, "add": ["burma-u"], "note": "アノーヤターが即位" },
       { "year": 1057, "add": ["burma-l"], "contested": ["arakan", "tenasserim"], "note": "モン人のタトンを征服" }
@@ -1346,9 +1447,10 @@
     "region": "sea",
     "start": 1238,
     "end": 1438,
-    "color": "#D3B56F",
+    "color": "#5FA873",
     "territory": [
-      { "year": 1238, "add": ["siam"], "note": "アンコール朝から自立" }
+      { "year": 1238, "add": ["siam-n"], "note": "アンコール朝から自立", "contested": ["siam"] },
+      { "year": 1279, "contested": ["siam-s"], "note": "ラームカムヘーン王の時代。碑文は半島のナコンシータマラートまで従えたと記す", "uncertain": true }
     ],
     "desc": "タイ人の最初の王朝。ラーマカムヘーン王の時代にタイ文字が作られ、上座部仏教が広まった。アユタヤ朝に併合された。",
     "importance": 3,
@@ -1382,9 +1484,9 @@
     "color": "#D6A15F",
     "territory": [
       { "year": 320, "add": ["bihar"], "note": "チャンドラグプタ1世が建国" },
-      { "year": 335, "add": ["hindustan", "bengal-w"], "note": "サムドラグプタが北インドを統一" },
+      { "year": 335, "add": ["hindustan", "awadh", "bengal-w"], "note": "サムドラグプタが北インドを統一" },
       { "year": 395, "add": ["malwa"], "contested": ["gujarat"], "note": "チャンドラグプタ2世が西インドを征服" },
-      { "year": 500, "add": ["bihar", "hindustan", "bengal-w", "malwa"], "contested": ["punjab-e", "gujarat"], "note": "エフタルの侵入で衰えつつある" }
+      { "year": 500, "add": ["bihar", "hindustan", "awadh", "bengal-w", "malwa"], "contested": ["punjab-e", "gujarat"], "note": "エフタルの侵入で衰えつつある" }
     ],
     "desc": "チャンドラグプタ1世が建てた北インドの王朝。チャンドラグプタ2世の時代に最盛期をむかえ、ヒンドゥー教とグプタ様式の文化が栄えた。",
     "importance": 3,
@@ -1401,7 +1503,7 @@
     "end": 647,
     "color": "#CF9A6A",
     "territory": [
-      { "year": 606, "add": ["hindustan", "punjab-e"], "contested": ["bihar", "bengal-w", "malwa"], "note": "ハルシャが即位" },
+      { "year": 606, "add": ["hindustan", "awadh", "punjab-e"], "contested": ["bihar", "bengal-w", "malwa"], "note": "ハルシャが即位" },
       { "year": 643, "contested": ["orissa"], "note": "オリッサ方面に遠征" }
     ],
     "desc": "ハルシャ=ヴァルダナが北インドに建てた王朝。唐の玄奘が訪れ、ナーランダー僧院が栄えた。王の死後すぐに分裂した。",
@@ -1510,7 +1612,7 @@
     "minor": true,
     "territory": [
       { "year": 730, "add": ["rajputana", "malwa"], "contested": ["gujarat"] },
-      { "year": 816, "add": ["hindustan"], "note": "カナウジを都とする" },
+      { "year": 816, "add": ["hindustan", "awadh"], "note": "カナウジを都とする" },
       { "year": 950, "remove": ["malwa", "rajputana", "gujarat"], "note": "各地のラージプートの王が自立し、カナウジの周辺だけになる", "uncertain": true }
     ],
     "desc": "ラージプート系の王朝。カナウジを都として北インドを支配し、イスラーム勢力の侵入を防いだ。",
@@ -1609,7 +1711,7 @@
     "color": "#D9B65A",
     "minor": true,
     "territory": [
-      { "year": 1090, "add": ["hindustan"], "note": "カナウジ・ヴァーラーナシーを治める" }
+      { "year": 1090, "add": ["hindustan", "awadh"], "note": "カナウジ・ヴァーラーナシーを治める" }
     ],
     "desc": "北インドのカナウジとヴァーラーナシーを治めたラージプートの王朝。1194年にゴール朝のムハンマドに敗れて衰えた。",
     "hideInCards": true,
@@ -1768,7 +1870,7 @@
       { "year": 1150, "add": ["afg-herat", "afg-kabul", "afg-kandahar", "sistan"], "note": "ガズナ朝を破る" },
       { "year": 1179, "add": ["nwfp"], "note": "ペシャワールを奪う" },
       { "year": 1186, "add": ["punjab"], "note": "ラホールを奪いガズナ朝を滅ぼす" },
-      { "year": 1192, "add": ["hindustan", "punjab-e"], "contested": ["rajputana"], "note": "タラーインの戦い" },
+      { "year": 1192, "add": ["hindustan", "awadh", "punjab-e"], "contested": ["rajputana"], "note": "タラーインの戦い" },
       { "year": 1202, "add": ["bihar"], "contested": ["bengal-w"] }
     ],
     "desc": "アフガニスタンのイラン系イスラーム王朝。ガズナ朝を倒し、北インドに進出した。",
@@ -1786,7 +1888,7 @@
     "end": 1290,
     "color": "#C7926D",
     "territory": [
-      { "year": 1206, "add": ["hindustan", "punjab-e", "punjab", "bihar"], "contested": ["bengal-w"], "note": "アイバクがデリーで自立" }
+      { "year": 1206, "add": ["hindustan", "awadh", "punjab-e", "punjab", "bihar"], "contested": ["bengal-w"], "note": "アイバクがデリーで自立" }
     ],
     "desc": "ゴール朝の将軍アイバクがデリーで建てた、インド最初のイスラーム王朝。デリー=スルタン朝の最初の王朝。",
     "importance": 3,
@@ -1803,7 +1905,7 @@
     "end": 1320,
     "color": "#C88E5E",
     "territory": [
-      { "year": 1290, "add": ["hindustan", "punjab-e", "punjab", "bihar", "bengal-w"] },
+      { "year": 1290, "add": ["hindustan", "awadh", "punjab-e", "punjab", "bihar", "bengal-w"] },
       { "year": 1296, "vassal": ["maharashtra"], "note": "デーヴァギリのヤーダヴァ朝を従える" },
       { "year": 1298, "add": ["gujarat"] },
       { "year": 1305, "add": ["malwa"], "contested": ["rajputana"] },
@@ -1826,7 +1928,7 @@
     "end": 1414,
     "color": "#C38A60",
     "territory": [
-      { "year": 1320, "add": ["hindustan", "punjab-e", "punjab", "bihar", "bengal-w", "gujarat", "malwa", "maharashtra"], "contested": ["telangana", "rajputana"] },
+      { "year": 1320, "add": ["hindustan", "awadh", "punjab-e", "punjab", "bihar", "bengal-w", "gujarat", "malwa", "maharashtra"], "contested": ["telangana", "rajputana"] },
       { "year": 1323, "add": ["telangana"], "contested": ["andhra", "tamil"], "note": "ワランガルを落としカーカティーヤ朝を滅ぼす" },
       { "year": 1327, "contested": ["karnataka"], "note": "ムハンマド=ビン=トゥグルクのとき最大となる" },
       { "year": 1335, "remove": ["tamil"], "note": "マドゥライ=スルタン国が自立" },
@@ -1870,7 +1972,7 @@
     "color": "#D7A43F",
     "minor": true,
     "territory": [
-      { "year": 1394, "add": ["bihar"], "contested": ["hindustan"], "note": "トゥグルク朝の総督がジャウンプルで自立" }
+      { "year": 1394, "add": ["bihar", "awadh"], "note": "トゥグルク朝の総督がジャウンプルで自立" }
     ],
     "desc": "北インドのジャウンプルを都としたイスラーム王朝。トゥグルク朝の衰えの中で自立し、1479年にロディー朝に併合された。",
     "hideInCards": true,
@@ -2251,6 +2353,7 @@
       { "year": 1071, "add": ["syria"] },
       { "year": 1073, "add": ["palestine"], "note": "イェルサレムを占領" },
       { "year": 1098, "remove": ["syria", "palestine"], "note": "第1回十字軍とファーティマ朝に奪われる" },
+      { "year": 1121, "remove": ["georgia-e", "georgia-w"], "note": "ジョージア王国が自立（ディドゴリの戦い）" },
       { "year": 1141, "note": "カトワーンの戦いで西遼に敗れる" },
       { "year": 1157, "remove": ["khorasan", "turkmen", "afg-herat", "afg-balkh", "iran-n"], "note": "サンジャルの死去で東部を失う" }
     ],
@@ -3149,6 +3252,7 @@
   {
     "id": "great-moravia",
     "name": "大モラヴィア王国",
+    "aliases": ["モラヴィア王国"],
     "region": "ce",
     "start": 833,
     "end": 906,
