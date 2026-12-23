@@ -58,20 +58,34 @@ export function retention(rec, now = Date.now()) {
   return Math.exp(-t / stability(rec.ok ? rec.n : 0));
 }
 
-/** 忘れていそうな度合いの段階（1 まだ覚えていそう 〜 5 ほとんど忘れていそう）。min：その段階の覚えていそうな割合の下限 */
+/**
+ * 忘れていそうな度合いの段階（1 まだ覚えていそう 〜 7 すっかり忘れていそう）。min：その段階の覚えていそうな割合の下限。
+ * 第30版までは5段階で、20%未満はまとめて段階5だった（第31版で5・6・7に分けた）
+ */
 export const FORGET_STAGES = [
   { n: 1, name: 'まだ覚えていそう', min: 0.8 },
   { n: 2, name: '少しあやしい', min: 0.6 },
   { n: 3, name: '忘れかけ', min: 0.4 },
   { n: 4, name: 'かなり忘れていそう', min: 0.2 },
-  { n: 5, name: 'ほとんど忘れていそう', min: 0 }
+  { n: 5, name: 'ほとんど忘れていそう', min: 0.05 },
+  { n: 6, name: 'ほぼ消えていそう', min: 0.01 },
+  { n: 7, name: 'すっかり忘れていそう', min: 0 }
 ];
 
 export const stageOf = r => FORGET_STAGES.find(s => r >= s.min).n;
 export const forgetStage = (rec, now = Date.now()) => stageOf(retention(rec, now));
 
-/** 続けて正解した回数ごとに、各段階に入るまでの日数（[段階2に入る日, 段階3, 段階4, 段階5]） */
+/** 続けて正解した回数ごとに、各段階に入るまでの日数（[段階2に入る日, 段階3, …, 段階7]） */
 export const stageStartDays = streak => FORGET_STAGES.slice(0, -1).map(s => stability(streak) * Math.log(1 / s.min));
+
+/**
+ * 「○日以上解いていない問題」の境目の時刻：最後に解いたのがこれより前なら、days 日以上解いていない。
+ * 日数はこの端末の日付で数える（5日前の夜に解いた問題は、今日の朝でも「5日」。1なら、今日解いた問題だけを外す）
+ */
+export function idleBefore(days, now = Date.now()) {
+  const d = new Date(now);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (days - 1)).getTime();
+}
 
 /** 解答の記録を足す（古い解答は無視）。続けて正解した回数と解いた回数を数える */
 export function nextRecall(rec, ok, t) {

@@ -208,10 +208,12 @@ export function missedItems(items, { n = 1, exact = false, ...f } = {}) {
 }
 
 /**
- * 時代・地域・一問一答の★でしぼる（復習の「まちがえた問題」と「忘却曲線」で共通）
+ * 時代・地域・一問一答の★・最後に解いた日でしぼる（復習の「まちがえた問題」と「忘却曲線」で共通）
+ *   before … 最後に解いたのがこの時刻より前の問題だけ（null ならしぼらない。srs.js の idleBefore）
  *   cents … 世紀の集まり（いくつでも。null ならしぼらない。世紀は util.js の centuryOf で数える）
  */
-function matches(it, { from = null, to = null, cents = null, regions = null, stars = null, starOf = null } = {}) {
+function matches(it, { from = null, to = null, cents = null, regions = null, stars = null, starOf = null, before = null } = {}) {
+  if (before != null && (it.last || 0) >= before) return false;
   if (from != null || to != null) {
     if (it.y == null) return false;
     if (from != null && it.y < from) return false;
@@ -229,7 +231,7 @@ function matches(it, { from = null, to = null, cents = null, regions = null, sta
 /**
  * 忘却曲線で一問一答の問題を取り出す（復習の「忘却曲線で復習」）。
  * recall … 問題ごとの最後に解いた記録、itemOf … id から一問一答の問題を返す関数（データにない問題は出さない）
- * 時代・地域・★のしぼり方は missedItems と同じ。
+ * 時代・地域・★・最後に解いた日のしぼり方は missedItems と同じ。
  * 戻り値：[{ key, spec, y, regions, rec, r: 覚えていそうな割合, stage: 段階 }]（忘れていそうな順）
  */
 export function recallItems(recall, itemOf, f = {}, now = Date.now()) {
@@ -238,7 +240,7 @@ export function recallItems(recall, itemOf, f = {}, now = Date.now()) {
     if (!isIch(key) || !rec?.t) continue;
     const id = key.slice(8), it = itemOf(id);
     if (!it) continue;
-    const x = { key, spec: { mode: 'ichimon', id }, y: it.y, regions: it.regions, rec };
+    const x = { key, spec: { mode: 'ichimon', id }, y: it.y, regions: it.regions, rec, last: rec.t };
     if (!matches(x, f)) continue;
     const r = retention(rec, now);
     out.push({ ...x, r, stage: stageOf(r) });

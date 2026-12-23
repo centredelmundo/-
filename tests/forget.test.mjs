@@ -1,8 +1,8 @@
 // 復習の「忘却曲線で復習」：一問一答の問題ごとの最後に解いた記録と、忘れていそうな度合いの段階
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, INTERVAL_DAYS, stability, retention, forgetStage, stageStartDays, nextRecall, FORGET_STAGES } from '../js/core/srs.js';
-import { buildRecall, recallItems, recordWithUndo, changeJudgement, getProgress, migrateIchimon, importAll, resetProgress } from '../js/core/progress.js';
+import { DAY, INTERVAL_DAYS, stability, retention, forgetStage, stageStartDays, nextRecall, FORGET_STAGES, idleBefore } from '../js/core/srs.js';
+import { buildRecall, recallItems, recordWithUndo, changeJudgement, getProgress, migrateIchimon, importAll, resetProgress, missedItems } from '../js/core/progress.js';
 
 const T0 = Date.UTC(2026, 0, 1);
 
@@ -20,14 +20,14 @@ test('忘却曲線：続けて正解するほど忘れにくい', () => {
   assert.equal(retention({ t: T0, ok: false, n: 5 }, T0 + DAY), retention(wrong, T0 + DAY));
 });
 
-test('忘却曲線：5段階に分ける', () => {
-  assert.equal(FORGET_STAGES.length, 5);
+test('忘却曲線：7段階に分ける', () => {
+  assert.equal(FORGET_STAGES.length, 7);
   const rec = { t: T0, ok: true, n: 2 };
-  const stages = [0, 1, 2, 4, 7, 12, 30].map(d => forgetStage(rec, T0 + d * DAY));
-  assert.deepEqual(stages, [1, 1, 2, 3, 4, 5, 5], '日がたつほど段階が上がる');
+  const stages = [0, 1, 2, 4, 7, 12, 20, 30].map(d => forgetStage(rec, T0 + d * DAY));
+  assert.deepEqual(stages, [1, 1, 2, 3, 4, 5, 6, 7], '日がたつほど段階が上がる');
   for (let n = 0; n <= 6; n++) {
     const d = stageStartDays(n);
-    assert.equal(d.length, 4);
+    assert.equal(d.length, 6);
     d.forEach((x, i) => { if (i) assert.ok(x > d[i - 1]); });
     // 段階の変わり目の前後で段階が変わる
     d.forEach((x, i) => {
@@ -76,7 +76,7 @@ const ITEMS = new Map([
   ['d', { id: 'd', y: 1700, regions: ['cn'], stars: 2 }]
 ]);
 const RECALL = {
-  'ichimon:a': { t: T0 - 10 * DAY, ok: true, n: 1 },   // 段階5
+  'ichimon:a': { t: T0 - 10 * DAY, ok: true, n: 1 },   // 段階7
   'ichimon:b': { t: T0 - 1 * DAY, ok: true, n: 3 },    // 段階1
   'ichimon:c': { t: T0 - 3 * DAY, ok: true, n: 2 },    // 段階2
   'ichimon:d': { t: T0 - 2 * DAY, ok: false, n: 0 },   // 段階5
@@ -88,12 +88,30 @@ test('忘却曲線で取り出す：段階・忘れていそうな順・しぼ�
   const of = id => ITEMS.get(id);
   const all = recallItems(RECALL, of, {}, T0);
   assert.deepEqual(all.map(x => x.key), ['ichimon:a', 'ichimon:d', 'ichimon:c', 'ichimon:b'], '忘れていそうな順・データにない問題は出さない');
-  assert.deepEqual(all.map(x => x.stage), [5, 5, 2, 1]);
+  assert.deepEqual(all.map(x => x.stage), [7, 5, 2, 1]);
   assert.deepEqual(all[0].spec, { mode: 'ichimon', id: 'a' });
   const keys = f => recallItems(RECALL, of, f, T0).map(x => x.key.slice(8));
   assert.deepEqual(keys({ regions: new Set(['cn']) }), ['a', 'd']);
   assert.deepEqual(keys({ from: 1550, to: 1800 }), ['d', 'b'], '年のわからない問題は範囲をしぼったら出さない');
   assert.deepEqual(keys({ stars: new Set([3]), starOf: x => ITEMS.get(x.spec.id).stars }), ['a', 'c']);
+});
+
+test('○日以上解いていない問題：この端末の日付で数える', () => {
+  const now = new Date(2026, 11, 23, 9, 0).getTime(); // 12月23日の朝
+  const at = (day, h) => new Date(2026, 11, day, h).getTime();
+  assert.equal(idleBefore(1, now), at(23, 0), '1日以上＝今日より前');
+  assert.equal(idleBefore(5, now), at(19, 0), '5日以上＝18日まで');
+  assert.equal(idleBefore(30, now), new Date(2026, 10, 24).getTime(), '月をまたぐ');
+  const rec = t => ({ t, ok: true, n: 1 });
+  const recall = { 'ichimon:a': rec(at(18, 23)), 'ichimon:b': rec(at(19, 0)), 'ichimon:c': rec(at(20, 9)), 'ichimon:d': rec(at(23, 8)) };
+  const ids = days => recallItems(recall, id => ITEMS.get(id), { before: days ? idleBefore(days, now) : null }, now).map(x => x.key.slice(8)).sort().join('');
+  assert.equal(ids(5), 'a', '5日前の夜は出る・4日前と3日前は出ない');
+  assert.equal(ids(4), 'ab'); assert.equal(ids(3), 'abc'); assert.equal(ids(1), 'abc', '今日解いた問題は出ない');
+  assert.equal(ids(null), 'abcd', '空欄ならしぼらない');
+  // まちがえた問題でも同じ
+  const items = Object.fromEntries(Object.entries(recall).map(([key, r]) => [key, { key, lapses: 2, last: r.t }]));
+  assert.deepEqual(missedItems(items, { n: 2, before: idleBefore(5, now) }).map(x => x.key), ['ichimon:a']);
+  assert.equal(missedItems(items, { n: 2 }).length, 4);
 });
 
 test('解答を記録すると最後に解いた記録も変わり、判定を変えるとやりなおす', () => {

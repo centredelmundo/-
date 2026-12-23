@@ -3,7 +3,7 @@ import { $, $$, esc, fmtYear, download, toast, today, centuryOf, centuryText, ce
 import { load, save } from '../core/store.js';
 import { getProgress, stats, heatmap, recentMistakes, forget, unstar, starredRows, exportAll, importAll, clearCandidates, missedItems, missCounts, recallItems, todayAnswers } from '../core/progress.js';
 import { describe, groupsOf, sortRows, LEVELS, facetOptions, filterRows } from '../core/today.js';
-import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability } from '../core/srs.js';
+import { dueItems, LEARNED, FORGET_STAGES, stageStartDays, stability, idleBefore } from '../core/srs.js';
 import { build, makeSession } from '../core/quizgen.js';
 import { startWith } from './quiz.js';
 import { ichYearHtml, openIchimon, openSheet, closeSheet, yokoPanel } from './common.js';
@@ -122,15 +122,17 @@ export function render(app, el) {
   $('#rvPasteGo', root).addEventListener('click', () => doImport($('#rvPasteText', root).value));
 }
 
-// ---- 時代・地域・一問一答の★のしぼりこみ（「まちがえた問題」と「忘却曲線」で共通。閉じておける）
-// p：要素の id の頭（rvMiss / rvFg）。m：{ from, to, cents, groups, stars }
+// ---- 最後に解いてからの日数・時代・地域・一問一答の★のしぼりこみ（「まちがえた問題」と「忘却曲線」で共通。閉じておける）
+// p：要素の id の頭（rvMiss / rvFg）。m：{ days, from, to, cents, groups, stars }（days は「○日以上解いていない」。null ならしぼらない）
 // 時代は「世紀をいくつでもえらぶ（cents）」か「年の範囲を入れる（from / to）」のどちらか。世紀を押すと年の範囲は全範囲にもどり、年を入れると世紀は外れる。
+const MAX_DAYS = 999;
 function filterFolds(app, cents, p, m, fold, starNote) {
   const db = app.db, [a, b] = db.range;
   const hasStars = !!db.ichimon?.items.some(it => it.stars != null);
   const chosen = new Set(m.groups), st = new Set(m.stars.map(Number)), cs = new Set(m.cents.map(Number));
   const all = !cs.size && m.from == null && m.to == null;
   return `
+      <div class="field idle"><label class="idle-row"><input type="number" id="${p}Days" min="1" max="${MAX_DAYS}" value="${m.days ?? ''}" placeholder="—" inputmode="numeric"> <span>日以上解いていない問題だけ</span></label><span class="small muted" id="${p}DaysNote"></span></div>
       <details class="field fold" data-fold="range"${fold.range ? ' open' : ''}><summary><span class="label">時代</span><span class="fold-sum" id="${p}SumRange"></span></summary>
         <div class="chips" id="${p}Cents"><button type="button" class="chip${all ? ' on' : ''}" data-all aria-pressed="${all}">全範囲</button>${cents.map(c => `<button type="button" class="chip${cs.has(c) ? ' on' : ''}" data-cent="${c}" aria-pressed="${cs.has(c)}">${centuryText(c)}</button>`).join('')}</div>
         <div class="row"><input type="number" id="${p}From" min="${a}" max="${b}" value="${m.from ?? a}" style="width:7em" aria-label="開始年"> 〜 <input type="number" id="${p}To" min="${a}" max="${b}" value="${m.to ?? b}" style="width:7em" aria-label="終了年"> 年</div>
@@ -149,7 +151,9 @@ function filterFolds(app, cents, p, m, fold, starNote) {
 /** しぼりこみの今の選び方（全範囲の端なら null = しぼらない） */
 function readFilters(box, p, [a, b]) {
   const from = Number($(`#${p}From`, box).value), to = Number($(`#${p}To`, box).value);
+  const days = Math.min(MAX_DAYS, Math.floor(Number($(`#${p}Days`, box).value)));
   return {
+    days: days >= 1 ? days : null,
     from: Number.isFinite(from) && from > a ? from : null, to: Number.isFinite(to) && to < b ? to : null,
     cents: $$(`#${p}Cents .chip.on[data-cent]`, box).map(x => Number(x.dataset.cent)),
     groups: $$(`#${p}Groups .chip.on`, box).map(x => x.dataset.g),
@@ -174,6 +178,7 @@ function withCents(db, m) {
 
 /** progress.js の missedItems / recallItems に渡す形 */
 const filterOpt = (db, m) => ({
+  before: m.days ? idleBefore(m.days) : null,
   from: m.from, to: m.to,
   cents: m.cents?.length ? new Set(m.cents) : null,
   regions: m.groups.length ? new Set(db.groups.filter(g => m.groups.includes(g.id)).flatMap(g => g.regions)) : null,
@@ -184,6 +189,7 @@ const filterOpt = (db, m) => ({
 /** 閉じているときに見出しの横に出す、今の選び方 */
 function showFilterSums(box, p, m, db) {
   const [a, b] = db.range;
+  $(`#${p}DaysNote`, box).textContent = !m.days ? '空欄ならしぼりません' : m.days === 1 ? '今日解いた問題は出しません' : `今日から${m.days - 1}日前までに解いた問題は出しません`;
   const sum = (id, t) => { const x = $(`#${p}${id}`, box); if (x) x.textContent = t; };
   sum('SumRange', m.cents.length ? centuriesText(m.cents) : m.from == null && m.to == null ? '全範囲' : `${fmtYear(m.from ?? a)}〜${fmtYear(m.to ?? b)}年`);
   const all = $(`#${p}Cents [data-all]`, box);
@@ -226,8 +232,11 @@ function rememberFolds(box, key) {
 
 const countSeg = (id, count) => `<div class="field"><span class="label">問題数</span><div class="seg" id="${id}">${[10, 20, 30, 0].map(n => `<button type="button" data-v="${n}" class="${count === n ? 'on' : ''}">${n ? `${n}問` : 'すべて'}</button>`).join('')}</div></div>`;
 
+/** クイズの見出しに足す、日数のしぼりこみ */
+const idleTitle = m => (m.days ? `（${m.days}日以上解いていない）` : '');
+
 // ---- まちがえた回数でとく
-const MISS_DEFAULT = { n: 2, exact: false, from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
+const MISS_DEFAULT = { n: 2, exact: false, days: null, from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
 const missSettings = app => withCents(app.db, { ...MISS_DEFAULT, ...(app.settings.missQuiz || {}) });
 
 /** 「○回まちがえた問題をとく」のパネル。下の時代・地域・一問一答の★は閉じておける（開いたかどうかは覚えておく） */
@@ -280,17 +289,24 @@ function wireMiss(app, root) {
     const m = read(), hits = list(m);
     const qs = shuffle(hits).slice(0, m.count || hits.length).map(it => build(db, it.spec)).filter(Boolean);
     if (!qs.length) { toast('この条件に合う、まちがえた問題がありません'); return; }
-    startWith(app, qs, { title: `${m.n}回${m.exact ? 'ちょうど' : '以上'}まちがえた問題` });
+    startWith(app, qs, { title: `${m.n}回${m.exact ? 'ちょうど' : '以上'}まちがえた問題${idleTitle(m)}` });
   });
   refresh();
 }
 
 // ---- 忘却曲線で復習（一問一答）
 // 問題ごとに最後に解いた時刻と、続けて正解した回数から「覚えていそうな割合」を出し（srs.js の retention）、
-// 5段階に分ける。えらんだ段階の問題をとく
-const FORGET_DEFAULT = { stages: [4, 5], order: 'forgot', from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
-const forgetSettings = app => withCents(app.db, { ...FORGET_DEFAULT, ...(app.settings.forgetQuiz || {}) });
-const pctText = i => { const s = FORGET_STAGES[i], hi = FORGET_STAGES[i - 1]?.min; return hi == null ? `${s.min * 100}%以上` : s.min ? `${s.min * 100}〜${hi * 100}%` : `${hi * 100}%未満`; };
+// 7段階に分ける。えらんだ段階の問題をとく
+const ALL_STAGES = FORGET_STAGES.map(s => s.n);
+const FORGET_DEFAULT = { v: 2, stages: [4, 5, 6, 7], order: 'forgot', days: null, from: null, to: null, cents: [], groups: [], stars: [], count: 20 };
+/** 覚えている条件。v がないのは5段階だったころ（第30版まで）のもので、そのときの段階5は今の5・6・7に当たる */
+const forgetSettings = app => {
+  const s = app.settings.forgetQuiz || {};
+  const stages = !s.v && s.stages?.some(n => Number(n) === 5) ? [...new Set([...s.stages.map(Number), 6, 7])] : s.stages;
+  return withCents(app.db, { ...FORGET_DEFAULT, ...s, ...(stages ? { stages } : {}) });
+};
+const stagesText = stages => (stages.length === ALL_STAGES.length ? 'すべての段階' : `段階${stages.join('・')}`);
+const pctText = i => { const s = FORGET_STAGES[i], hi = FORGET_STAGES[i - 1]?.min, pc = x => Math.round(x * 100); return hi == null ? `${pc(s.min)}%以上` : s.min ? `${pc(s.min)}〜${pc(hi)}%` : `${pc(hi)}%未満`; };
 /** 日数を [数, 単位]（5時間・3日・2か月） */
 const dur = d => (d < 1 ? [Math.max(1, Math.round(d * 24)), '時間'] : d < 60 ? [Math.round(d), '日'] : [Math.round(d / 30), 'か月']);
 const span = d => dur(d).join('');
@@ -335,7 +351,8 @@ function forgetPanel(app, cents) {
   return `
     <div class="panel stack forget" id="rvForget">
       ${head}
-      <p class="small muted">一問一答を最後に解いてからの日数で、どのくらい忘れていそうかを5段階に分けています（エビングハウスの忘却曲線をもとに、続けて正解した問題ほど忘れにくいとして計算）。とく段階をえらんでください。</p>
+      <p class="small muted">一問一答を最後に解いてからの日数で、どのくらい忘れていそうかを7段階に分けています（エビングハウスの忘却曲線をもとに、続けて正解した問題ほど忘れにくいとして計算）。とく段階をえらんでください。日数だけでえらびたいときは、段階をすべてえらんで、下の「○日以上解いていない問題だけ」に日数を入れます。</p>
+      <div><button class="btn small" type="button" id="rvFgAll"></button></div>
       <div class="fg-stages" id="rvFgStages" role="group" aria-label="とく段階">${FORGET_STAGES.map((s, i) => `<button type="button" class="fg-stage fs${s.n}${on.has(s.n) ? ' on' : ''}" data-s="${s.n}" aria-pressed="${on.has(s.n)}"><span class="fs-n">段階${s.n}</span><span class="fs-name">${s.name}</span><span class="fs-pct">覚えていそう ${pctText(i)}</span><b class="fs-cnt" data-cnt="${s.n}"></b></button>`).join('')}</div>
       <div class="miss-row">
         <span class="small muted">順番</span>
@@ -348,7 +365,7 @@ function forgetPanel(app, cents) {
       <details class="field fold" data-fold="guide"${fold.guide ? ' open' : ''}><summary><span class="label">段階の目安</span><span class="fold-sum">何日でどの段階になるか</span></summary>
         ${curveSvg()}
         ${stageTable()}
-        <p class="small muted">覚えていそうな割合は「e<sup>−日数/安定度</sup>」で出しています。安定度は、最後にまちがえた（答えを見て覚えなおした）なら1日、続けて正解するたびに 2・6・14・28・60日…とのびます。「今日の復習」の予定日（1・3・7・14・30日後）は、ちょうど段階3（忘れかけ）に入るころです。解きなおすと、その問題は段階1にもどります。</p>
+        <p class="small muted">覚えていそうな割合は「e<sup>−日数/安定度</sup>」で出しています。安定度は、最後にまちがえた（答えを見て覚えなおした）なら1日、続けて正解するたびに 2・6・14・28・60日…とのびます。「今日の復習」の予定日（1・3・7・14・30日後）は、ちょうど段階3（忘れかけ）に入るころです。段階5〜7は、覚えていそうな割合が20%を切ったあとを分けたものです（段階6・7は、図では下のふちの細い帯）。解きなおすと、その問題は段階1にもどります。</p>
       </details>
     </div>`;
 }
@@ -357,6 +374,7 @@ function wireForget(app, root) {
   const db = app.db, box = $('#rvForget', root);
   if (!box || !db.ichimon) return;
   const read = () => ({
+    v: FORGET_DEFAULT.v,
     stages: $$('#rvFgStages .fg-stage.on', box).map(x => Number(x.dataset.s)),
     order: $('#rvFgOrder .on', box)?.dataset.v || 'forgot',
     ...readFilters(box, 'rvFg', db.range),
@@ -372,10 +390,11 @@ function wireForget(app, root) {
     const total = Object.keys(getProgress().recall || {}).filter(k => db.ichimon.byId.has(k.slice(8))).length;
     $('#rvFgInfo', box).textContent = !total ? 'まだ一問一答を解いた記録がありません。クイズで一問一答を解くと、ここに出てきます。'
       : !m.stages.length ? 'とく段階をえらんでください。'
-      : `段階${m.stages.join('・')}の問題：${hits.length}問（解いたことのある一問一答 ${total}問${items.length < total ? `、しぼりこみに合うのは ${items.length}問` : ''}）`;
+      : `${stagesText(m.stages)}の問題：${hits.length}問（解いたことのある一問一答 ${total}問${items.length < total ? `、しぼりこみに合うのは ${items.length}問` : ''}）`;
     const go = $('#rvFgGo', box);
     go.textContent = take ? `とく（${take}問）` : 'とく';
     go.disabled = !take;
+    $('#rvFgAll', box).textContent = m.stages.length === ALL_STAGES.length ? '段階をすべて外す' : '段階をすべてえらぶ';
     showFilterSums(box, 'rvFg', m, db);
     app.settings.forgetQuiz = m; app.saveSettings();
   };
@@ -383,6 +402,11 @@ function wireForget(app, root) {
   box.addEventListener('change', refresh);
   box.addEventListener('click', e => {
     if (filterClick(e, box, 'rvFg')) { refresh(); return; }
+    if (e.target.closest('#rvFgAll')) {
+      const xs = $$('#rvFgStages .fg-stage', box), on = !xs.every(x => x.classList.contains('on'));
+      xs.forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      refresh(); return;
+    }
     const st = e.target.closest('#rvFgStages .fg-stage');
     if (st) { st.classList.toggle('on'); st.setAttribute('aria-pressed', st.classList.contains('on')); refresh(); return; }
     const sg = e.target.closest('#rvFgOrder button, #rvFgCount button');
@@ -394,7 +418,7 @@ function wireForget(app, root) {
     const order = m.order === 'random' ? shuffle(hits) : hits;
     const qs = order.slice(0, m.count || hits.length).map(it => build(db, it.spec)).filter(Boolean);
     if (!qs.length) { toast('えらんだ段階の問題がありません'); return; }
-    startWith(app, qs, { title: `忘却曲線：段階${m.stages.join('・')}` });
+    startWith(app, qs, { title: `忘却曲線：${stagesText(m.stages)}${idleTitle(m)}` });
   });
   refresh();
 }
